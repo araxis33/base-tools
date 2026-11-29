@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-11-29T00:21:08.990Z",
- "block": 63606454,
+ "generatedAt": "2026-11-29T06:21:18.674Z",
+ "block": 63714498,
  "metrics": [
   {
    "id": "usdc",
@@ -8,22 +8,22 @@
     "usdc-ops"
    ],
    "unit": "usd",
-   "value": 4272330697.680048,
-   "change": 0.88,
-   "asOf": "2026-11-29T00:21:08.705Z",
+   "value": 4269763673.416986,
+   "change": -1.31,
+   "asOf": "2026-11-29T06:21:18.308Z",
    "en": "USDC on Base",
    "ru": "USDC на Base",
    "sources": [
     {
      "name": "USDC contract",
-     "value": 4272330697.680048
+     "value": 4269763673.416986
     },
     {
      "name": "DefiLlama",
-     "value": 4276908450.7147512
+     "value": 4273956446.377487
     }
    ],
-   "gap": 0.11
+   "gap": 0.1
   },
   {
    "id": "eurc",
@@ -33,7 +33,7 @@
    "unit": "eur",
    "value": 47729489.687664,
    "change": -1.72,
-   "asOf": "2026-11-29T00:21:08.793Z",
+   "asOf": "2026-11-29T06:21:18.470Z",
    "en": "EURC on Base",
    "ru": "EURC на Base",
    "sources": [
@@ -49,25 +49,48 @@
    "gap": 0
   },
   {
+   "id": "stables",
+   "niches": [
+    "treasury"
+   ],
+   "unit": "usd",
+   "value": 4593234181.260982,
+   "change": -0.3,
+   "asOf": "2026-11-28",
+   "en": "Dollar stablecoins on Base",
+   "ru": "Долларовые стейблкоины на Base",
+   "sources": [
+    {
+     "name": "growthepie",
+     "value": 4593234181.260982
+    },
+    {
+     "name": "DefiLlama",
+     "value": 4791505367.199549
+    }
+   ],
+   "gap": 4.14
+  },
+  {
    "id": "tx",
    "niches": [
     "wallet-ux"
    ],
    "unit": "count",
-   "value": 9983737.857142856,
-   "change": 4.75,
-   "asOf": "2026-11-27",
+   "value": 9519358.57142857,
+   "change": -0.7,
+   "asOf": "2026-11-28",
    "window": "7d-avg",
    "en": "Transactions a day (7-day average)",
    "ru": "Транзакций в сутки (среднее за 7 дней)",
    "sources": [
     {
      "name": "growthepie",
-     "value": 9983737.857142856
+     "value": 9519358.57142857
     },
     {
      "name": "L2BEAT",
-     "value": 9985007.142857144
+     "value": 9520262.57142857
     }
    ],
    "gap": 0.01
@@ -78,16 +101,16 @@
     "trading-capital"
    ],
    "unit": "usd",
-   "value": 7625509314.910002,
-   "change": -10.04,
-   "asOf": "2026-11-29T00:21:08.796Z",
+   "value": 7006314766.950001,
+   "change": -15.1,
+   "asOf": "2026-11-29T06:21:18.473Z",
    "window": "7d",
    "en": "DEX volume on Base, 7 days",
    "ru": "Оборот обменников Base за 7 дней",
    "sources": [
     {
      "name": "DefiLlama",
-     "value": 7625509314.910002
+     "value": 7006314766.950001
     }
    ],
    "single": true
@@ -98,28 +121,28 @@
     "lp-tools"
    ],
    "unit": "usd",
-   "value": 5066223749,
-   "change": 5.56,
-   "asOf": "2026-11-29T00:21:08.797Z",
+   "value": 4820906625,
+   "change": 2.27,
+   "asOf": "2026-11-29T06:21:18.474Z",
    "window": "7d",
    "en": "Aero volume, 7 days",
    "ru": "Оборот Aero за 7 дней",
    "sources": [
     {
      "name": "DefiLlama · Aerodrome V1",
-     "value": 21918161
+     "value": 19368195
     },
     {
      "name": "DefiLlama · Aerodrome Slipstream",
-     "value": 744375520
+     "value": 669388577
     },
     {
      "name": "DefiLlama · Aero Slipstream",
-     "value": 4272639597
+     "value": 4108206398
     },
     {
      "name": "DefiLlama · Aero Basic",
-     "value": 27290471
+     "value": 23943455
     }
    ],
    "single": true
@@ -130,25 +153,20 @@
     "lp-tools"
    ],
    "unit": "usd",
-   "value": 240379.58364811688,
-   "change": -13.67,
-   "asOf": "2026-11-28T23:47:17.617Z",
+   "value": 234344.1144437835,
+   "change": -15.83,
+   "asOf": "2026-11-29T05:47:18.433Z",
    "window": "day",
    "en": "Fees paid to sAERO holders a day (last 96 h)",
    "ru": "Комиссии держателям sAERO в сутки (за 96 ч)",
    "sources": [
     {
      "name": "deftools radar, from the chain",
-     "value": 240379.58364811688
+     "value": 234344.1144437835
     }
    ],
    "own": true
   }
  ],
- "held": [
-  {
-   "id": "stables",
-   "reason": "growthepie data is from 2026-11-27"
-  }
- ]
+ "held": []
 }
