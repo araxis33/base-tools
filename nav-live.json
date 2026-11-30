@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-11-30T00:21:08.182Z",
- "block": 64038454,
+ "generatedAt": "2026-11-30T06:21:19.390Z",
+ "block": 64146492,
  "metrics": [
   {
    "id": "usdc",
@@ -8,22 +8,22 @@
     "usdc-ops"
    ],
    "unit": "usd",
-   "value": 4258987669.301961,
-   "change": -0.53,
-   "asOf": "2026-11-30T00:21:08.026Z",
+   "value": 4258538459.649005,
+   "change": -0.3,
+   "asOf": "2026-11-30T06:21:18.988Z",
    "en": "USDC on Base",
    "ru": "USDC на Base",
    "sources": [
     {
      "name": "USDC contract",
-     "value": 4258987669.301961
+     "value": 4258538459.649005
     },
     {
      "name": "DefiLlama",
-     "value": 4263500645.935598
+     "value": 4262529420.730386
     }
    ],
-   "gap": 0.11
+   "gap": 0.09
   },
   {
    "id": "eurc",
@@ -31,22 +31,45 @@
     "fx-tools"
    ],
    "unit": "eur",
-   "value": 48464321.615161,
-   "change": 1.1,
-   "asOf": "2026-11-30T00:21:08.072Z",
+   "value": 48447798.97536,
+   "change": 1,
+   "asOf": "2026-11-30T06:21:19.164Z",
    "en": "EURC on Base",
    "ru": "EURC на Base",
    "sources": [
     {
      "name": "EURC contract",
-     "value": 48464321.615161
+     "value": 48447798.97536
     },
     {
      "name": "DefiLlama",
-     "value": 48475751.585161
+     "value": 48447798.97536
     }
    ],
-   "gap": 0.02
+   "gap": 0
+  },
+  {
+   "id": "stables",
+   "niches": [
+    "treasury"
+   ],
+   "unit": "usd",
+   "value": 4582425720.796976,
+   "change": -1.12,
+   "asOf": "2026-11-29",
+   "en": "Dollar stablecoins on Base",
+   "ru": "Долларовые стейблкоины на Base",
+   "sources": [
+    {
+     "name": "growthepie",
+     "value": 4582425720.796976
+    },
+    {
+     "name": "DefiLlama",
+     "value": 4780436367.227312
+    }
+   ],
+   "gap": 4.14
   },
   {
    "id": "tx",
@@ -54,20 +77,20 @@
     "wallet-ux"
    ],
    "unit": "count",
-   "value": 9519358.57142857,
-   "change": -0.7,
-   "asOf": "2026-11-28",
+   "value": 9436258.42857143,
+   "change": -1.96,
+   "asOf": "2026-11-29",
    "window": "7d-avg",
    "en": "Transactions a day (7-day average)",
    "ru": "Транзакций в сутки (среднее за 7 дней)",
    "sources": [
     {
      "name": "growthepie",
-     "value": 9519358.57142857
+     "value": 9436258.42857143
     },
     {
      "name": "L2BEAT",
-     "value": 9520262.57142857
+     "value": 9436745
     }
    ],
    "gap": 0.01
@@ -78,16 +101,16 @@
     "trading-capital"
    ],
    "unit": "usd",
-   "value": 7006314766.950001,
-   "change": -15.1,
-   "asOf": "2026-11-30T00:21:08.075Z",
+   "value": 6899627272.630001,
+   "change": -14.07,
+   "asOf": "2026-11-30T06:21:19.168Z",
    "window": "7d",
    "en": "DEX volume on Base, 7 days",
    "ru": "Оборот обменников Base за 7 дней",
    "sources": [
     {
      "name": "DefiLlama",
-     "value": 7006314766.950001
+     "value": 6899627272.630001
     }
    ],
    "single": true
@@ -98,28 +121,28 @@
     "lp-tools"
    ],
    "unit": "usd",
-   "value": 4820906625,
+   "value": 4778594101,
    "change": 2.27,
-   "asOf": "2026-11-30T00:21:08.076Z",
+   "asOf": "2026-11-30T06:21:19.168Z",
    "window": "7d",
    "en": "Aero volume, 7 days",
    "ru": "Оборот Aero за 7 дней",
    "sources": [
     {
      "name": "DefiLlama · Aerodrome V1",
-     "value": 19368195
+     "value": 18605654
     },
     {
      "name": "DefiLlama · Aerodrome Slipstream",
-     "value": 669388577
+     "value": 664397725
     },
     {
      "name": "DefiLlama · Aero Slipstream",
-     "value": 4108206398
+     "value": 4072907905
     },
     {
      "name": "DefiLlama · Aero Basic",
-     "value": 23943455
+     "value": 22682817
     }
    ],
    "single": true
@@ -130,25 +153,20 @@
     "lp-tools"
    ],
    "unit": "usd",
-   "value": 216537.85085798774,
-   "change": -28.96,
-   "asOf": "2026-11-29T23:47:22.303Z",
+   "value": 220500.12788030296,
+   "change": -27.66,
+   "asOf": "2026-11-30T05:47:24.927Z",
    "window": "day",
    "en": "Fees paid to sAERO holders a day (last 96 h)",
    "ru": "Комиссии держателям sAERO в сутки (за 96 ч)",
    "sources": [
     {
      "name": "deftools radar, from the chain",
-     "value": 216537.85085798774
+     "value": 220500.12788030296
     }
    ],
    "own": true
   }
  ],
- "held": [
-  {
-   "id": "stables",
-   "reason": "growthepie data is from 2026-11-28"
-  }
- ]
+ "held": []
 }
