@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Shield watches your Aave stock loan on Base and repays part of the debt from your own USDC reserve when prices fall. Run by a timer on Reactive Network. Your keys and your money stay yours.">
+<title>Shield · your Aave stock loan, protected while the market sleeps</title>
+<link rel="canonical" href="https://deftools.xyz/shield.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="deftools">
+<meta property="og:url" content="https://deftools.xyz/shield.html">
+<meta property="og:title" content="Shield · your Aave stock loan, protected while the market sleeps">
+<meta property="og:description" content="Shield watches your Aave stock loan on Base and repays part of the debt from your own USDC reserve when prices fall. Run by a timer on Reactive Network. Your keys and your money stay yours.">
+<meta property="og:image" content="https://deftools.xyz/og-shield-v1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Def7771">
+<meta name="twitter:creator" content="@Def7771">
+<meta name="twitter:title" content="Shield · your Aave stock loan, protected while the market sleeps">
+<meta name="twitter:image" content="https://deftools.xyz/og-shield-v1.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0d15">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0d15; --card: #151a26; --tile: #101521; --line: #343d53;
+  --edge: #7583a1; --text: #f0f3fc; --dim: #b4bed3; --focus: #b3d4ff;
+  --blue: #709dff; --violet: #ae96ff; --amber: #f0b03a; --green: #2fbf71;
+  --blue-text: #a9c5ff; --violet-text: #d2c4ff; --amber-text: #ffce76;
+  --green-text: #7fe6ac; --bad: #ffabab;
+  --blue-bg: #17294c; --violet-bg: #30234e; --amber-bg: #352919; --green-bg: #152b23;
+  --hero-blue: #203965; --hero-violet: #48286f;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #f3f5fc; --card: #fff; --tile: #f5f7fe; --line: #d2daed;
+    --edge: #656f85; --text: #18223a; --dim: #4a566e; --focus: #1242a4;
+    --blue-text: #214b9e; --violet-text: #523297; --amber-text: #714300;
+    --green-text: #185637; --bad: #982626;
+    --blue-bg: #e7efff; --violet-bg: #efe8ff; --amber-bg: #fff1d5; --green-bg: #e0f4e9;
+    --hero-blue: #d2e4ff; --hero-violet: #ead8ff;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+h1, h2, h3 { line-height: 1.18; }
+h1 { max-width: 18ch; font-size: clamp(2.2rem, 6vw, 4rem); letter-spacing: -.05em; }
+h2 { margin-bottom: .4rem; font-size: clamp(1.65rem, 4vw, 2.2rem); letter-spacing: -.035em; }
+h3 { font-size: 1rem; margin-bottom: .3rem; }
+ol, ul { padding: 0; list-style: none; }
+a { color: var(--blue-text); text-underline-offset: .2em; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; min-height: 44px; padding: .5rem .85rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--text); font-weight: 700; line-height: 1.25; }
+button:not(.ghost) { background: var(--blue); border-color: transparent; color: #070c16; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+input, select { min-height: 44px; min-width: 0; padding: .45rem .6rem; border: 1px solid var(--edge); border-radius: 9px; background: var(--tile); }
+.wrap { width: min(1080px, calc(100% - 32px)); margin-inline: auto; }
+.small { font-size: .875rem; }
+.dim { color: var(--dim); }
+.good { color: var(--green-text); } .bad { color: var(--bad); } .warn { color: var(--amber-text); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.blue { --tone: var(--blue-text); --tint: var(--blue-bg); --accent: var(--blue); }
+.violet { --tone: var(--violet-text); --tint: var(--violet-bg); --accent: var(--violet); }
+.amber { --tone: var(--amber-text); --tint: var(--amber-bg); --accent: var(--amber); }
+.green { --tone: var(--green-text); --tint: var(--green-bg); --accent: var(--green); }
+.top { border-bottom: 1px solid var(--line); }
+.top-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .85rem; padding-block: .7rem; }
+.brand { display: flex; align-items: center; gap: .5rem; font-weight: 800; }
+.brand .icon { color: var(--blue-text); }
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pill { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--tint); color: var(--tone); font-size: .8125rem; font-weight: 750; }
+.dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--tone); }
+main { padding-block: 1.5rem 3rem; }
+main > section + section { margin-top: clamp(2rem, 6vw, 3.5rem); }
+.panel { min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.hero { padding: clamp(1.25rem, 5vw, 3rem); background: linear-gradient(120deg, var(--hero-blue), var(--hero-violet)); }
+.hero-copy { max-width: 60ch; margin-block: 1rem 1.25rem; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: center; gap: 1.5rem; }
+.hero-art { width: 100%; height: auto; }
+#v2info { margin-top: .75rem; }
+.hero .go { min-height: 52px; padding-inline: 1.4rem; font-size: 1.05rem; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--edge); }
+.facts li { display: flex; align-items: center; gap: .5rem; }
+.facts .icon { color: var(--tone); }
+.sub { color: var(--dim); margin-bottom: 1rem; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 1.25rem; }
+.step { position: relative; min-width: 0; padding-right: 1.25rem; }
+.step:last-child { padding-right: 0; }
+.step.blue { --next: var(--violet); } .step.violet { --next: var(--green); }
+.step:not(:last-child)::after { content: ""; position: absolute; top: 26px; left: 28px; right: -28px; height: 4px; background: linear-gradient(90deg, var(--accent), var(--next)); }
+.badge-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: .65rem; border-radius: 50%; background: var(--accent); color: #070c16; }
+.card { padding: clamp(1rem, 3vw, 1.5rem); }
+.card + .card { margin-top: 1rem; }
+.card h2.in { font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: .75rem; }
+#addr { flex: 1 1 320px; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+.status { margin-top: .65rem; font-size: .9rem; min-height: 1.2rem; }
+.status.bad { color: var(--bad); } .status.good { color: var(--green-text); }
+.big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+.big > div { padding: .75rem; border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 10px; background: var(--tile); }
+.big b { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.big span { display: block; color: var(--dim); font-size: .8125rem; }
+.tbl { overflow-x: auto; margin-top: 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: .45rem .35rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--dim); font-size: .75rem; font-weight: 700; }
+ol.notes { display: grid; gap: .9rem; margin-top: .5rem; padding-left: 1.4rem; list-style: decimal; }
+ol.notes li::marker { color: var(--blue-text); font-weight: 800; }
+ul.notes { display: grid; gap: .35rem; margin-top: .5rem; padding-left: 1.1rem; list-style: disc; }
+details { margin-top: .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--tile); }
+details summary { cursor: pointer; min-height: 44px; padding: .65rem .85rem; font-weight: 750; }
+details[open] summary { border-bottom: 1px solid var(--line); }
+details > :not(summary) { margin: .75rem .85rem; }
+#v2 .row + .row { margin-top: .6rem; }
+.site-footer { border-top: 1px solid var(--line); padding-block: 1rem 1.75rem; }
+.site-footer nav { margin-bottom: .75rem; }
+@media (max-width: 740px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .step { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: .85rem; padding: 0 0 1rem; }
+  .step:last-child { padding-bottom: 0; }
+  .step .badge-icon { margin: 0; }
+  .step:not(:last-child)::after { inset: 28px auto -28px 26px; width: 4px; height: auto; background: linear-gradient(180deg, var(--accent), var(--next)); }
+  .big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-art { display: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.5 21 6v5.7c0 4.2-3.6 7.9-9 10-5.4-2.1-9-5.8-9-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="rule" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2.5"/><circle cx="14" cy="18" r="2.5"/></symbol>
+  <symbol id="paid" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><path d="m11 12 8 8m-4-4 3-3m0 6 3-3"/></symbol>
+  <symbol id="network" viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="m10.5 8-4 6.8m7-6.8 4 6.8M7.5 17h9"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+</svg>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand"><a href="/" style="color:var(--dim);text-decoration:none;font-weight:500;margin-right:14px">&larr;&nbsp;deftools</a><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Shield</div>
+    <div class="row">
+      <span class="pill green"><span class="dot" aria-hidden="true"></span>Live on Base mainnet</span>
+      <button id="connect" class="ghost" type="button">Connect wallet</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero panel" aria-labelledby="hero-title">
+    <div class="hero-grid"><div>
+    <h1 id="hero-title">Your Aave stock loan, protected while the market sleeps.</h1>
+    <p class="hero-copy">Shield watches your loan's health factor and repays part of the debt from your own USDC reserve when prices fall. A timer on Reactive Network runs the checks, so there is no bot, no server and no page to keep open. Your keys and your money stay yours.</p>
+    <button id="heroGo" class="go" type="button">Protect my loan</button>
+    </div>
+    <svg class="hero-art" viewBox="0 0 300 260" aria-hidden="true">
+      <defs><radialGradient id="glow"><stop offset="0" stop-color="#709dff" stop-opacity=".45"/><stop offset="1" stop-color="#709dff" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="150" cy="150" r="130" fill="url(#glow)"/>
+      <path d="M30 170 A120 120 0 0 1 66 85" fill="none" stroke="#ff6b6b" stroke-width="18" stroke-linecap="round"/>
+      <path d="M78 74 A120 120 0 0 1 170 51" fill="none" stroke="#f0b03a" stroke-width="18" stroke-linecap="round"/>
+      <path d="M186 54 A120 120 0 0 1 270 170" fill="none" stroke="#2fbf71" stroke-width="18" stroke-linecap="round"/>
+      <line x1="150" y1="170" x2="214" y2="88" stroke="currentColor" stroke-width="6" stroke-linecap="round" style="color:var(--text)"/>
+      <circle cx="150" cy="170" r="9" fill="currentColor" style="color:var(--text)"/>
+      <g transform="translate(108 150)"><path d="M42 4 78 18v24c0 18-15 33-36 42C21 75 6 60 6 42V18z" fill="#3b6eff" stroke="#a9c5ff" stroke-width="4" stroke-linejoin="round"/><path d="m27 44 11 11 20-23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg>
+    </div>
+    <ul class="facts small" role="list">
+      <li class="blue"><svg class="icon" aria-hidden="true"><use href="#network"/></svg>No bot or server</li>
+      <li class="green"><svg class="icon" aria-hidden="true"><use href="#key"/></svg>Your keys stay with you</li>
+      <li class="violet"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Stop and take everything back any time</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol class="steps panel" role="list">
+      <li class="step blue"><span class="badge-icon"><svg class="icon" aria-hidden="true"><use href="#rule"/></svg></span><div><h3>1 Set your rule</h3><p class="dim small">Put in a USDC reserve and say when to repay: for example, when the health factor is under 1.70, bring it back to 2.20.</p></div></li>
+      <li class="step violet"><span class="badge-icon"><svg class="icon" aria-hidden="true"><use href="#clock-icon"/></svg></span><div><h3>2 The timer wakes your vault</h3><p class="dim small">About every 15 minutes from Friday evening to Monday night, while Aave's stock prices stand still and the Base market keeps trading. Hourly the rest of the week.</p></div></li>
+      <li class="step green"><span class="badge-icon"><svg class="icon" aria-hidden="true"><use href="#paid"/></svg></span><div><h3>3 The vault repays by itself</h3><p class="dim small">When the loan is in danger, it pays USDC to Aave from your reserve. Stop and take everything back at any time.</p></div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="check-title">
+    <h2 id="check-title">Check any loan</h2>
+    <p class="sub">Health factor now, what a 3–15% drop in stocks would do, and repaying by hand.</p>
+    <div class="card panel">
+      <div class="row">
+        <input id="addr" placeholder="0x… any borrower address" spellcheck="false" autocomplete="off" aria-label="Borrower address">
+        <button id="check" type="button">Check</button>
+      </div>
+      <div id="st-read" class="status" role="status" aria-live="polite"></div>
+    </div>
+    <div class="card panel" id="view" hidden>
+      <div class="big">
+        <div><b id="hf">–</b><span>Health factor in Aave now (liquidation below 1)</span></div>
+        <div><b id="hfBase">–</b><span>Stress: lower of the Aave price and the 30-min Base pool price</span></div>
+        <div><b id="debt">–</b><span>USDC debt</span></div>
+      </div>
+      <div class="tbl" tabindex="0" role="region" aria-label="Collateral">
+        <table>
+          <thead><tr><th>Collateral</th><th>Amount</th><th>Aave price</th><th>Aave price age</th><th>Base pool (30 min)</th><th>Gap</th><th>Alone may fall</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="small dim" id="cover" style="margin-top:.75rem"></p>
+    </div>
+    <div class="card panel" id="fix" hidden>
+      <h2 class="in">Survive a gap</h2>
+      <div class="row">
+        <span>If every stock opens</span>
+        <select id="gap" aria-label="Gap"><option value="300">3%</option><option value="500" selected>5%</option><option value="1000">10%</option><option value="1500">15%</option></select>
+        <span>lower than the stress prices above:</span>
+      </div>
+      <div class="big" style="margin-top:.85rem">
+        <div><b id="hfGap">–</b><span>Health factor after that gap</span></div>
+        <div><b id="need">–</b><span>USDC to repay now to stay at 1.05 or above</span></div>
+        <div><b id="hfAfter">–</b><span>Health factor after the gap, if you repay</span></div>
+      </div>
+      <p class="small warn" id="fixWarn" hidden></p>
+      <div class="row" style="margin-top:.85rem">
+        <button id="repay" disabled>Connect the borrower's wallet to repay</button>
+        <span class="small dim" id="sigs">The USDC goes from your wallet straight to Aave.</span>
+      </div>
+      <div id="st-repay" class="status"></div>
+    </div>
+  </section>
+
+  <section id="protect" aria-labelledby="protect-title">
+    <h2 id="protect-title" tabindex="-1">My protection</h2>
+    <div class="card panel" id="protectHint">
+      <p class="dim">Connect your wallet: Shield reads your loan and shows how to switch protection on.</p>
+      <div class="row" style="margin-top:.75rem"><button id="protectGo" type="button">Connect wallet</button></div>
+    </div>
+    <div class="card panel" id="v2" hidden>
+    <div id="v2new" hidden>
+      <ol class="notes">
+        <li><span id="n1">–</span> <button id="nb1" class="ghost" disabled>Allow</button><br><span class="small dim">Lets Aave's own Giver contract repay your debt with USDC your vault pays. It can only add to your position, never take from it.</span></li>
+        <li><span class="row" style="display:inline-flex">Reserve <input id="namt" value="2" size="6" inputmode="decimal"> USDC <button id="nb2" disabled>Allow USDC</button></span><br><span class="small dim" id="n2">Allows the Shield factory to move exactly this amount from your wallet into your new vault.</span></li>
+        <li><button id="nb3" disabled>Protect my loan</button><br><span class="small dim" id="ncost"></span></li>
+      </ol>
+      <p class="small" id="nrule"></p>
+      <details class="small"><summary>Change the rule</summary>
+        <div class="row" style="margin-top:8px">Repay when the health factor is under <input id="ntrig" value="1.70" size="5" inputmode="decimal"> and bring it back to <input id="ntarget" value="2.20" size="5" inputmode="decimal"></div>
+        <p class="dim">The trigger must be at least 1.00, the target above the trigger and at most 3.00. A trigger above your health factor now means the first repay happens at the next check.</p>
+      </details>
+    </div>
+    <div id="v2have" hidden>
+      <div class="big">
+        <div><b id="vState">–</b><span>Protection</span></div>
+        <div><b id="vRes">–</b><span>USDC reserve for repays</span></div>
+        <div><b id="vEth">–</b><span>ETH for the Base gas of checks</span></div>
+      </div>
+      <p class="small dim" id="v2info"></p>
+      <div class="row" style="margin-top:8px">
+        <input id="vamt" value="2" size="6" inputmode="decimal"> USDC <button id="vb1" class="ghost" disabled>Add to reserve</button>
+        <button id="vb2" class="ghost" disabled>Top up checks (0.0002 ETH)</button>
+        <button id="vb3" class="ghost" disabled>Top up timer (REACT for 0.0001 ETH)</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="vb4" class="ghost" disabled>Pause</button>
+        <button id="vb8" class="ghost" disabled>Keep protection on with the whole reserve</button>
+        <button id="vb5" class="ghost" disabled>Stop and take everything back</button>
+      </div>
+      <details class="small" style="margin-top:8px" id="v2rule"><summary>Change the rule</summary>
+        <div class="row" style="margin-top:8px">Repay when the health factor is under <input id="vtrig" size="5" inputmode="decimal"> and bring it back to <input id="vtarget" size="5" inputmode="decimal"> <button id="vb9" class="ghost" disabled>Change the rule</button></div>
+        <p class="dim">The trigger must be at least 1.00, the target above the trigger and at most 3.00. The reserve, the most a repay may spend and the budget stay as they are. A trigger above your health factor under stress means the next check repays.</p>
+      </details>
+      <details class="small" style="margin-top:8px" id="v2more"><summary>More</summary>
+        <div class="row" style="margin-top:8px">
+          <button id="vb6" class="ghost" disabled>Take the ETH for checks back</button>
+          <button id="vb7" class="ghost" disabled>Take REACT left on the vault</button>
+        </div>
+        <p class="dim">Stop and take everything back ends this vault for good: the USDC reserve and the ETH come back to your wallet at once, and your timer sends what is left of its REACT home to your wallet on Base by bridge. Take REACT collects any REACT sitting on the vault itself, such as a top-up the bridge could not deliver. If the ETH cannot come back at once, it waits on the vault for Take the ETH back. To protect the loan again later, create a new vault here once the old one is empty.</p>
+      </details>
+    </div>
+    <div id="st-v2" class="status" role="status" aria-live="polite"></div>
+
+    </div>
+    <div id="auto" hidden>    <ol class="notes" id="steps">
+      <li><span id="s1">–</span> <button id="b1" class="ghost" disabled>Allow</button><br><span class="small dim">Lets Aave's own Giver contract repay your debt with USDC someone else pays. It can only add to your position, never take from it.</span></li>
+      <li><span id="s2">–</span> <span class="row" style="display:inline-flex"><input id="amt" value="2" size="6" inputmode="decimal"> USDC <button id="b2" class="ghost" disabled>Put in reserve</button></span><br><span class="small dim">Two signatures: allow exactly this amount, then deposit it.</span></li>
+      <li><span id="s3">–</span> <button id="b3" class="ghost" disabled>Switch on</button><br><span class="small dim" id="ruleText"></span></li>
+    </ol>
+    <div class="row" style="margin-top:8px"><button id="b4" class="ghost" disabled>Stop and take the reserve back</button></div>
+    <div id="st-auto" class="status"></div>
+<p id="vaultLink"></p><p id="eventsLink"></p></div>
+  </section>
+</main>
+<footer class="site-footer"><div class="wrap">
+  <nav class="row small" aria-label="Project links">
+    <a href="https://github.com/araxis33/shield" target="_blank" rel="noopener">Code</a>
+    <a href="https://basescan.org/address/0xdd3fe2ac438ec2ba4146cfb95d855c36298af11d" target="_blank" rel="noopener">Shield factory on Base</a>
+    <a href="https://reactscan.net/address/0x70481f35b7b889188772439dea06724f596ccd89" target="_blank" rel="noopener">Timer hub on Reactive Network</a>
+  </nav>
+    <ul class="notes small dim">
+      <li>All numbers come from the Aave V4 Equities Hub on Base (Spoke <a href="https://basescan.org/address/0x17905Db0e4A3514467539956c084180616AE7B8D">0x1790…7B8D</a>) at one block, with each borrower's own collateral factors.</li>
+      <li>Aave's stock prices did not update over the weekends we checked (Friday close to Sunday 20:00 New York) and then moved in steps. The Base pools keep trading. The stress line uses whichever price is lower for each stock, with the pool price in USDC turned into dollars at Aave's USDC price. It is a scenario, not a forecast.</li>
+      <li>Repay before the price moves: once a new price is printed, a liquidator can act in the same block.</li>
+      <li>Not financial advice. This page never holds your funds.</li>
+      <li>Shield never trades your stocks or USDC: it only repays a borrower's own USDC debt on Aave from that borrower's own wallet or reserve. Its one swap is the small ETH → REACT purchase, set when you create or top up your vault, that pays your timer's checks on Reactive Network.</li>
+      <li>An independent project, not affiliated with or endorsed by Base, Coinbase, Aave, Aero, Reactive Network or any stock issuer. You are responsible for using it within the laws that apply to you. The contracts are unaudited; use small amounts.</li>
+    </ul>
+
+  <p class="small dim" id="foot"></p>
+</div></footer>
+<script>
+(function () {
+  // Only a page opened from this computer may read a local fork of Base (for testing); the public page always reads Base.
+  const LOCAL = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  const RPC = LOCAL && new URLSearchParams(location.search).get("rpc") || "https://mainnet.base.org";
+  const CHAIN = "0x2105";
+  const SPOKE = "0x17905Db0e4A3514467539956c084180616AE7B8D";
+  const USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+  const USDC_RESERVE = 7;
+  const TARGET = 1050100000000000000n; // aim one basis point above 1.05: Aave rounds repaid shares down
+  // Main USDC pool of each stock on Aero (factory 0x9CB2…7a76, tick spacing 10, all with a gauge)
+  const POOLS = {
+    "0xb200000000000000000000c2e324d24d7eecd1fb": "0xF5FCB9CDAFcE67d50AfEf298F88E709d2B946BA6", // AAPLc
+    "0xb200000000000000000000d9192b6b456483c2e8": "0x532e0F46d1e528507FC9454d5847C231f23bDDf6", // AMZNc
+    "0xb2000000000000000000002d0ba3164cc74f58b7": "0x16c70F04C3080a127486Cdf5a4C33c066bBF47C3", // GOOGLc
+    "0xb2000000000000000000008bc8786b856e61707c": "0xd072410fa13D242e1d53721Bcf7AF02e3455DC96", // METAc
+    "0xb200000000000000000000ab99cfa739e253872b": "0x2740C0faAb738F6e346e545fDE02aEF9B1A01ee7", // MSFTc
+    "0xb20000000000000000000078ee7ce2fe4908108c": "0xF668e21993f0ACd7ab00BB1cFbAeD0df28A3C8EC", // NVDAc
+    "0xb2000000000000000000001e800a7f5189430cd0": "0x7A33000372f3F028f074182CCb9d16cBEEfBF920", // TSLAc
+    "0xb2000000000000000000007b9fcbd005511acbd5": "0x880dB7Dda4407D99508574E680d067D1164B3cFE", // SPCXc
+  };
+  const MAX_POOL_GAP_BPS = 1500n; // a pool price this far from Aave is not trusted
+  const TWAP_SECONDS = 1800;
+  const SEL = {
+    reserveCount: "0x99806546", reserve: "0x77778db3", account: "0xbf92857c", status: "0xa2a522f1", position: "0x869da9db",
+    dynConfig: "0xec17bb00", supplied: "0xf1568a89", debt: "0x9b7172a6", oracle: "0x38013f02", price: "0xd45c35ff",
+    source: "0xe4337e38", latestRound: "0xfeaf968c", observe: "0x883bdbfd", token0: "0x0dfe1681", token1: "0xd21220a7",
+    repay: "0xb1e8f8ef", approve: "0x095ea7b3", allowance: "0xdd62ed3e", balanceOf: "0x70a08231", symbol: "0x95d89b41",
+  };
+  // ---- automatic protection: one vault per borrower (pilot), filled in after deployment ----
+  const GIVER = "0x9e81c2fde4e34cab3ab1667ca3c932dbaed95f08";
+  const MIN_REPAY = 1000000n; // ShieldVault.MIN_REPAY: the vault never repays less than 1 USDC at once
+  const VAULTS = {}; // borrower (lowercase) -> ShieldVault address
+  const LOCAL_VAULT = LOCAL && new URLSearchParams(location.search).get("vault"); // rehearsal on a fork only
+  // the pilot rule: trigger 1.70, target 2.20, 15-min cooldown, no haircut, at most $1.50 a repay, Aero-only repays off; budget $1.50
+  const RULE = { trigger: 1700000000000000000n, target: 2200000000000000000n, cooldown: 900n, haircut: 0n, maxRepay: 1500000n, maxAero: 0n, budget: 1500000n };
+  const VSEL = {
+    setManager: "0x8874e104", isManager: "0x2630faab", reserve: "0xcd3293de", budget: "0xed01bf29", active: "0x02fb0c5e",
+    lastProtect: "0x8bdfcb59", deposit: "0xb6b55f25", activate: "0xcc01fb5b", stopAndWithdraw: "0x4b70c2f2", user: "0x81e167cf", usdc: "0x89a30271", spoke: "0x5c94327c", giver: "0x08bd6e7e", rule: "0x25e3d522",
+  };
+  const el = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const word = (v) => BigInt.asUintN(256, BigInt(v)).toString(16).padStart(64, "0");
+  const addr = (a) => a.toLowerCase().replace("0x", "").padStart(64, "0");
+  const words = (hex) => (hex || "0x").slice(2).match(/.{64}/g) || [];
+  const big = (w) => BigInt("0x" + w);
+  const sgn = (w) => BigInt.asIntN(256, big(w));
+  const asAddr = (w) => "0x" + w.slice(24);
+  const ceilDiv = (a, b) => (a === 0n ? 0n : (a - 1n) / b + 1n);
+  const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test(a);
+  const isHash = (h) => /^0x[0-9a-fA-F]{64}$/.test(h);
+  const st = { data: null, account: null, busy: false, need: 0n, epoch: 0, pending: null };
+
+  class RpcError extends Error {}
+  // an error whose message is our own HTML (a basescan link built from a checked hash)
+  const htmlError = (m) => { const e = new Error(m); e.html = true; return e; };
+  // one JSON-RPC call: 15 s timeout, up to 3 tries with a pause when the public node is busy
+  async function rpc(method, params) {
+    let r;
+    for (let t = 0; ; t++) {
+      const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 15000);
+      let j = null;
+      try {
+        r = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: ac.signal });
+        if (r.ok) j = await r.json(); // the body is read under the same timeout
+      }
+      catch (e) { r = null; }
+      finally { clearTimeout(timer); }
+      // mainnet.base.org is several nodes: one may not have the block another just reported yet, so wait and ask again
+      if (j && j.error && t < 4 && /^eth_(call|getBalance|getCode|getLogs|blockNumber|getTransactionCount|getTransactionReceipt|getStorageAt)$/.test(method) && !/revert/i.test(j.error.message || "") && /block not found|header not found|unknown block|missing trie node/i.test(j.error.message || "")) { await new Promise((res) => setTimeout(res, 1000 * (t + 1))); continue; }
+      if (j) { r = j; break; }
+      if (t < 2 && (!r || r.status === 429 || r.status >= 500)) { await new Promise((res) => setTimeout(res, 1500 * (t + 1))); continue; }
+      if (!r) throw new RpcError("The Base node did not answer.");
+      throw new RpcError(r.status === 429 ? "The Base node is busy. Try again in a moment." : "The Base node answered " + r.status + ".");
+    }
+    const j = r;
+    if (j.error) {
+      const m = j.error.message || "The node refused that call.";
+      if (/rate|limit|busy|too many|429|timeout/i.test(m) && !/revert/i.test(m)) throw new RpcError("The Base node is busy. Try again in a moment.");
+      const e = new Error(m); e.revert = true; throw e;
+    }
+    return j.result;
+  }
+  const callW = async (to, data, block) => words(await rpc("eth_call", [{ to, data }, block]));
+
+  // ---- one position, every read at one block ----
+  async function readPosition(user) {
+    const block = await rpc("eth_blockNumber", []);
+    const oracle = asAddr((await callW(SPOKE, SEL.oracle, block))[0]);
+    const n = Number(big((await callW(SPOKE, SEL.reserveCount, block))[0]));
+    const acct = await callW(SPOKE, SEL.account + addr(user), block);
+    const hf = big(acct[2]), debtRay = big(acct[4]);
+    const usdcPrice = big((await callW(oracle, SEL.price + word(USDC_RESERVE), block))[0]);
+    const items = [];
+    for (let r = 0; r < n; r++) {
+      const s = await callW(SPOKE, SEL.status + word(r) + addr(user), block);
+      const isColl = big(s[0]) === 1n, isBorrow = big(s[1]) === 1n;
+      if (!isColl && !isBorrow) continue;
+      const rw = await callW(SPOKE, SEL.reserve + word(r), block);
+      const it = { id: r, underlying: asAddr(rw[0]), dec: Number(big(rw[3])), isColl, isBorrow, sym: "?" };
+      it.price = big((await callW(oracle, SEL.price + word(r), block))[0]);
+      try { // symbol: standard short ABI string; anything else shows "?"
+        const ws = await callW(it.underlying, SEL.symbol, block);
+        const len = Number(big(ws[1]));
+        if (len > 0 && len <= 32) it.sym = new TextDecoder().decode(Uint8Array.from(ws[2].slice(0, len * 2).match(/.{2}/g).map((h) => parseInt(h, 16))));
+      } catch (e) { if (e instanceof RpcError) throw e; }
+      if (isColl) {
+        const key = big((await callW(SPOKE, SEL.position + word(r) + addr(user), block))[4]);
+        it.cf = big((await callW(SPOKE, SEL.dynConfig + word(r) + word(key), block))[0]);
+        it.assets = big((await callW(SPOKE, SEL.supplied + word(r) + addr(user), block))[0]);
+        const source = asAddr((await callW(oracle, SEL.source + word(r), block))[0]);
+        try { it.updatedAt = Number(big((await callW(source, SEL.latestRound, block))[3])); } catch (e) { if (e instanceof RpcError) throw e; it.updatedAt = null; }
+        if (r !== USDC_RESERVE) it.pool = await poolPrice(it, usdcPrice, block);
+      }
+      if (isBorrow) it.debtAssets = big((await callW(SPOKE, SEL.debt + word(r) + addr(user), block))[0]);
+      items.push(it);
+    }
+    // the repay goes to reserve 7: it must be Base USDC, and USDC must be the only debt
+    if (asAddr((await callW(SPOKE, SEL.reserve + word(USDC_RESERVE), block))[0]).toLowerCase() !== USDC) throw new Error("Aave's reserve 7 is no longer Base USDC. The page stops here.");
+    if (items.some((i) => i.isBorrow && i.id !== USDC_RESERVE)) throw new Error("This position owes something other than USDC. The page only handles USDC debt.");
+    const ts = Number(BigInt((await rpc("eth_getBlockByNumber", [block, false])).timestamp));
+    const usdc = items.find((i) => i.id === USDC_RESERVE) || { id: USDC_RESERVE, dec: 6, debtAssets: 0n };
+    return { user: user.toLowerCase(), block, ts, hf, debtRay, items, usdcPrice, usdcDec: usdc.dec || 6, usdcDebt: usdc.debtAssets || 0n };
+  }
+
+  // 30-min TWAP of a stock in its USDC pool, turned into dollars (8 decimals) at Aave's USDC price.
+  // A node error stops the whole read; a pool that cannot give a price returns { why }.
+  async function poolPrice(it, usdcPrice, block) {
+    const pool = POOLS[it.underlying.toLowerCase()];
+    if (!pool) return { why: "no Base pool" };
+    const t0 = asAddr((await callW(pool, SEL.token0, block))[0]).toLowerCase();
+    const t1 = asAddr((await callW(pool, SEL.token1, block))[0]).toLowerCase();
+    const stock = it.underlying.toLowerCase();
+    if (!((t0 === stock && t1 === USDC) || (t1 === stock && t0 === USDC))) return { why: "pool is not stock/USDC" };
+    let w;
+    try { w = await callW(pool, SEL.observe + word(32) + word(2) + word(TWAP_SECONDS) + word(0), block); }
+    catch (e) { if (e instanceof RpcError) throw e; return { why: "pool has no 30-min history" }; }
+    const c0 = sgn(w[3]), c1 = sgn(w[4]), dt = BigInt(TWAP_SECONDS);
+    let avg = (c1 - c0) / dt;
+    if ((c1 - c0) < 0n && (c1 - c0) % dt !== 0n) avg -= 1n; // round toward -infinity
+    const stockIs0 = t0 === stock;
+    const dec0 = stockIs0 ? it.dec : 6, dec1 = stockIs0 ? 6 : it.dec;
+    const p1per0 = Math.pow(1.0001, Number(avg)) * Math.pow(10, dec0 - dec1);
+    const usdcPerStock = stockIs0 ? p1per0 : 1 / p1per0;
+    if (!isFinite(usdcPerStock) || usdcPerStock <= 0) return { why: "pool price unreadable" };
+    const usdc8 = BigInt(Math.round(usdcPerStock * 1e8));
+    return { pool, usdc8, price8: usdc8 * usdcPrice / 100000000n };
+  }
+
+  // ---- maths, in the Spoke's units: value = amount * price8 * 10^(18 - dec), $1 = 1e26 ----
+  const value = (amount, price8, dec) => amount * price8 * 10n ** BigInt(18 - dec);
+  function stressPrice(it) {
+    if (!it.pool || it.pool.why) return { p: it.price, used: false, why: it.pool ? it.pool.why : "no Base pool" };
+    const diff = it.pool.price8 > it.price ? it.pool.price8 - it.price : it.price - it.pool.price8;
+    if (diff * 10000n > it.price * MAX_POOL_GAP_BPS) return { p: it.price, used: false, why: "ignored: more than 15% from Aave" };
+    return { p: it.pool.price8 < it.price ? it.pool.price8 : it.price, used: true };
+  }
+  // Σ value × CF (bps), summed first and divided once, like the Spoke; then times (1 − gap)
+  function weightedBps(d, priceOf, gapBps) {
+    let s = 0n;
+    for (const it of d.items) if (it.isColl && it.cf > 0n) s += value(it.assets, priceOf(it), it.dec) * it.cf;
+    return s * (10000n - gapBps) / 10000n;
+  }
+  // HF exactly as the Spoke: (Σ value×CF bps → WAD) × RAY / debtRay
+  const hfOf = (wBps, d) => (d.debtRay === 0n ? null : wBps * 10n ** 14n * 10n ** 27n / d.debtRay);
+  // USDC to repay so that the HF after the gap reaches TARGET
+  function needUsdc(d, wBps) {
+    const keepRay = wBps * 10n ** 14n * 10n ** 27n / TARGET; // debtRay allowed at TARGET
+    if (keepRay >= d.debtRay) return 0n;
+    const valueRay = d.debtRay - keepRay;
+    const perUnitRay = d.usdcPrice * 10n ** BigInt(18 - d.usdcDec) * 10n ** 27n;
+    const amt = ceilDiv(valueRay, perUnitRay);
+    if (amt < 10000n && amt < d.usdcDebt) return 0n; // under a cent: interest dust, not worth a transaction
+    return amt >= d.usdcDebt ? d.usdcDebt : amt; // paying the whole debt: the Spoke's own total, rounded its way
+  }
+  function hfAfterRepay(d, wBps, amt) {
+    if (amt >= d.usdcDebt) return null; // no debt left
+    const paidRay = amt * d.usdcPrice * 10n ** BigInt(18 - d.usdcDec) * 10n ** 27n;
+    const left = d.debtRay - paidRay;
+    return left <= 0n ? null : wBps * 10n ** 14n * 10n ** 27n / left;
+  }
+
+  // ---- render ----
+  const WAD = 10n ** 18n;
+  function hfText(wad) {
+    if (wad == null) return "no debt";
+    if (wad >= 10n ** 20n) return "> 100";
+    const floor4 = Number(wad / 10n ** 14n) / 1e4; // floored, never rounded up across 1 or 1.05
+    if (wad < WAD) return floor4 >= 0.99 ? "< 1 (" + floor4.toFixed(4) + ")" : (Math.floor(floor4 * 100) / 100).toFixed(2);
+    if (wad < 1050000000000000000n && floor4 >= 1.04) return floor4.toFixed(4);
+    return (Math.floor(floor4 * 100) / 100).toFixed(2);
+  }
+  const cls = (wad) => (wad == null ? "good" : wad < WAD ? "bad" : wad < 11n * 10n ** 17n ? "warn" : "good");
+  const usdc6 = (a, full) => (Number(a) / 1e6).toLocaleString("en-US", { minimumFractionDigits: full ? 6 : 2, maximumFractionDigits: full ? 6 : 2 });
+  const px = (p8) => "$" + (Number(p8) / 1e8).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function age(ts, now) {
+    if (!ts) return "–";
+    const h = (now - ts) / 3600;
+    return h < 1 ? Math.max(0, Math.round(h * 60)) + " min" : h < 48 ? h.toFixed(1) + " h" : (h / 24).toFixed(1) + " d";
+  }
+
+  function render() {
+    const d = st.data;
+    el("view").hidden = false;
+    const noDebt = d.debtRay === 0n;
+    el("hf").textContent = noDebt ? "no debt" : hfText(d.hf);
+    el("hf").className = cls(noDebt ? null : d.hf);
+    const wStress = weightedBps(d, (it) => stressPrice(it).p, 0n);
+    const hfS = hfOf(wStress, d);
+    let coveredW = 0n, totalW = 0n, ignored = 0;
+    for (const it of d.items) if (it.isColl && it.cf > 0n) {
+      const w = value(it.assets, it.price, it.dec) * it.cf;
+      totalW += w; if (stressPrice(it).used) coveredW += w; else ignored++;
+    }
+    el("hfBase").textContent = noDebt ? "–" : hfText(hfS) + (ignored ? " *" : "");
+    el("hfBase").className = cls(noDebt ? null : hfS);
+    el("debt").textContent = usdc6(d.usdcDebt);
+    const W = weightedBps(d, (it) => it.price, 0n); // bps-scaled
+    const Dbps = ceilDiv(d.debtRay * 10000n, 10n ** 27n); // debt value, bps-scaled, rounded up, to compare with W
+    el("rows").innerHTML = d.items.filter((i) => i.isColl).map((it) => {
+      const s = stressPrice(it);
+      const wj = value(it.assets, it.price, it.dec) * it.cf;
+      let fall = "–";
+      if (!noDebt && wj > 0n) {
+        if (W < Dbps) fall = '<span class="bad">below 1 now</span>';
+        else {
+          const bps = (W - Dbps) * 10000n / wj; // fall of this stock alone that brings HF to 1
+          fall = bps > 10000n ? "even to zero, not alone" : '<span class="' + (bps < 1000n ? "bad" : bps < 2000n ? "warn" : "") + '">−' + (Number(bps) / 100).toFixed(1) + "% (" + px(it.price * (10000n - bps) / 10000n) + ")</span>";
+        }
+      } else if (it.cf === 0n) fall = '<span class="dim">not counted (factor 0)</span>';
+      const hasPool = it.pool && !it.pool.why;
+      const gap = hasPool ? Number((it.pool.price8 - it.price) * 10000n / it.price) / 100 : null;
+      return "<tr><td>" + esc(it.sym) + "</td><td>" + (Number(it.assets) / 10 ** it.dec).toLocaleString("en-US", { maximumFractionDigits: 4 }) + "</td><td>" + px(it.price) +
+        "</td><td>" + age(it.updatedAt, d.ts) + "</td><td>" + (hasPool ? px(it.pool.price8) : '<span class="dim">' + esc(s.why) + "</span>") +
+        "</td><td>" + (gap == null ? "–" : '<span class="' + (gap < 0 ? "bad" : "good") + '">' + (gap > 0 ? "+" : "") + gap.toFixed(2) + "%</span>" + (s.used ? "" : ' <span class="dim">(ignored)</span>')) +
+        "</td><td>" + fall + "</td></tr>";
+    }).join("") || '<tr><td colspan="7" class="dim">No collateral.</td></tr>';
+    const pct = totalW === 0n ? 0 : Math.round(Number(coveredW * 100n / totalW));
+    el("cover").textContent = (totalW === 0n ? "" : "Base pool prices cover " + pct + "% of the collateral that counts for the health factor" + (ignored ? " (* the stress line is incomplete: the rest uses Aave prices)" : "") + ". ") +
+      "Block " + parseInt(d.block, 16) + ", " + new Date(d.ts * 1000).toUTCString().replace(" GMT", " UTC") + ". \"Alone may fall\": how far that one stock may drop before the health factor reaches 1, the others unchanged.";
+    el("fix").hidden = noDebt;
+    if (!noDebt) renderFix();
+  }
+
+  function renderFix() {
+    const d = st.data, g = BigInt(el("gap").value);
+    const wGap = weightedBps(d, (it) => stressPrice(it).p, g);
+    const hfG = hfOf(wGap, d);
+    el("hfGap").textContent = hfText(hfG); el("hfGap").className = cls(hfG);
+    st.need = needUsdc(d, wGap);
+    st.needGap = el("gap").value;
+    el("need").textContent = st.need === 0n ? "nothing" : usdc6(st.need, st.need < 10000n); // under a cent: show it in full, not "0.00"
+    const hfA = st.need === 0n ? hfG : hfAfterRepay(d, wGap, st.need);
+    el("hfAfter").textContent = (st.need === 0n ? "" : "≈ ") + hfText(hfA);
+    el("hfAfter").className = cls(hfA);
+    // say it next to the amount when part of the collateral is stressed with Aave's own (possibly stale) price only
+    const weak = d.items.filter((it) => it.isColl && it.cf > 0n && !stressPrice(it).used).map((it) => {
+      const below = it.pool && !it.pool.why && it.pool.price8 < it.price ? Number((it.price - it.pool.price8) * 10000n / it.price) / 100 : null;
+      return esc(it.sym) + (below != null ? " (its Base pool is " + below.toFixed(1) + "% below Aave)" : " (" + esc(stressPrice(it).why) + ")");
+    });
+    el("fixWarn").hidden = !weak.length;
+    el("fixWarn").innerHTML = weak.length ? "Careful: " + weak.join(", ") + " is counted at Aave's price only. If it opens lower than that, this amount is not enough: pick a bigger gap." : "";
+    renderRepayButton();
+  }
+
+  function renderRepayButton() {
+    const b = el("repay"), d = st.data;
+    if (!d || d.debtRay === 0n) return;
+    const field = el("addr").value.trim().toLowerCase();
+    if (field !== d.user) { b.disabled = true; b.textContent = "Press Check for this address first"; return; }
+    if (st.pending) { b.disabled = true; b.textContent = "Waiting for an earlier transaction: press Check"; return; }
+    if (!st.account) { b.disabled = false; b.textContent = "Connect the borrower's wallet to repay"; return; }
+    if (st.account.toLowerCase() !== d.user) { b.disabled = true; b.textContent = "Connected wallet is not this borrower"; return; }
+    b.disabled = st.need === 0n;
+    b.textContent = st.need > 0n ? "Repay " + usdc6(st.need, st.need < 10000n) + " USDC" : "Nothing to repay for this gap";
+  }
+
+  function status(id, html, bad, good) { const s = el(id); s.className = "status" + (bad ? " bad" : "") + (good ? " good" : ""); s.innerHTML = html; }
+
+  // A sent transaction without a receipt blocks a second repay, also across Check and page reloads.
+  const PKEY = "shield-pending";
+  // stored as hash|sender|nonce: the nonce the sender's next mined transaction will use when it was sent
+  function savePending(hash, from, nonce) { st.pending = hash; st.pendingFrom = from; st.pendingNonce = nonce; try { localStorage.setItem(PKEY, hash + "|" + from + "|" + nonce); } catch (e) {} }
+  function clearPending() { st.pending = null; try { localStorage.removeItem(PKEY); } catch (e) {} }
+  function loadPending() { // shared by every tab of this page
+    st.pending = null;
+    try { const [h0, f0, n0] = (localStorage.getItem(PKEY) || "").split("|"); if (isHash(h0 || "") && isAddr(f0 || "")) { st.pending = h0; st.pendingFrom = f0; st.pendingNonce = BigInt(n0); } } catch (e) {}
+  }
+  loadPending();
+  // true when the pending transaction is final (or there is none). If the wallet replaced it
+  // (speed up or cancel), the sender's mined nonce moves past it: the replacement is in a block.
+  async function settlePending() {
+    loadPending();
+    if (!st.pending) return true;
+    const r = await rpc("eth_getTransactionReceipt", [st.pending]);
+    if (r && r.blockNumber) { clearPending(); return true; }
+    if (st.pendingNonce != null && BigInt(await rpc("eth_getTransactionCount", [st.pendingFrom, "latest"])) > st.pendingNonce) { clearPending(); return true; }
+    return false;
+  }
+
+  async function check() {
+    const a = el("addr").value.trim();
+    if (!isAddr(a)) { st.epoch++; st.data = null; el("view").hidden = true; el("fix").hidden = true; el("auto").hidden = true; status("st-read", "Paste a full 0x address.", true); return; }
+    if (st.busy) return; // a read is running: it finishes for the address in the field (a second click must not make it stale)
+    st.epoch++; // any operation started for an earlier snapshot is now stale
+    st.busy = true; el("check").disabled = true;
+    status("st-read", "Reading the position on Base…");
+    try {
+      if ((await rpc("eth_chainId", [])) !== CHAIN) throw new Error("The node is not on Base.");
+      if (!(await settlePending())) status("st-repay", 'An earlier transaction is still waiting: <a href="https://basescan.org/tx/' + st.pending + '">' + st.pending.slice(0, 10) + "…</a>. Repay unlocks once it is final; press Check again.", true);
+      const d = await readPosition(a);
+      if (el("addr").value.trim().toLowerCase() !== d.user) return; // the field changed while reading
+      st.data = d;
+      status("st-read", "");
+      render();
+      await refreshAuto();
+      await refreshV2();
+      try { history.replaceState(null, "", "#" + a); } catch (e) {}
+    } catch (e) {
+      st.data = null; el("view").hidden = true; el("fix").hidden = true; el("auto").hidden = true;
+      status("st-read", "Could not read the position, nothing is shown: " + esc(e.message), true);
+      try { await refreshAuto(a); } catch (e2) {}
+      try { await refreshV2(a); } catch (e2) {}
+    } finally { st.busy = false; el("check").disabled = false; if (st.auto && !el("auto").hidden) renderAuto(st.auto); if (st.v2 && !el("v2").hidden) renderV2(st.v2); }
+  }
+
+  // ---- wallet ----
+  const provider = () => window.ethereum || null;
+  async function walletChain(p) { return await p.request({ method: "eth_chainId" }); }
+  async function connect() {
+    const p = provider();
+    if (!p) throw new Error("No wallet in this browser. Open the page in Coinbase Wallet or Rabby.");
+    st.account = (await p.request({ method: "eth_requestAccounts" }))[0];
+    if ((await walletChain(p)) !== CHAIN) {
+      try { await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN }] }); }
+      catch (e) { // 4902: the wallet does not know Base yet
+        if (e && (e.code === 4902 || (e.data && e.data.originalError && e.data.originalError.code === 4902))) {
+          try { await p.request({ method: "wallet_addEthereumChain", params: [{ chainId: CHAIN, chainName: "Base", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://mainnet.base.org"], blockExplorerUrls: ["https://basescan.org"] }] }); } catch (e2) {}
+        }
+      }
+      if ((await walletChain(p)) !== CHAIN) throw new Error("Switch the wallet to Base first.");
+    }
+    el("connect").textContent = st.account.slice(0, 6) + "…" + st.account.slice(-4);
+    if (!el("addr").value.trim()) el("addr").value = st.account;
+    await check();
+  }
+
+  // One repay operation is pinned to: this borrower, this wallet account, Base, and the snapshot epoch.
+  async function assertContext(op) {
+    const p = provider();
+    const acc = ((await p.request({ method: "eth_accounts" }))[0] || "").toLowerCase();
+    if (acc !== op.from) throw new Error("The wallet switched account. Nothing more was sent.");
+    if ((await walletChain(p)) !== CHAIN) throw new Error("The wallet left Base. Nothing more was sent.");
+    if (st.epoch !== op.epoch || el("addr").value.trim().toLowerCase() !== op.user) throw new Error("The address changed. Nothing more was sent.");
+    if (op.gap != null && el("gap").value !== op.gap) throw new Error("The gap changed. Nothing more was sent.");
+  }
+  async function sendTx(op, to, data, what, value) {
+    data = data + "62635f6d726b7775326d300b0080218021802180218021802180218021"; // Base Builder Code bc_mrkwu2m0 (ERC-8021); contracts ignore trailing calldata
+    const val = value ? "0x" + BigInt(value).toString(16) : undefined; // ETH sent with the call (payable steps only)
+    await assertContext(op);
+    try { await rpc("eth_call", [val ? { from: op.from, to, data, value: val } : { from: op.from, to, data }, "latest"]); }
+    catch (e) { if (e instanceof RpcError) throw e; throw new Error("The " + what + " would fail onchain (" + (e.message || "no reason") + "). It was not sent."); }
+    await assertContext(op);
+    if (!(await settlePending())) throw new Error("An earlier transaction (maybe from another tab) is still waiting. Nothing was sent. Press Check once it is final.");
+    const nonce = BigInt(await rpc("eth_getTransactionCount", [op.from, "latest"]));
+    await assertContext(op);
+    const hash = await provider().request({ method: "eth_sendTransaction", params: [val ? { from: op.from, to, data, value: val } : { from: op.from, to, data }] });
+    if (!isHash(hash)) throw new Error("The wallet returned no transaction hash.");
+    op.hashes.push(hash);
+    savePending(hash, op.from, nonce);
+    const link = '<a href="https://basescan.org/tx/' + hash + '">' + hash.slice(0, 10) + "…</a>";
+    for (let i = 0; i < 120; i++) {
+      let r = null;
+      try { r = await rpc("eth_getTransactionReceipt", [hash]); } catch (e) { if (!(e instanceof RpcError)) throw e; }
+      if (r && r.blockNumber) {
+        clearPending();
+        if (r.status !== "0x1") throw htmlError("The " + what + " failed onchain: " + link);
+        return { hash, link };
+      }
+      await new Promise((res) => setTimeout(res, 2000));
+    }
+    throw htmlError("No receipt yet for the " + what + ". It may still go through: " + link + ". Press Check once it is final.");
+  }
+
+  async function repay() {
+    const d0 = st.data;
+    if (!d0 || !st.account) throw new Error("Connect the borrower's own wallet.");
+    const op = { from: st.account.toLowerCase(), user: d0.user, epoch: st.epoch, hashes: [] };
+    if (op.from !== op.user) throw new Error("Connect the borrower's own wallet.");
+    if (!(await settlePending())) throw new Error("An earlier transaction is still waiting. Press Check once it is final.");
+    const gap = el("gap").value;
+    op.gap = gap;
+    const usdc = USDC;
+    // fresh numbers: debt grows every second; the amount always comes from this read and the pinned gap
+    const fresh = async () => {
+      const d = await readPosition(op.user);
+      st.data = d; render();
+      if (el("gap").value !== gap) throw new Error("The gap changed. Check the new amount and press Repay again.");
+      return d;
+    };
+    const needOf = (d) => (d.debtRay === 0n ? 0n : needUsdc(d, weightedBps(d, (it) => stressPrice(it).p, BigInt(gap))));
+    const partialText = (d, bal, amt) => " This is a partial repay: you hold " + usdc6(bal) + " USDC. After the gap the health factor would be about " +
+      hfText(hfAfterRepay(d, weightedBps(d, (it) => stressPrice(it).p, BigInt(gap)), amt)) + ", not 1.05.";
+    const balance = async () => big((await callW(usdc, SEL.balanceOf + addr(op.from), "latest"))[0]);
+    const allowance = async () => big((await callW(usdc, SEL.allowance + addr(op.from) + addr(SPOKE), "latest"))[0]);
+    const leftover = async () => { try { const a = await allowance(); return a > 0n ? " Aave may still take up to " + usdc6(a, true) + " USDC from this wallet if you repay later; you can set it to 0 in your wallet." : ""; } catch (e) { return ""; } };
+
+    let d = await fresh();
+    const hfBefore = d.hf;
+    let need = needOf(d);
+    if (need === 0n) throw new Error("Nothing to repay for this gap.");
+    let bal = await balance();
+    if (bal === 0n) throw new Error("This wallet has no USDC on Base.");
+    let amt = need < bal ? need : bal;
+    let partial = bal < need ? partialText(d, bal, amt) : "";
+    let allowed = await allowance();
+    if (allowed < amt) {
+      // interest accrues every block: allow 0.5% (at least 1 cent) more than today's amount, within the balance
+      let cap = amt + (amt / 200n > 10000n ? amt / 200n : 10000n);
+      if (cap > bal) cap = bal;
+      status("st-repay", "Signature 1 of 2: allow Aave to take up to " + usdc6(cap, true) + " USDC (today's amount plus 0.5% for interest that accrues while you sign)." + partial);
+      await sendTx(op, usdc, SEL.approve + addr(SPOKE) + word(cap), "approval");
+      op.approved = true;
+      // the wallet may have stayed open a while: read again before the repay
+      try {
+        d = await fresh();
+        need = needOf(d);
+        bal = await balance();
+        allowed = await allowance();
+      } catch (e) { e.note = " Nothing was repaid." + (await leftover()); throw e; }
+      if (need === 0n) throw new Error((d.debtRay === 0n ? "The debt is already paid." : "Prices moved while the wallet was open: no repay is needed for this gap any more.") + " Nothing was repaid." + (await leftover()));
+      if (bal === 0n) throw new Error("This wallet has no USDC on Base any more. Nothing was repaid." + (await leftover()));
+      amt = need < bal ? need : bal;
+      if (amt > allowed) throw new Error("While the wallet was open the amount grew to " + usdc6(amt, true) + " USDC; " + usdc6(allowed, true) + " is allowed. Press Repay again to allow the new amount. Nothing was repaid.");
+      partial = bal < need ? partialText(d, bal, amt) : "";
+    }
+    // paying off the whole debt: send everything allowed (within the balance). The Spoke takes only
+    // the debt at that block, so interest that grew while signing leaves no dust behind.
+    const full = need >= d.usdcDebt && amt === need;
+    const send = full ? (allowed < bal ? allowed : bal) : amt;
+    status("st-repay", "Signature " + (op.hashes.length ? "2 of 2" : "1 of 1") + ": repay " + (full ? "the whole debt, about " : "") + usdc6(amt, true) + " USDC to Aave." + partial);
+    const balBefore = bal;
+    let link;
+    try { ({ link } = await sendTx(op, SPOKE, SEL.repay + word(USDC_RESERVE) + word(send) + addr(op.user), "repay")); }
+    catch (e) {
+      if (op.approved && !e.html) e.note = " Nothing was repaid." + (await leftover());
+      throw e;
+    }
+    let paid = amt;
+    try { const b2 = await balance(); if (b2 <= balBefore) paid = balBefore - b2; } catch (e) {}
+    const left = await leftover();
+    status("st-repay", "Repaid " + usdc6(paid, true) + " USDC: " + link + ". Reading the new health factor…" + left, false, true);
+    try {
+      const after = await readPosition(op.user);
+      st.data = after; render();
+      status("st-repay", "Repaid " + usdc6(paid, true) + " USDC: " + link + ". Health factor " + hfText(hfBefore) + " → " + hfText(after.debtRay === 0n ? null : after.hf) + "." + left, false, true);
+    } catch (e) {
+      status("st-repay", "Repaid " + usdc6(paid, true) + " USDC: " + link + ". The new health factor could not be read yet; press Check." + left, false, true);
+    }
+  }
+
+  // ---- automatic protection ----
+  const vaultOf = (user) => (LOCAL_VAULT && isAddr(LOCAL_VAULT) ? LOCAL_VAULT.toLowerCase() : VAULTS[user] || null);
+  async function readAuto(user, vault) {
+    const block = await rpc("eth_blockNumber", []);
+    const one = async (data) => big((await callW(vault, data, block))[0]);
+    const who = async (data) => asAddr((await callW(vault, data, block))[0]);
+    if ((await who(VSEL.user)) !== user) throw new Error("That vault belongs to another address.");
+    if ((await who(VSEL.usdc)) !== USDC || (await who(VSEL.spoke)) !== SPOKE.toLowerCase() || (await who(VSEL.giver)) !== GIVER) throw new Error("That address is not a Shield vault for this Aave market.");
+    const r = await callW(vault, VSEL.rule, block);
+    return {
+      user, vault,
+      giver: big((await callW(SPOKE, VSEL.isManager + addr(user) + addr(GIVER), block))[0]) === 1n,
+      reserve: await one(VSEL.reserve), budget: await one(VSEL.budget), active: (await one(VSEL.active)) === 1n,
+      lastProtect: await one(VSEL.lastProtect),
+      allowance: big((await callW(USDC, SEL.allowance + addr(user) + addr(vault), block))[0]),
+      rule: { trigger: big(r[0]), target: big(r[1]), cooldown: big(r[2]), maxRepay: big(r[4]) },
+    };
+  }
+  function renderAuto(a) {
+    const mine = !!(st.account && st.account.toLowerCase() === a.user);
+    const busy = st.busy || !!st.pending;
+    el("vaultLink").href = "https://basescan.org/address/" + a.vault; el("vaultLink").textContent = a.vault.slice(0, 6) + "…" + a.vault.slice(-4);
+    el("eventsLink").href = "https://basescan.org/address/" + a.vault + "#events";
+    el("s1").textContent = a.giver ? "Giver allowed ✓" : "Allow Aave's Giver to repay for you.";
+    el("s2").textContent = a.reserve >= MIN_REPAY ? "Reserve: " + usdc6(a.reserve, true) + " USDC ✓"
+      : a.reserve > 0n ? "Reserve: " + usdc6(a.reserve, true) + " USDC — under the 1.00 USDC smallest repay, so the vault cannot repay. Top it up." : "Leave a USDC reserve in your vault.";
+    el("s2").classList.toggle("warn", a.reserve > 0n && a.reserve < MIN_REPAY);
+    const lastRepay = a.lastProtect > 0n ? "last repay " + new Date(Number(a.lastProtect) * 1000).toUTCString().slice(5, 22) + " UTC" : "";
+    const lowBudget = a.active && a.budget < MIN_REPAY;
+    el("s3").textContent = !a.active ? "Switch the automaton on."
+      : lowBudget ? "On, but the budget left (" + usdc6(a.budget, true) + " USDC) is under the 1.00 USDC smallest repay: confirm again" + (lastRepay ? " (" + lastRepay + ")." : ".")
+      : "On ✓ (budget left " + usdc6(a.budget, true) + " USDC" + (lastRepay ? ", " + lastRepay : "") + ")";
+    el("s3").classList.toggle("warn", lowBudget);
+    const r = a.active ? a.rule : { trigger: RULE.trigger, target: RULE.target, cooldown: RULE.cooldown, maxRepay: RULE.maxRepay };
+    el("ruleText").textContent = (a.active ? "Rule in your vault: " : "Rule: ") + "repay when the health factor is under " + hfText(r.trigger) + ", aiming for " + hfText(r.target) + "; at most " + usdc6(r.maxRepay) + " USDC a repay, at most one repay every " + (Number(r.cooldown) / 60) + " min" + (a.active ? "." : ", 1.50 USDC in total until you confirm again.") + (a.allowance > 0n ? " Your vault may still take " + usdc6(a.allowance, true) + " USDC you allowed; the next deposit uses it first." : "");
+    el("b1").disabled = !mine || busy || a.giver;
+    el("b2").disabled = !mine || busy;
+    el("b3").disabled = !mine || busy || !a.giver || a.reserve < MIN_REPAY || (a.active && a.budget >= MIN_REPAY);
+    el("b3").textContent = a.active ? "Confirm again (1.50 USDC budget)" : "Switch on";
+    el("b4").disabled = !mine || busy || (a.reserve === 0n && !a.active);
+    if (!mine) status("st-auto", "Connect this borrower's wallet to change the vault.");
+    else if (/Connect this borrower/.test(el("st-auto").textContent)) status("st-auto", "");
+  }
+  async function refreshAuto(userArg) {
+    const user = (userArg || (st.data && st.data.user) || "").toLowerCase(); const vault = user && vaultOf(user);
+    st.auto = null; [1, 2, 3, 4].forEach((n) => (el("b" + n).disabled = true));
+    if (!vault) { el("auto").hidden = true; return; }
+    const epoch = st.epoch;
+    try {
+      const a = await readAuto(user, vault);
+      if (epoch !== st.epoch || el("addr").value.trim().toLowerCase() !== user) return; // the address changed while reading
+      st.auto = a; el("auto").hidden = false; renderAuto(a);
+    } catch (e) { el("auto").hidden = false; status("st-auto", "Could not read the vault: " + esc(e.message), true); }
+  }
+  function parseUsdc(s) {
+    const m = /^\s*(\d{1,7})(?:\.(\d{1,6}))?\s*$/.exec(s || "");
+    if (!m) return null;
+    return BigInt(m[1]) * 1000000n + BigInt((m[2] || "").padEnd(6, "0"));
+  }
+  async function autoStep(which) {
+    const a = st.auto;
+    if (!a || !st.account || st.account.toLowerCase() !== a.user) throw new Error("Connect this borrower's own wallet.");
+    const op = { from: a.user, user: a.user, epoch: st.epoch, hashes: [] };
+    let done = "";
+    if (which === 1) {
+      status("st-auto", "Signature 1 of 1: allow Aave's Giver as your position manager.");
+      done = (await sendTx(op, SPOKE, VSEL.setManager + addr(GIVER) + word(1), "Giver approval")).link;
+    } else if (which === 2) {
+      const amt = parseUsdc(el("amt").value);
+      if (!amt || amt < 1000000n) throw new Error("Enter at least 1 USDC.");
+      const bal = big((await callW(USDC, SEL.balanceOf + addr(a.user), "latest"))[0]);
+      if (bal < amt) throw new Error("This wallet holds " + usdc6(bal, true) + " USDC on Base, less than " + usdc6(amt, true) + ".");
+      const allowed = big((await callW(USDC, SEL.allowance + addr(a.user) + addr(a.vault), "latest"))[0]);
+      if (allowed < amt) {
+        status("st-auto", "Signature 1 of 2: allow your vault to take exactly " + usdc6(amt, true) + " USDC.");
+        await sendTx(op, USDC, SEL.approve + addr(a.vault) + word(amt), "approval");
+      }
+      status("st-auto", "Signature " + (allowed < amt ? "2 of 2" : "1 of 1") + ": deposit " + usdc6(amt, true) + " USDC into your vault.");
+      done = (await sendTx(op, a.vault, VSEL.deposit + word(amt), "deposit")).link;
+    } else if (which === 3) {
+      status("st-auto", "Signature 1 of 1: switch the automaton on with the rule shown.");
+      const data = VSEL.activate + word(RULE.trigger) + word(RULE.target) + word(RULE.cooldown) + word(RULE.haircut) + word(RULE.maxRepay) + word(RULE.maxAero) + word(RULE.budget);
+      done = (await sendTx(op, a.vault, data, "switch-on")).link;
+    } else if (which === 4) {
+      status("st-auto", "Signature 1 of 1: stop the automaton and send the whole reserve back to this wallet.");
+      done = (await sendTx(op, a.vault, VSEL.stopAndWithdraw, "stop and withdraw")).link;
+    }
+    status("st-auto", "Done: " + done + ". Reading the vault again…", false, true);
+    await refreshAuto(a.user);
+    if (st.auto) status("st-auto", "Done: " + done + ".", false, true);
+    else status("st-auto", "Done: " + done + ". The vault could not be read again; press Check.", true);
+  }
+  [1, 2, 3, 4].forEach((n) => el("b" + n).addEventListener("click", async () => {
+    if (st.busy) return;
+    st.busy = true; if (st.auto) renderAuto(st.auto);
+    try { await autoStep(n); }
+    catch (e) {
+      const m = /rejected|denied/i.test(e.message || "") ? "Cancelled in the wallet. That step was not sent." : e.message;
+      status("st-auto", e.html ? m : esc(m), true);
+    } finally { st.busy = false; if (st.auto) renderAuto(st.auto); }
+  }));
+
+  // ---- automatic protection v2: any borrower makes their own vault through the Shield factory; the factory buys
+  //      REACT and bridges it to the borrower's own timer on Reactive Network, which wakes the vault ----
+  const FACTORY = "0xdd3fe2ac438ec2ba4146cfb95d855c36298af11d";
+  const REACT_RPC = "https://mainnet-rpc.rnk.dev/";
+  const REACT_SYSTEM = "0x8888888888888888888888888888888888888888";
+  const WREACT = "0xedacc73ae9f73235934f72a43388404e4a2c4a24"; // REACT on Base
+  const KYBER_ROUTER = "0x6131b5fae19ea4f9d964eac0408e4408b66337b5"; // the only router the factory calls
+  const KYBER_API = "https://aggregator-api.kyberswap.com/base/api/v1";
+  const ETH_NATIVE = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
+  const CHECK_ETH = 500000000000000n;  // 0.0005 ETH stays in the vault for the Base gas of checks
+  const SWAP_ETH = 100000000000000n;   // 0.0001 ETH buys REACT for the timer (~2 months of checks)
+  const BRIDGE_ETH = 200000000000000n; // up to 0.0002 ETH for the bridge (it took ~0.000095 on 07.12); what it does not take comes back in the same transaction
+  const TOPUP_ETH = 200000000000000n;  // "Top up checks"
+  const COOLDOWN = 900n;               // ShieldVault.MIN_COOLDOWN: at most one repay every 15 minutes
+  const MAX_UINT = (1n << 256n) - 1n;
+  const FSEL = { vaultOf: "0x0709df45", create: "0x62108b97", fundChecks: "0xd08b6484", timerAddress: "0x0199ac71", minCheck: "0x8dd4a883" };
+  const V2SEL = { retired: "0x2eb38ae0", stop: "0x07da68f5", withdrawReserve: "0xfc13f31a", takeReact: "0xf48c99e1", topUpChecks: "0xda061772", factory: "0x2dd31000", state: "0xc19d93fb", running: "0xd85bd526", debt: "0x9b6c56ec" };
+  const ZERO = "0x0000000000000000000000000000000000000000";
+  const eth6 = (w) => (Number(w) / 1e18).toLocaleString("en-US", { maximumFractionDigits: 6 });
+  const react2 = (w) => (Number(w) / 1e18).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  // calldata bytes argument: length word + data padded to whole words
+  const encBytes = (hex) => { const h = hex.replace(/^0x/, ""); return word(h.length / 2) + h.padEnd(Math.ceil(h.length / 64) * 64, "0"); };
+
+  async function fetchJson(url, init) {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 15000);
+    try { const r = await fetch(url, Object.assign({ signal: ac.signal }, init || {})); return r.ok ? await r.json() : null; }
+    catch (e) { return null; } finally { clearTimeout(t); }
+  }
+  // one read on Reactive Network (the timer lives there); a failure only hides the timer line
+  async function rrpc(method, params) {
+    const j = await fetchJson(REACT_RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+    if (!j || j.error) throw new Error("Reactive Network did not answer.");
+    return j.result;
+  }
+  // ETH -> REACT route for the factory to execute (it swaps, measures what arrived, and refuses less than minOut)
+  async function reactRoute(amountIn) {
+    const q = await fetchJson(KYBER_API + "/routes?tokenIn=" + ETH_NATIVE + "&tokenOut=" + WREACT + "&amountIn=" + amountIn);
+    const sum = q && q.data && q.data.routeSummary;
+    if (!sum || !/^\d+$/.test(String(sum.amountOut || "")) || (sum.tokenIn || "").toLowerCase() !== ETH_NATIVE.toLowerCase() || (sum.tokenOut || "").toLowerCase() !== WREACT || String(sum.amountIn) !== String(amountIn))
+      throw new Error("KyberSwap has no matching ETH → REACT route right now. Nothing was sent; try again in a minute.");
+    const b = await fetchJson(KYBER_API + "/route/build", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ routeSummary: sum, sender: FACTORY, recipient: FACTORY, slippageTolerance: 100 }) });
+    if (!b || !b.data || !/^0x(?:[0-9a-fA-F]{2})+$/.test(b.data.data || "")) throw new Error("KyberSwap could not build the route. Nothing was sent; try again in a minute.");
+    if ((b.data.routerAddress || "").toLowerCase() !== KYBER_ROUTER) throw new Error("KyberSwap answered with an unexpected router. Nothing was sent.");
+    return { data: b.data.data, minOut: BigInt(sum.amountOut) * 99n / 100n }; // 1% slippage
+  }
+
+  async function readV2(user) {
+    const block = await rpc("eth_blockNumber", []);
+    const w0 = async (to, data) => (await callW(to, data, block))[0];
+    const a = {
+      user,
+      giver: big(await w0(SPOKE, VSEL.isManager + addr(user) + addr(GIVER))) === 1n,
+      minCheck: big(await w0(FACTORY, FSEL.minCheck)),
+      factoryAllowance: big(await w0(USDC, SEL.allowance + addr(user) + addr(FACTORY))),
+      vault: null,
+    };
+    const v = asAddr(await w0(FACTORY, FSEL.vaultOf + addr(user))).toLowerCase();
+    if (v === ZERO) return a;
+    // the vault must be this factory's and belong to this borrower
+    if (asAddr(await w0(v, VSEL.user)) !== user || asAddr(await w0(v, V2SEL.factory)) !== FACTORY) throw new Error("The factory points at a vault that does not check out.");
+    const r = await callW(v, VSEL.rule, block);
+    Object.assign(a, {
+      vault: v,
+      retired: big(await w0(v, V2SEL.retired)) === 1n,
+      active: big(await w0(v, VSEL.active)) === 1n,
+      reserve: big(await w0(v, VSEL.reserve)), budget: big(await w0(v, VSEL.budget)), lastProtect: big(await w0(v, VSEL.lastProtect)),
+      eth: BigInt(await rpc("eth_getBalance", [v, block])),
+      wreact: big(await w0(WREACT, SEL.balanceOf + addr(v))),
+      allowance: big(await w0(USDC, SEL.allowance + addr(user) + addr(v))),
+      rule: { trigger: big(r[0]), target: big(r[1]), cooldown: big(r[2]), haircut: big(r[3]), maxRepay: big(r[4]), maxAero: big(r[5]) },
+      timer: asAddr(await w0(FACTORY, FSEL.timerAddress + addr(v))),
+    });
+    try {
+      const t = a.timer;
+      if ((await rrpc("eth_getCode", [t, "latest"])) === "0x") a.t = { made: false, bal: BigInt(await rrpc("eth_getBalance", [t, "latest"])) };
+      else {
+        const rw = async (data) => BigInt((await rrpc("eth_call", [{ to: t, data }, "latest"])).slice(0, 66));
+        a.t = { made: true, bal: BigInt(await rrpc("eth_getBalance", [t, "latest"])), state: Number(await rw(V2SEL.state)), running: (await rw(V2SEL.running)) === 1n,
+          debt: BigInt((await rrpc("eth_call", [{ to: REACT_SYSTEM, data: V2SEL.debt + addr(t) }, "latest"])).slice(0, 66)) };
+      }
+    } catch (e) { a.t = null; }
+    return a;
+  }
+
+  // a health factor typed as 1.70 -> WAD; null if it is not a number with up to 2 decimals
+  function parseHF(s) {
+    const m = /^\s*(\d)(?:\.(\d{1,2}))?\s*$/.exec(s || "");
+    return m ? BigInt(m[1]) * WAD + BigInt((m[2] || "").padEnd(2, "0")) * 10n ** 16n : null;
+  }
+  // the rule a new vault gets: the trigger and target typed here, each repay at most the whole reserve
+  function newRule() {
+    const trigger = parseHF(el("ntrig").value), target = parseHF(el("ntarget").value), amt = parseUsdc(el("namt").value);
+    if (trigger == null || target == null) return { bad: "Type the health factors as numbers like 1.70." };
+    if (trigger < WAD) return { bad: "The trigger must be at least 1.00." };
+    if (target <= trigger) return { bad: "The target must be above the trigger." };
+    if (target > 3n * WAD) return { bad: "The target can be at most 3.00." };
+    if (!amt || amt < MIN_REPAY) return { bad: "The reserve must be at least 1 USDC: the vault never repays less." };
+    return { trigger, target, cooldown: COOLDOWN, haircut: 0n, maxRepay: amt, maxAero: 0n, budget: amt, amt };
+  }
+  const ruleWords = (r) => word(r.trigger) + word(r.target) + word(r.cooldown) + word(r.haircut) + word(r.maxRepay) + word(r.maxAero);
+
+  function renderV2(a) {
+    const mine = !!(st.account && st.account.toLowerCase() === a.user);
+    const busy = st.busy || !!st.pending;
+    const left = !!a.vault && a.retired && (a.eth > 0n || a.wreact > 0n || a.reserve > 0n);
+    const fresh = !a.vault || (a.retired && !left);
+    el("v2new").hidden = !fresh; el("v2have").hidden = fresh;
+    if (fresh) {
+      el("n1").textContent = a.giver ? "Giver allowed ✓" : "Allow Aave's Giver to repay for you.";
+      const r = newRule();
+      const enough = !r.bad && a.factoryAllowance >= r.amt;
+      el("n2").textContent = r.bad ? r.bad : enough ? usdc6(r.amt, true) + " USDC allowed ✓" : "Allows the Shield factory to move exactly this amount from your wallet into your new vault.";
+      el("n2").className = "small" + (r.bad ? " warn" : " dim");
+      const total = (CHECK_ETH > a.minCheck ? CHECK_ETH : a.minCheck) + SWAP_ETH + BRIDGE_ETH;
+      el("ncost").textContent = "One signature, " + eth6(total) + " ETH: " + eth6(CHECK_ETH > a.minCheck ? CHECK_ETH : a.minCheck) + " stays in your vault for the Base gas of checks (you can take it back), " + eth6(SWAP_ETH) +
+        " buys REACT for your timer (what is left comes home when you stop), up to " + eth6(BRIDGE_ETH) + " pays the bridge to Reactive (the rest comes back in the same transaction)." + (a.retired ? " Your earlier vault is closed; this makes a new one." : "");
+      let ruleLine = "";
+      if (!r.bad) {
+        ruleLine = "Rule: repay when the health factor under stress is below " + hfText(r.trigger) + ", bringing it back to " + hfText(r.target) + "; each repay at most the reserve, at most one every 15 min.";
+        const d = st.data;
+        const hfS = d && d.user === a.user ? hfOf(weightedBps(d, (it) => stressPrice(it).p, 0n), d) : null;
+        if (hfS != null && hfS < r.trigger) ruleLine += " Your health factor under stress is " + hfText(hfS) + " now, under this trigger: the first check after the timer starts will repay, up to the reserve.";
+      }
+      el("nrule").textContent = ruleLine;
+      el("nb1").disabled = !mine || busy || a.giver;
+      el("nb2").disabled = !mine || busy || !!r.bad || enough;
+      el("nb3").disabled = !mine || busy || !!r.bad || !enough || !a.giver;
+    } else {
+      el("vState").textContent = left ? "Closed" : a.active ? "On" : "Paused"; el("vState").className = left ? "" : a.active ? "good" : "warn";
+      el("vRes").textContent = usdc6(a.reserve, true); el("vRes").className = a.reserve < MIN_REPAY ? "warn" : "";
+      el("vEth").textContent = eth6(a.eth); el("vEth").className = a.eth < 100000000000000n ? "warn" : "";
+      const t = a.t;
+      const timer = !t ? "Your timer could not be read on Reactive Network just now." :
+        !t.made ? "Your timer is being set up on Reactive Network (usually within minutes of creating the vault)" + (t.bal > 0n ? "; " + react2(t.bal) + " REACT is already waiting for it." : ".") :
+        "Your timer (" + a.timer.slice(0, 6) + "…" + a.timer.slice(-4) + " on Reactive): " + (t.state === 2 ? "closed" : t.running ? "running" : t.state === 0 ? "paused" : "waiting for REACT to start") + ", " + react2(t.bal) + " REACT" + (t.debt > 0n ? ", owes " + react2(t.debt) + " REACT: top it up" : "") + ".";
+      const last = a.lastProtect > 0n ? " Last repay " + new Date(Number(a.lastProtect) * 1000).toUTCString().slice(5, 22) + " UTC." : "";
+      el("v2info").innerHTML = esc("Rule: repay when the health factor under stress is below " + hfText(a.rule.trigger) + ", bringing it back to " + hfText(a.rule.target) + "; at most " + usdc6(a.rule.maxRepay) + " USDC a repay, " + usdc6(a.budget) + " USDC left to spend before you confirm again." + last + " " + timer) +
+        (a.reserve < MIN_REPAY ? ' <span class="warn">' + esc("The reserve is under the 1.00 USDC smallest repay: add USDC.") + "</span>" : "") +
+        (!left && a.eth < 100000000000000n ? ' <span class="warn">' + esc("Little ETH left for checks: top it up.") + "</span>" : "") +
+        (!left && a.active && a.budget < MIN_REPAY ? ' <span class="warn">' + esc("The budget is spent: no more repays until you press Keep protection on with the whole reserve.") + "</span>" : "") +
+        ' <a href="https://basescan.org/address/' + a.vault + '#events" target="_blank" rel="noopener">Every check and repay on Basescan</a>.';
+      el("vb4").textContent = a.active ? "Pause" : "Resume";
+      if (left) {
+        el("v2info").innerHTML = esc("This vault is closed but still holds " + eth6(a.eth) + " ETH and " + react2(a.wreact) + " REACT. Take them back below; then you can make a new vault.") +
+          ' <a href="https://basescan.org/address/' + a.vault + '" target="_blank" rel="noopener">The vault on Basescan</a>.';
+        el("v2more").open = true;
+      }
+      [1, 2, 3, 4, 5, 8, 9].forEach((n) => (el("vb" + n).disabled = !mine || busy || left));
+      el("vb9").disabled = !mine || busy || left || !a.active;
+      if (!el("v2rule").open) { el("vtrig").value = hfText(a.rule.trigger); el("vtarget").value = hfText(a.rule.target); }
+      el("vb4").disabled = !mine || busy || left || (!a.active && a.reserve < MIN_REPAY);
+      el("vb8").disabled = !mine || busy || left || !a.active || a.reserve < MIN_REPAY || a.budget >= a.reserve;
+      el("vb6").disabled = !mine || busy || a.eth === 0n;
+      el("vb7").disabled = !mine || busy || a.wreact === 0n;
+    }
+    if (!mine) status("st-v2", "Connect this borrower's wallet to " + (fresh ? "protect the loan." : "change the vault."));
+    else if (/Connect this borrower/.test(el("st-v2").textContent)) status("st-v2", "");
+  }
+
+  async function refreshV2(userArg) {
+    const user = (userArg || (st.data && st.data.user) || "").toLowerCase();
+    st.v2 = null; el("v2").hidden = !user;
+    ["nb1", "nb2", "nb3", "vb1", "vb2", "vb3", "vb4", "vb5", "vb6", "vb7", "vb8", "vb9"].forEach((id) => (el(id).disabled = true));
+    if (!user) return;
+    const req = st.v2req = (st.v2req || 0) + 1; // the latest read wins; a wallet switch does not make it stale (it reads an address, not an account)
+    el("v2new").hidden = true; el("v2have").hidden = true;
+    status("st-v2", "Reading your protection on Base and Reactive Network…");
+    try {
+      const a = await readV2(user);
+      if (req !== st.v2req || el("addr").value.trim().toLowerCase() !== user) return;
+      if (/^Reading your protection/.test(el("st-v2").textContent)) status("st-v2", "");
+      st.v2 = a; renderV2(a);
+    } catch (e) {
+      if (req !== st.v2req || el("addr").value.trim().toLowerCase() !== user) return;
+      el("v2new").hidden = true; el("v2have").hidden = true; status("st-v2", "Could not read Shield on Base: " + esc(e.message), true);
+    }
+  }
+
+  async function v2Step(which) {
+    const seen = st.v2;
+    if (!seen || !st.account || st.account.toLowerCase() !== seen.user) throw new Error("Connect this borrower's own wallet.");
+    // read again right before the signature: another tab or a repay may have changed the vault
+    status("st-v2", "Reading your vault again…");
+    const epoch = st.epoch, account = st.account;
+    const a = await readV2(seen.user);
+    if (epoch !== st.epoch || st.account !== account || el("addr").value.trim().toLowerCase() !== seen.user) throw new Error("The wallet, network or address changed. Nothing was sent; press Check again.");
+    if (a.vault !== seen.vault || a.retired !== seen.retired || a.active !== seen.active) { st.v2 = a; renderV2(a); throw new Error("Your vault changed since this page read it. Look at it again, then press the button again."); }
+    st.v2 = a;
+    const op = { from: a.user, user: a.user, epoch, hashes: [] };
+    const ethBal = async () => BigInt(await rpc("eth_getBalance", [a.user, "latest"]));
+    const needEth = async (v) => { const b = await ethBal(); if (b <= v) throw new Error("This wallet holds " + eth6(b) + " ETH on Base; this step needs " + eth6(v) + " ETH plus the gas."); };
+    let done = "", note = "";
+    if (which === "nb1") {
+      status("st-v2", "Signature 1 of 1: allow Aave's Giver as your position manager.");
+      done = (await sendTx(op, SPOKE, VSEL.setManager + addr(GIVER) + word(1), "Giver approval")).link;
+    } else if (which === "nb2") {
+      const r = newRule(); if (r.bad) throw new Error(r.bad);
+      const bal = big((await callW(USDC, SEL.balanceOf + addr(a.user), "latest"))[0]);
+      if (bal < r.amt) throw new Error("This wallet holds " + usdc6(bal, true) + " USDC on Base, less than " + usdc6(r.amt, true) + ".");
+      status("st-v2", "Signature 1 of 1: allow the Shield factory to move exactly " + usdc6(r.amt, true) + " USDC into your new vault.");
+      done = (await sendTx(op, USDC, SEL.approve + addr(FACTORY) + word(r.amt), "approval")).link;
+    } else if (which === "nb3") {
+      const r = newRule(); if (r.bad) throw new Error(r.bad);
+      const check = CHECK_ETH > a.minCheck ? CHECK_ETH : a.minCheck, value = check + SWAP_ETH + BRIDGE_ETH;
+      await needEth(value);
+      status("st-v2", "Getting an ETH → REACT route for your timer…");
+      const route = await reactRoute(SWAP_ETH);
+      status("st-v2", "Signature 1 of 1: create your vault with " + usdc6(r.amt, true) + " USDC and " + eth6(value) + " ETH, and start your timer (at least " + react2(route.minOut) + " REACT for " + eth6(SWAP_ETH) + " ETH, or nothing happens).");
+      const data = FSEL.create + ruleWords(r) + word(r.budget) + word(r.amt) + word(check) + word(SWAP_ETH) + word(0x180) + word(route.minOut) + encBytes(route.data);
+      done = (await sendTx(op, FACTORY, data, "vault creation", value)).link;
+      note = " Your timer appears on Reactive Network within minutes.";
+    } else if (which === "vb1") {
+      const amt = parseUsdc(el("vamt").value);
+      if (!amt || amt < 1000000n) throw new Error("Enter at least 1 USDC.");
+      const bal = big((await callW(USDC, SEL.balanceOf + addr(a.user), "latest"))[0]);
+      if (bal < amt) throw new Error("This wallet holds " + usdc6(bal, true) + " USDC on Base, less than " + usdc6(amt, true) + ".");
+      if (a.allowance < amt) {
+        status("st-v2", "Signature 1 of 2: allow your vault to take exactly " + usdc6(amt, true) + " USDC.");
+        await sendTx(op, USDC, SEL.approve + addr(a.vault) + word(amt), "approval");
+      }
+      status("st-v2", "Signature " + (a.allowance < amt ? "2 of 2" : "1 of 1") + ": deposit " + usdc6(amt, true) + " USDC into your vault.");
+      try { done = (await sendTx(op, a.vault, VSEL.deposit + word(amt), "deposit")).link; }
+      catch (e) { if (a.allowance < amt) e.message = (/rejected|denied/i.test(e.message || "") ? "Deposit cancelled in the wallet." : e.message) + " The approval went through: your vault may take up to " + usdc6(amt, true) + " USDC, only when you deposit."; throw e; }
+    } else if (which === "vb2") {
+      await needEth(TOPUP_ETH);
+      status("st-v2", "Signature 1 of 1: add " + eth6(TOPUP_ETH) + " ETH to your vault for the gas of checks.");
+      done = (await sendTx(op, a.vault, V2SEL.topUpChecks, "top-up", TOPUP_ETH)).link;
+    } else if (which === "vb3") {
+      await needEth(SWAP_ETH + BRIDGE_ETH);
+      status("st-v2", "Getting an ETH → REACT route for your timer…");
+      const route = await reactRoute(SWAP_ETH);
+      status("st-v2", "Signature 1 of 1: buy REACT with " + eth6(SWAP_ETH) + " ETH and send it to your timer (up to " + eth6(BRIDGE_ETH) + " ETH for the bridge, the rest comes back).");
+      const data = FSEL.fundChecks + addr(a.vault) + word(SWAP_ETH) + word(0x80) + word(route.minOut) + encBytes(route.data);
+      done = (await sendTx(op, FACTORY, data, "timer top-up", SWAP_ETH + BRIDGE_ETH)).link;
+    } else if (which === "vb4") {
+      if (a.active) {
+        status("st-v2", "Signature 1 of 1: pause. Your reserve and ETH stay in the vault; Resume switches it back on.");
+        done = (await sendTx(op, a.vault, V2SEL.stop, "pause")).link;
+      } else {
+        const r = Object.assign({}, a.rule, { budget: a.reserve });
+        status("st-v2", "Signature 1 of 1: switch protection back on with your rule, allowed to spend the reserve (" + usdc6(a.reserve, true) + " USDC).");
+        done = (await sendTx(op, a.vault, VSEL.activate + ruleWords(r) + word(r.budget), "resume")).link;
+      }
+    } else if (which === "vb9") {
+      const trigger = parseHF(el("vtrig").value), target = parseHF(el("vtarget").value);
+      if (trigger == null || target == null) throw new Error("Type the health factors as numbers like 1.70.");
+      if (trigger < WAD) throw new Error("The trigger must be at least 1.00.");
+      if (target <= trigger) throw new Error("The target must be above the trigger.");
+      if (target > 3n * WAD) throw new Error("The target can be at most 3.00.");
+      if (!a.active) throw new Error("Resume the protection first.");
+      const r = Object.assign({}, a.rule, { trigger, target, budget: a.budget });
+      let next = a.rule.maxRepay; if (a.reserve < next) next = a.reserve; if (a.budget < next) next = a.budget;
+      status("st-v2", "Signature 1 of 1: repay under " + hfText(trigger) + ", bringing it back to " + hfText(target) + ". The most one repay may spend stays " + usdc6(a.rule.maxRepay) + " USDC; the budget is written again as " + usdc6(a.budget) + " USDC (what it is now; a repay landing while you sign is counted again). " +
+        (next >= MIN_REPAY ? "If your health factor under stress is under the new trigger, the next check may repay up to " + usdc6(next) + " USDC." : "With under 1.00 USDC to spend, no repay can happen until you add to the reserve."));
+      done = (await sendTx(op, a.vault, VSEL.activate + ruleWords(r) + word(r.budget), "rule change")).link;
+    } else if (which === "vb8") {
+      const r = Object.assign({}, a.rule, { budget: a.reserve });
+      status("st-v2", "Signature 1 of 1: keep protection on and let your vault spend up to the whole reserve (" + usdc6(a.reserve, true) + " USDC) on repays under your rule. If it was paused meanwhile, this switches it back on.");
+      done = (await sendTx(op, a.vault, VSEL.activate + ruleWords(r) + word(r.budget), "budget")).link;
+    } else if (which === "vb5") {
+      status("st-v2", "Signature 1 of 1: stop for good. The USDC reserve and the ETH come back to this wallet; your timer sends its REACT home.");
+      done = (await sendTx(op, a.vault, VSEL.stopAndWithdraw, "stop and withdraw")).link;
+      note = " The REACT left on your timer comes home to this wallet by bridge from Reactive Network.";
+    } else if (which === "vb6") {
+      status("st-v2", "Signature 1 of 1: take the ETH for checks back to this wallet" + (a.active ? " (checks stop paying for themselves until you top up again)." : "."));
+      done = (await sendTx(op, a.vault, V2SEL.withdrawReserve + word(MAX_UINT) + addr(a.user), "ETH withdrawal")).link;
+    } else if (which === "vb7") {
+      status("st-v2", "Signature 1 of 1: take the REACT left on your vault back to this wallet.");
+      done = (await sendTx(op, a.vault, V2SEL.takeReact, "REACT withdrawal")).link;
+    }
+    status("st-v2", "Done: " + done + ". Reading again…", false, true);
+    await refreshV2(a.user);
+    status("st-v2", "Done: " + done + "." + note, false, true);
+  }
+  ["nb1", "nb2", "nb3", "vb1", "vb2", "vb3", "vb4", "vb5", "vb6", "vb7", "vb8", "vb9"].forEach((id) => el(id).addEventListener("click", async () => {
+    if (st.busy) return;
+    st.busy = true; if (st.v2) renderV2(st.v2);
+    try { await v2Step(id); }
+    catch (e) {
+      const m = /rejected|denied/i.test(e.message || "") ? "Cancelled in the wallet. That step was not sent." : e.message;
+      status("st-v2", e.html ? m : esc(m), true);
+    } finally { st.busy = false; if (st.v2) renderV2(st.v2); }
+  }));
+  ["namt", "ntrig", "ntarget"].forEach((id) => el(id).addEventListener("input", () => { if (st.v2) renderV2(st.v2); }));
+
+  el("check").addEventListener("click", check);
+  // Protect my loan: always shows the connected wallet's own protection, never an address typed earlier
+  const goProtect = async () => {
+    if (st.goBusy) return;
+    st.goBusy = true;
+    try {
+      if (!st.account) await connect();
+      while (st.busy) await new Promise((res) => setTimeout(res, 200)); // let a read already running finish
+      const me = st.account.toLowerCase();
+      if (el("addr").value.trim().toLowerCase() !== me || !st.v2 || st.v2.user !== me) { el("addr").value = st.account; await check(); }
+    } catch (e) { status("st-v2", esc(/rejected|denied/i.test(e.message || "") ? "Cancelled in the wallet." : e.message), true); }
+    finally { st.goBusy = false; }
+    const h = el("protect-title");
+    h.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    h.focus({ preventScroll: true });
+  };
+  el("heroGo").addEventListener("click", goProtect);
+  el("protectGo").addEventListener("click", goProtect);
+  // the hint under My protection disappears once the panel shows
+  new MutationObserver(() => { el("protectHint").hidden = !el("v2").hidden; }).observe(el("v2"), { attributes: true, attributeFilter: ["hidden"] });
+  el("addr").addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+  el("addr").addEventListener("input", () => {
+    st.epoch++; status("st-repay", "");
+    const same = st.data && el("addr").value.trim().toLowerCase() === st.data.user;
+    el("view").hidden = !same; el("fix").hidden = !same || st.data.debtRay === 0n;
+    if (!same) { el("auto").hidden = true; el("v2").hidden = true; }
+    renderRepayButton();
+  });
+  el("gap").addEventListener("change", () => { if (st.data) renderFix(); });
+  el("connect").addEventListener("click", () => connect().catch((e) => status("st-read", esc(/rejected|denied/i.test(e.message || "") ? "Cancelled in the wallet." : e.message), true)));
+  el("repay").addEventListener("click", async () => {
+    if (st.busy) return;
+    if (!st.account) { connect().catch((e) => status("st-repay", esc(e.message), true)); return; }
+    st.busy = true; el("repay").disabled = true; el("gap").disabled = true; // the gap stays as signed for
+    try { await repay(); }
+    catch (e) {
+      const m = (/rejected|denied/i.test(e.message || "") ? "Cancelled in the wallet. That step was not sent." : e.message) + (e.note || "");
+      status("st-repay", e.html ? m : esc(m), true);
+    } finally { st.busy = false; el("gap").disabled = false; renderRepayButton(); }
+  });
+  const p = provider();
+  if (p && p.on) {
+    p.on("accountsChanged", (a) => { st.epoch++; st.account = a && a[0] ? a[0] : null; el("connect").textContent = st.account ? st.account.slice(0, 6) + "…" + st.account.slice(-4) : "Connect wallet"; renderRepayButton(); if (st.auto) renderAuto(st.auto); if (st.v2) renderV2(st.v2); });
+    p.on("chainChanged", () => { st.epoch++; st.auto = null; st.v2 = null; [1, 2, 3, 4].forEach((n) => (el("b" + n).disabled = true)); ["nb1", "nb2", "nb3", "vb1", "vb2", "vb3", "vb4", "vb5", "vb6", "vb7", "vb8", "vb9"].forEach((id) => (el(id).disabled = true)); status("st-v2", "The wallet changed network. Press Check again."); status("st-repay", "The wallet changed network. Press Check before repaying."); status("st-auto", "The wallet changed network. Press Check again."); });
+  }
+  const h = location.hash.slice(1);
+  if (isAddr(h)) { el("addr").value = h; check(); }
+})();
+</script>
+</body>
+</html>
