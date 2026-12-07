@@ -1,0 +1,33 @@
+/* deftools press feedback, 07.12.2026 (his call: "a button you can press must look different from one you can't,
+   and every press must answer"). Shared by every tool page, loaded last. Transform and opacity only, 120-200 ms,
+   no overshoot (a money tool); off for people who ask the system for less motion. */
+html { scroll-behavior: smooth; }
+:where(button, .btn, a.visit, a.ghost, input[type="submit"], input[type="button"]) {
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: transform .12s ease-out, filter .15s ease-out, opacity .15s ease-out, background-color .15s ease-out, border-color .15s ease-out;
+}
+:where(button, input[type="submit"], input[type="button"]):not(:disabled) { cursor: pointer; }
+:where(button, .btn, a.visit, a.ghost, input[type="submit"], input[type="button"]):not(:disabled):hover { filter: brightness(1.1); }
+:where(button, .btn, a.visit, a.ghost, input[type="submit"], input[type="button"]):not(:disabled):active { transform: scale(.96); filter: brightness(.95); }
+/* a button that cannot be pressed now: faded, grey, dashed frame, a "no" cursor */
+:where(button, input[type="submit"], input[type="button"]):disabled {
+  opacity: .4 !important; filter: grayscale(1) !important; border-style: dashed !important; box-shadow: none !important; cursor: not-allowed !important;
+}
+/* the pressed button while its action runs: stays bright and shows a spinner */
+.is-busy, .is-busy:disabled { opacity: 1 !important; filter: none !important; border-style: solid !important; cursor: progress !important; }
+.is-busy::after {
+  content: ""; display: inline-block; width: .9em; height: .9em; margin-left: .55em; vertical-align: -.12em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: press-spin .7s linear infinite;
+}
+@keyframes press-spin { to { transform: rotate(360deg); } }
+/* a section the page just took you to flashes once, so the jump is visibly the answer to the press */
+.press-flash { animation: press-flash .9s ease-out; }
+@keyframes press-flash { 0% { box-shadow: 0 0 0 0 rgba(112, 157, 255, .75); } 100% { box-shadow: 0 0 0 14px rgba(112, 157, 255, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :where(button, .btn, a.visit, a.ghost, input[type="submit"], input[type="button"]) { transition: none; }
+  :where(button, .btn, a.visit, a.ghost, input[type="submit"], input[type="button"]):not(:disabled):active { transform: none; }
+  .is-busy::after { animation-duration: 2s; }
+  .press-flash { animation: none; }
+}
