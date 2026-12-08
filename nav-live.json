@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-08T18:21:09.012Z",
- "block": 67818455,
+ "generatedAt": "2026-12-08T18:59:24.845Z",
+ "block": 67829924,
  "metrics": [
   {
    "id": "usdc",
@@ -8,22 +8,22 @@
     "usdc-ops"
    ],
    "unit": "usd",
-   "value": 4106714494.502628,
-   "change": -1.74,
-   "asOf": "2026-12-08T18:21:08.809Z",
+   "value": 4096578357.32614,
+   "change": -1.98,
+   "asOf": "2026-12-08T18:59:24.255Z",
    "en": "USDC on Base",
    "ru": "USDC на Base",
    "sources": [
     {
      "name": "USDC contract",
-     "value": 4106714494.502628
+     "value": 4096578357.32614
     },
     {
      "name": "DefiLlama",
      "value": 4096793186.9785557
     }
    ],
-   "gap": 0.24
+   "gap": 0.01
   },
   {
    "id": "eurc",
@@ -33,7 +33,7 @@
    "unit": "eur",
    "value": 50861642.669488,
    "change": 5.2,
-   "asOf": "2026-12-08T18:21:08.850Z",
+   "asOf": "2026-12-08T18:59:24.408Z",
    "en": "EURC on Base",
    "ru": "EURC на Base",
    "sources": [
@@ -80,7 +80,7 @@
    "unit": "usd",
    "value": 10348683046.080006,
    "change": 53.21,
-   "asOf": "2026-12-08T18:21:08.853Z",
+   "asOf": "2026-12-08T18:59:24.411Z",
    "window": "7d",
    "en": "DEX volume on Base, 7 days",
    "ru": "Оборот обменников Base за 7 дней",
@@ -100,7 +100,7 @@
    "unit": "usd",
    "value": 5183231620,
    "change": 11.07,
-   "asOf": "2026-12-08T18:21:08.854Z",
+   "asOf": "2026-12-08T18:59:24.411Z",
    "window": "7d",
    "en": "Aero volume, 7 days",
    "ru": "Оборот Aero за 7 дней",
@@ -130,16 +130,16 @@
     "lp-tools"
    ],
    "unit": "usd",
-   "value": 302506.2055564029,
-   "change": 37.96,
-   "asOf": "2026-12-08T17:47:18.576Z",
+   "value": 304664.41593348415,
+   "change": 38.94,
+   "asOf": "2026-12-08T18:47:19.970Z",
    "window": "day",
    "en": "Fees paid to sAERO holders a day (last 96 h)",
    "ru": "Комиссии держателям sAERO в сутки (за 96 ч)",
    "sources": [
     {
      "name": "deftools radar, from the chain",
-     "value": 302506.2055564029
+     "value": 304664.41593348415
     }
    ],
    "own": true
