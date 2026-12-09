@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-09T11:55:20.949Z",
- "block": 68134710,
+ "generatedAt": "2026-12-09T12:21:19.627Z",
+ "block": 68142497,
  "metrics": [
   {
    "id": "usdc",
@@ -8,22 +8,22 @@
     "usdc-ops"
    ],
    "unit": "usd",
-   "value": 3994843959.555205,
-   "change": -4.02,
-   "asOf": "2026-12-09T11:55:20.664Z",
+   "value": 4011945675.452887,
+   "change": -3.42,
+   "asOf": "2026-12-09T12:21:19.295Z",
    "en": "USDC on Base",
    "ru": "USDC на Base",
    "sources": [
     {
      "name": "USDC contract",
-     "value": 3994843959.555205
+     "value": 4011945675.452887
     },
     {
      "name": "DefiLlama",
-     "value": 3991604878.8145094
+     "value": 3995679806.89973
     }
    ],
-   "gap": 0.08
+   "gap": 0.41
   },
   {
    "id": "eurc",
@@ -31,22 +31,22 @@
     "fx-tools"
    ],
    "unit": "eur",
-   "value": 50686154.679223,
-   "change": 5.36,
-   "asOf": "2026-12-09T11:55:20.751Z",
+   "value": 50532201.388569,
+   "change": 5.05,
+   "asOf": "2026-12-09T12:21:19.441Z",
    "en": "EURC on Base",
    "ru": "EURC на Base",
    "sources": [
     {
      "name": "EURC contract",
-     "value": 50686154.679223
+     "value": 50532201.388569
     },
     {
      "name": "DefiLlama",
-     "value": 50684109.739604
+     "value": 50695154.679223
     }
    ],
-   "gap": 0
+   "gap": 0.32
   },
   {
    "id": "tx",
@@ -80,7 +80,7 @@
    "unit": "usd",
    "value": 10143000546.610004,
    "change": 49.67,
-   "asOf": "2026-12-09T11:55:20.755Z",
+   "asOf": "2026-12-09T12:21:19.445Z",
    "window": "7d",
    "en": "DEX volume on Base, 7 days",
    "ru": "Оборот обменников Base за 7 дней",
@@ -100,7 +100,7 @@
    "unit": "usd",
    "value": 5071693328,
    "change": 9.86,
-   "asOf": "2026-12-09T11:55:20.756Z",
+   "asOf": "2026-12-09T12:21:19.446Z",
    "window": "7d",
    "en": "Aero volume, 7 days",
    "ru": "Оборот Aero за 7 дней",
@@ -148,7 +148,7 @@
  "held": [
   {
    "id": "stables",
-   "reason": "growthepie 4411212419.220029 vs DefiLlama 4708371130.160982"
+   "reason": "growthepie 4411212419.220029 vs DefiLlama 4712289009.387994"
   }
  ]
 }
