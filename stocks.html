@@ -249,6 +249,7 @@ function loadData(){
       if (x.aave) S[t.s].aave = x.aave;
     });
     if (rtAt) $("rtAge").textContent = "Round trips checked " + ago(rtAt / 1000);
+    weekendTable();
   }).catch(function(){});
 }
 
@@ -290,32 +291,41 @@ function roundTrip(t, dollars){
 }
 
 /* ---------- weekend record: hourly snapshots from the stocks-data branch ---------- */
-/* A snapshot is "open" when most Yahoo prices in it are fresh; the runs of closed
-   snapshots that include a Saturday or Sunday are the weekends. Friday close is the
-   share price the run starts with, the Monday price comes from the first open snapshot after it. */
+/* A snapshot is "open" when at least five Yahoo prices in it are fresh. A closed run
+   also ends when five trades are more than 12 hours newer than the latest trade it started with.
+   The run starts with Friday's prices and the snapshot that ends it gives Monday's prices. */
 function loadWeekend(){
   return fetch(SNAPS).then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); }).then(function(txt){
     var snaps = txt.split("\n").filter(Boolean).map(function(l){ try { return JSON.parse(l); } catch(e){ return null; } }).filter(Boolean);
     snaps.sort(function(a, b){ return a.t - b.t; });
     snaps.forEach(function(s){ s.open = s.rows.filter(function(x){ return s.t - x.share_time < 900; }).length >= 5; });
     var runs = [], cur = null;
-    snaps.forEach(function(s, i){
-      if (s.open) { if (cur) { cur.after = s; runs.push(cur); cur = null; } return; }
-      if (!cur) cur = {snaps:[]};
+    snaps.forEach(function(s){
+      if (s.open || (cur && s.rows.filter(function(x){ return x.share_time > cur.latestTrade + 12 * 3600; }).length >= 5)) {
+        if (cur) { cur.after = s; runs.push(cur); cur = null; }
+        return;
+      }
+      if (!cur) cur = {snaps:[], latestTrade:Math.max.apply(null, s.rows.map(function(x){ return x.share_time || 0; }))};
       cur.snaps.push(s);
     });
-    var wk = runs.filter(function(r){ return r.snaps.some(function(s){ var d = new Date(s.t * 1000).getUTCDay(); return d === 6 || d === 0; }); }).pop();
-    if (!wk || wk.snaps.length < 6) { WK = null; return; }
+    var wk = runs.filter(function(r){ return r.snaps.length >= 6 && r.snaps.some(function(s){ var d = new Date(s.t * 1000).getUTCDay(); return d === 6 || d === 0; }); }).pop();
+    if (!wk) { WK = null; return; }
     var first = wk.snaps[0], last = wk.snaps[wk.snaps.length - 1], out = {closeAt:first.t, openAt:wk.after.t, n:wk.snaps.length, rows:{}};
     wk.after.rows.forEach(function(m){
       var f = first.rows.filter(function(x){ return x.s === m.s; })[0], l = last.rows.filter(function(x){ return x.s === m.s; })[0];
       if (!f || !l) return;
       var worst = 0;
       wk.snaps.forEach(function(s){ s.rows.forEach(function(x){ if (x.s === m.s && x.roundtrip_1000 != null && x.roundtrip_1000 > worst) worst = x.roundtrip_1000; }); });
-      out.rows[m.s] = {close:f.share, base:l.dex, monday:m.share, vs:100 * (l.dex / m.share - 1), rt:worst};
+      out.rows[m.s] = {close:f.share, base:l.dex, monday:m.share, rt:worst};
     });
     WK = out;
   }).catch(function(){ WK = null; });
+}
+function weekendRow(k){
+  var r = WK && WK.rows[k];
+  if (!r) return null;
+  var m = multiplierOf(k), monday = r.monday == null ? r.monday : r.monday * m;
+  return {close:r.close == null ? r.close : r.close * m, base:r.base, monday:monday, vs:100 * (r.base / monday - 1), rt:r.rt};
 }
 function weekendTable(){
   var el = $("weekend");
@@ -331,20 +341,23 @@ function weekendTable(){
   // Market days are New York days: the first closed snapshot can land just after midnight UTC on Saturday,
   // which is still Friday evening on Wall Street (10.10.2026 00:00 UTC = Friday 9 Oct, 20:00 ET).
   var day = function(ts){ return new Date(ts * 1000).toLocaleDateString("en-GB", {day:"numeric", month:"short", timeZone:"America/New_York"}); };
+  var logged = new Date(WK.openAt * 1000);
+  var loggedDay = logged.toLocaleDateString("en-GB", {weekday:"long", timeZone:"America/New_York"});
+  var loggedTime = logged.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false, timeZone:"America/New_York"});
   var maxGap = 0, maxRt = 0;
   var rows = keys.map(function(k){
-    var r = WK.rows[k]; maxGap = Math.max(maxGap, Math.abs(r.vs)); maxRt = Math.max(maxRt, r.rt);
+    var r = weekendRow(k); maxGap = Math.max(maxGap, Math.abs(r.vs)); maxRt = Math.max(maxRt, r.rt);
     var cls = Math.abs(r.vs) < 1 ? "ok" : Math.abs(r.vs) < 2 ? "warn" : "bad";
     return '<tr><td><span class="sym">' + k + '</span></td><td class="num hm">' + usd(r.close) + '</td><td class="num">' + usd(r.base) + '</td>' +
       '<td class="num">' + usd(r.monday) + '</td><td class="num ' + cls + '">' + pct(r.vs) + '</td><td class="num hm">' + r.rt.toFixed(2) + '%</td></tr>';
   }).join("");
   el.innerHTML = '<h2 style="font-size:16px;margin:26px 0 6px">Last weekend: Base against the US open</h2>' +
     '<p class="mut" style="margin:0 0 10px">Base kept trading from Friday ' + day(WK.closeAt) + ' to Monday ' + day(WK.openAt) + ' while the US market was shut. A $1,000 round trip never cost more than ' + maxRt.toFixed(2) + '%. ' +
-    'When Wall Street opened, its price differed from where Base stood by up to ' + maxGap.toFixed(1) + '%.</p>' +
-    '<table class="tbl"><thead><tr><th>Stock</th><th class="hm">Friday close</th><th>Base, before the open</th><th>US, after the open</th><th>Difference</th><th class="hm">Worst $1,000 round trip</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    'When Wall Street opened, its price differed from where Base stood by up to ' + maxGap.toFixed(1) + '%. US price logged ' + loggedDay + ' ' + loggedTime + ' New York time.</p>' +
+    '<table class="tbl"><thead><tr><th>Stock</th><th class="hm">Friday close</th><th>Base, before the open</th><th>US, Monday</th><th>Difference</th><th class="hm">Worst $1,000 round trip</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     (thin.length ? '<p class="mut" style="margin:8px 0 0">' + thin.length + ' more stocks had no real market on Base that weekend: a $1,000 round trip lost up to ' +
       Math.max.apply(null, thin.map(function(k){ return WK.rows[k].rt; })).toFixed(0) + '%, so their Base price was not a price. ' + thin.join(', ') + '.</p>' : '') +
-    '<p class="mut" style="margin:8px 0 0;font-size:12px">Prices are logged about every 4 hours over the weekend and hourly around the open; the US price is taken about 10 minutes after the bell. This is the latest weekend: each new one replaces it automatically. Market days are New York days.</p>';
+    '<p class="mut" style="margin:8px 0 0;font-size:12px">Prices are logged about every 4 hours over the weekend and hourly around the open; the US price is the first one logged after Monday&rsquo;s bell. This is the latest weekend: each new one replaces it automatically. Market days are New York days.</p>';
 }
 
 /* ---------- where it is cheapest: the same buy, forced through one venue at a time ---------- */
@@ -471,12 +484,13 @@ function session(){
 
 /* ---------- table ---------- */
 function shareOf(t){ return shares && shares[t.s.replace(/c$/, "")]; }
+function multiplierOf(k){ return (S[k].chain && S[k].chain.multiplier) || 1; }
 /* A pool that loses 5% or more on a $1,000 round trip has almost nothing in it, so its "price" is not one
    (PTONc +2079% against the share on 28.10.2026): no price and no gap for it. With no round trip at all
    (no $1,000 route, or KyberSwap throttled the run, as for MSFTc) only a price 50% off the share says so (CAKEc +1760%). */
 var THIN_LOSS = 5, THIN_GAP = 50;
 function rawGap(t){
-  var s = shareOf(t), d = S[t.s].dex, m = (S[t.s].chain && S[t.s].chain.multiplier) || 1;
+  var s = shareOf(t), d = S[t.s].dex, m = multiplierOf(t.s);
   return s && s.price && d ? 100 * (d / (s.price * m) - 1) : null;
 }
 function thinOf(t){
@@ -512,12 +526,15 @@ function fxv(k, v){ return v == null || !isFinite(v) ? '' : ' data-fx="' + k + '
 function render(){
   var html = TOKENS.map(function(t){
     var st = S[t.s], s = shareOf(t), g = gapOf(t), rt = st.rt, best = lenders(st)[0];
+    var m = multiplierOf(t.s), sharePrice = s && s.price ? s.price * m : null;
     var gcls = g == null ? "mut" : Math.abs(g) < 0.5 ? "ok" : Math.abs(g) < 1 ? "warn" : "bad";
     var rcls = !rt ? "mut" : rt.loss < 0.3 ? "ok" : rt.loss < 1 ? "warn" : "bad";
     return '<tr class="row' + (st.open ? ' open' : '') + '" data-s="' + t.s + '">' +
       '<td><span class="sym">' + t.s + '</span><span class="co">' + esc(t.co) + '</span></td>' +
       '<td class="num"' + fxv(t.s + '-dex', thinOf(t) ? null : st.dex) + '>' + baseUsd(t) + '</td>' +
-      '<td class="num hm"' + fxv(t.s + '-share', s && s.price) + '>' + (s && s.price ? usd(s.price) + (open ? '' : ' <span class="mut">close</span>') : '—') + '</td>' +
+      '<td class="num hm"' + fxv(t.s + '-share', sharePrice) + '>' + usd(sharePrice) +
+      (sharePrice != null && !open ? ' <span class="mut">close</span>' : '') +
+      (sharePrice != null && Math.abs(m - 1) >= 0.005 ? '<br><small class="mut">x' + m.toFixed(2) + ' shares</small>' : '') + '</td>' +
       '<td class="num ' + gcls + '">' + pct(g) + '</td>' +
       '<td class="num ' + rcls + '">' + (rt ? rt.loss.toFixed(2) + '%' : st.dex === undefined ? '…' : '—') + '</td>' +
       '<td class="num hm">' + (best ? 'up to ' + best.ltv.toFixed(0) + '% · ' + best.apy.toFixed(1) + '%' : st.morpho || st.aave ? '<span class="mut">no market</span>' : '…') + '</td>' +
@@ -618,7 +635,7 @@ function detail(t){
   } else h += '<p class="mut">' + (lk ? 'No other issuer\'s ' + esc(t.co) + ' token with real pools on Base.' : 'Looking…') + '</p>';
   h += '</div>';
 
-  var wr = WK && WK.rows[t.s];
+  var wr = weekendRow(t.s);
   h += '<div class="box"><h3>Last weekend</h3>' + (wr ?
     kv("Friday close", usd(wr.close)) + kv("Base, before the US open", usd(wr.base)) + kv("US price after the open", usd(wr.monday)) + kv("Difference", '<span class="' + (Math.abs(wr.vs) < 1 ? "ok" : Math.abs(wr.vs) < 2 ? "warn" : "bad") + '">' + pct(wr.vs) + '</span>') +
     kv("Worst $1,000 round trip", wr.rt.toFixed(2) + "%") + '<p class="mut">Base traded all weekend; the table under the list has every stock with a record.</p>'
