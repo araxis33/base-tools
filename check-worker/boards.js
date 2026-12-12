@@ -8,8 +8,8 @@
 //   - once a day (GitHub, scripts/boards-static.js): which coins are native to
 //     Base - the 4 MB CoinGecko list can't be parsed here;
 //   - every 15 minutes (cron BOARDS_CRON): Losers, Gainers and Blue-chips from
-//     CoinGecko, plus the liquidity check for tokens new to the boards (a verdict
-//     is kept 6 hours, so a run checks a handful, not forty);
+//     CoinGecko; on the hour, check liquidity for new tokens and renew verdicts
+//     older than 6 hours;
 //   - every 15 minutes, five minutes later (cron STOCKS_CRON): the stocks board,
 //     one DexScreener request per stock, as the page used to do.
 // A part that fails keeps its last good board, with its own time.
@@ -28,7 +28,7 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 const KEY_BOARDS = 'boards:v1';
 const KEY_LIQ = 'boards:liq';
 const KEY_POOLS = 'stocks:pools';
-// Each stock's last board row, so a run that asks only half of the stocks still ranks all of them.
+// 12.12.2026: Stock rows now live with the pools; read the old key for migration.
 const KEY_STOCK_ROWS = 'stocks:rows';
 // One run asks at most this many stocks: one DexScreener or GeckoTerminal call each, under the plan's 50 per run.
 // 25.11.2026: 60 stocks, so each run asks one half in turn and each stock is read every 30 minutes.
@@ -74,7 +74,7 @@ export const BOARD_MIN_POOL_LIQUIDITY_USD = 50000;
 const BOARD_CANDIDATES = 20;
 const BOARD_ROWS = 10;
 const LIQ_TTL_MS = 6 * 3600 * 1000;
-const LIQ_CHECKS_PER_RUN = 8;
+const LIQ_CHECKS_PER_RUN = 16;
 // Coinbase lists 36 stocks, most with almost empty pools. The board shows the
 // ten that actually trade; the rest are one click away on Stock Check.
 const STOCK_BOARD_ROWS = 10;
@@ -215,9 +215,7 @@ async function takeSpare(env) {
   if (out.stocks && out.stocks.ts >= spare.ts) return null;
   out.stocks = { ts: spare.ts, items: spare.items };
   await env.QUOTA.put(KEY_BOARDS, JSON.stringify(out));
-  const last = ((await readKV(env, KEY_POOLS)) || {}).items || {};
-  await env.QUOTA.put(KEY_POOLS, JSON.stringify({ ts: spare.ts, items: { ...last, ...(spare.pools || {}) } }));
-  return { errors: [], rows: spare.items.length, pools: Object.keys(spare.pools || {}).length, source: 'github' };
+  return spare;
 }
 
 // GitHub runs the copy's schedule every 3-5 hours instead of every 15 minutes (20.10.2026: 01:58, 07:19, 12:49 UTC),
@@ -262,7 +260,8 @@ export async function refreshStocks(env, now = Date.now()) {
   });
   // Each stock's last row. A stock with none yet (the first run, or after a run of GitHub copies) starts from the
   // board already saved, so a run that asks one half does not rank that half alone.
-  const cache = (await readKV(env, KEY_STOCK_ROWS)) || {};
+  const saved = (await readKV(env, KEY_POOLS)) || {};
+  const cache = saved.rows || (await readKV(env, KEY_STOCK_ROWS)) || {};
   const prev = ((await readKV(env, KEY_BOARDS)) || {}).stocks;
   // The saved board only fills gaps (its time is the board's, not the row's); GitHub's copy is a fresh read of every row.
   const seed = (b, fresh) => (b && Array.isArray(b.items) ? b.items : []).forEach((r) => {
@@ -275,22 +274,21 @@ export async function refreshStocks(env, now = Date.now()) {
     calls++;
     const spare = await takeSpare(env);
     if (spare) {
-      seed(((await readKV(env, KEY_BOARDS)) || {}).stocks, true);
-      await env.QUOTA.put(KEY_STOCK_ROWS, JSON.stringify(cache));
+      seed(spare, true);
+      const items = { ...saved.items, ...spare.pools };
       // What DexScreener did answer before refusing is newer than GitHub's copy for those stocks.
-      const saved = (await readKV(env, KEY_POOLS)) || { items: {} };
-      core.TOKENS.forEach((t, i) => { if (answers[i] && answers[i].length) { const d = core.summarisePools(answers[i], t); if (d) saved.items[t.s] = d; } });
-      await env.QUOTA.put(KEY_POOLS, JSON.stringify(saved));
-      console.log('stocks sources ' + JSON.stringify(why) + ' -> github copy'); return spare;
+      core.TOKENS.forEach((t, i) => { if (answers[i] && answers[i].length) { const d = core.summarisePools(answers[i], t); if (d) items[t.s] = d; } });
+      await env.QUOTA.put(KEY_POOLS, JSON.stringify({ ts: spare.ts, items, rows: cache }));
+      console.log('stocks sources ' + JSON.stringify(why) + ' -> github copy');
+      return { errors: [], rows: spare.items.length, pools: Object.keys(spare.pools || {}).length, source: 'github' };
     }
   }
   for (let i = 0; i < STOCKS.length; i++) if (answers[i] === null) answers[i] = await viaGT(STOCKS[i]);
   // The same answers feed Stock Check's chain check, which used to ask DexScreener 36 times per visit.
   // A stock not answered this run keeps its last summary (first live run: 25 of 30). Saved whatever the board does.
-  const last = ((await readKV(env, KEY_POOLS)) || {}).items || {};
+  const last = saved.items || {};
   const pools = {};
   core.TOKENS.forEach((t, i) => { const d = answers[i] && answers[i].length ? core.summarisePools(answers[i], t) : last[t.s]; if (d) pools[t.s] = d; });
-  await env.QUOTA.put(KEY_POOLS, JSON.stringify({ ts: now, items: pools }));
   // A stock asked this run gets a new row; an empty answer (a refusal reads the same) keeps the last row up to 2 h.
   const rows = boardFromRows(STOCKS.map((t, i) => {
     if (answers[i] !== undefined) {
@@ -300,7 +298,7 @@ export async function refreshStocks(env, now = Date.now()) {
     const c = cache[t.s];
     return c && now - c.ts < ROW_KEEP_MS ? c.row : null;
   }));
-  await env.QUOTA.put(KEY_STOCK_ROWS, JSON.stringify(cache));
+  await env.QUOTA.put(KEY_POOLS, JSON.stringify({ ts: now, items: pools, rows: cache }));
   console.log('stocks sources ' + JSON.stringify(why) + ' calls ' + calls);
   // A short board replaces a full one only when nothing better is coming: on 18.10.2026 a rate-limited run saved one
   // row (MRNAc) over ten. Fewer than 8 rows keeps the last board, which the page shows with its age.
@@ -314,7 +312,10 @@ export async function refreshStocks(env, now = Date.now()) {
 }
 
 export async function poolsResponse(env) {
-  return env.QUOTA.get(KEY_POOLS, { cacheTtl: 60 });
+  const saved = await env.QUOTA.get(KEY_POOLS, { cacheTtl: 60 });
+  if (saved === null) return null;
+  const { ts, items } = JSON.parse(saved);
+  return JSON.stringify({ ts, items });
 }
 
 // Every 15 minutes: the boards themselves.
@@ -327,23 +328,25 @@ export async function refreshBoards(env, now = Date.now()) {
       const m = await getJson(CG + 'coins/markets?vs_currency=usd&category=base-ecosystem&order=volume_desc&per_page=250&page=1&price_change_percentage=24h', cgKey(env));
       const tokens = boardTokens(m, st.native, STOCKS);
       const liq = (await readKV(env, KEY_LIQ)) || {};
-      const due = candidates(tokens).filter((t) => !liq[t.contract] || now - liq[t.contract][1] > LIQ_TTL_MS).slice(0, LIQ_CHECKS_PER_RUN);
-      const fresh = {};
-      let answered = 0;
-      await Promise.all(due.map(async (t) => {
-        try {
-          const j = await getJson(DS + 'tokens/' + t.contract);
-          if (j.pairs && j.pairs.length) answered++;
-          const pick = pickPoolPrice(j.pairs, t.contract);
-          fresh[t.contract] = [pick && pick.liquidity >= BOARD_MIN_POOL_LIQUIDITY_USD ? 1 : 0, now];
-        } catch (e) { /* unchecked: stays on the board */ }
-      }));
-      // 07.10: DexScreener answered every token with "pairs": null for hours. "No pools for
-      // anything" is an outage, not dead tokens: record nothing from such a run.
-      if (answered) {
-        for (const k of Object.keys(liq)) if (now - liq[k][1] > 4 * LIQ_TTL_MS) delete liq[k];
-        Object.assign(liq, fresh);
-        await env.QUOTA.put(KEY_LIQ, JSON.stringify(liq));
+      if (new Date(now).getUTCMinutes() < 15) {
+        const due = candidates(tokens).filter((t) => !liq[t.contract] || now - liq[t.contract][1] > LIQ_TTL_MS).slice(0, LIQ_CHECKS_PER_RUN);
+        const fresh = {};
+        let answered = 0;
+        await mapLimit(due, 4, async (t) => {
+          try {
+            const j = await getJson(DS + 'tokens/' + t.contract);
+            if (j.pairs && j.pairs.length) answered++;
+            const pick = pickPoolPrice(j.pairs, t.contract);
+            fresh[t.contract] = [pick && pick.liquidity >= BOARD_MIN_POOL_LIQUIDITY_USD ? 1 : 0, now];
+          } catch (e) { /* unchecked: stays on the board */ }
+        });
+        // 07.10: DexScreener answered every token with "pairs": null for hours. "No pools for
+        // anything" is an outage, not dead tokens: record nothing from such a run.
+        if (answered) {
+          for (const k of Object.keys(liq)) if (now - liq[k][1] > 4 * LIQ_TTL_MS) delete liq[k];
+          Object.assign(liq, fresh);
+          await env.QUOTA.put(KEY_LIQ, JSON.stringify(liq));
+        }
       }
       return boardsFrom(tokens, liq);
     })(),

@@ -193,3 +193,120 @@ test("on a cold row cache the half not asked comes from the board already saved"
     globalThis.fetch = realFetch;
   }
 });
+
+test("each stocks run writes pools and rows together and carries forward unasked rows", async () => {
+  const { refreshStocks } = await load();
+  const core = require("../thesis-core.js");
+  const stock = core.TOKENS[0];
+  const addr = stock.a.toLowerCase();
+  const t0 = Date.UTC(2026, 11, 12, 12);
+  const kv = new Map();
+  const puts = [], asked = [];
+  const env = { QUOTA: { get: async (k) => kv.get(k) || null, put: async (k, v) => { puts.push(k); kv.set(k, v); } } };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const a = String(url).split("/").pop().toLowerCase();
+    asked.push(a);
+    return new Response(JSON.stringify({ pairs: [pair({ token: a, price: 10, liq: 1000, vol: 5 })] }), { status: 200 });
+  };
+  try {
+    await refreshStocks(env, t0);
+    assert.deepStrictEqual(puts.filter((k) => k.startsWith("stocks:")), ["stocks:pools"]);
+    assert.ok(asked.includes(addr));
+    const first = JSON.parse(kv.get("stocks:pools")).rows[stock.s];
+    assert.strictEqual(first.ts, t0);
+    assert.strictEqual(first.row.price, 10);
+    kv.delete("boards:v1"); // The second run must get this row from the pools value.
+    puts.length = 0;
+    asked.length = 0;
+    await refreshStocks(env, t0 + 15 * 60e3);
+    assert.deepStrictEqual(puts.filter((k) => k.startsWith("stocks:")), ["stocks:pools"]);
+    assert.ok(!asked.includes(addr));
+    assert.deepStrictEqual(JSON.parse(kv.get("stocks:pools")).rows[stock.s], first);
+    assert.ok(JSON.parse(kv.get("boards:v1")).stocks.items.some((r) => r.symbol === stock.s));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("stocks migrate legacy rows when the saved pools have no rows", async () => {
+  const { refreshStocks } = await load();
+  const core = require("../thesis-core.js");
+  const stock = core.TOKENS[30];
+  const t0 = Date.UTC(2026, 11, 12, 12);
+  const row = { symbol: stock.s, price: 10, volume24h: 1e6, change24h: 1 };
+  const legacy = JSON.stringify({ [stock.s]: { ts: t0 - 60e3, row } });
+  const kv = new Map([
+    ["stocks:rows", legacy],
+    ["stocks:pools", JSON.stringify({ ts: t0 - 60e3, items: {} })],
+  ]);
+  const reads = [];
+  const env = { QUOTA: { get: async (k) => { reads.push(k); return kv.get(k) || null; }, put: async (k, v) => { kv.set(k, v); } } };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ pairs: [] }), { status: 200 });
+  try {
+    await refreshStocks(env, t0);
+    assert.strictEqual(reads.filter((k) => k === "stocks:rows").length, 1);
+    assert.strictEqual(kv.get("stocks:rows"), legacy);
+    assert.deepStrictEqual(JSON.parse(kv.get("stocks:pools")).rows[stock.s], JSON.parse(legacy)[stock.s]);
+    assert.deepStrictEqual(JSON.parse(kv.get("boards:v1")).stocks.items, [row]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("pools response exposes only ts and items and returns null for a missing key", async () => {
+  const { poolsResponse } = await load();
+  const publicPools = { ts: 123, items: { S0: { n: 1 } } };
+  let saved = JSON.stringify({ ...publicPools, rows: { S0: { ts: 123, row: { symbol: "S0" } } } });
+  const env = { QUOTA: { get: async (key, options) => {
+    assert.strictEqual(key, "stocks:pools");
+    assert.deepStrictEqual(options, { cacheTtl: 60 });
+    return saved;
+  } } };
+  assert.deepStrictEqual(JSON.parse(await poolsResponse(env)), publicPools);
+  saved = null;
+  assert.strictEqual(await poolsResponse(env), null);
+});
+
+test("boards check and write liquidity at :00 and reuse it at :15", async () => {
+  const { refreshBoards } = await load();
+  const kv = new Map();
+  const puts = [], asked = [];
+  const env = { QUOTA: { get: async (k) => kv.get(k) || null, put: async (k, v) => { puts.push(k); kv.set(k, v); } } };
+  const t0 = Date.UTC(2026, 11, 12, 12);
+  const realFetch = globalThis.fetch;
+  const market = (id) => ({ id, symbol: id, current_price: 1, price_change_percentage_24h: 5, total_volume: 1e6 });
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    let data;
+    if (u.includes("raw.githubusercontent.com")) data = { native: { deep: "0xdeep", thin: "0xthin", later: "0xlater" } };
+    else if (u.includes("category=base-ecosystem")) {
+      data = [market("deep"), market("thin")];
+      if (puts.length === 0 && kv.has("boards:liq")) data.push(market("later"));
+    } else if (u.includes("api.dexscreener.com/latest/dex/tokens/")) {
+      const a = u.split("/").pop();
+      asked.push(a);
+      data = { pairs: [pair({ token: a, price: 1, liq: a === "0xthin" ? 1000 : 100000 })] };
+    } else data = [];
+    return new Response(JSON.stringify(data), { status: 200 });
+  };
+  try {
+    assert.deepStrictEqual(await refreshBoards(env, t0), { errors: [] });
+    assert.deepStrictEqual(puts, ["boards:liq", "boards:v1"]);
+    assert.deepStrictEqual(asked.sort(), ["0xdeep", "0xthin"]);
+    assert.deepStrictEqual(JSON.parse(kv.get("boards:liq"))["0xthin"], [0, t0]);
+
+    puts.length = 0;
+    asked.length = 0;
+    const next = t0 + 15 * 60e3;
+    assert.deepStrictEqual(await refreshBoards(env, next), { errors: [] });
+    assert.deepStrictEqual(puts, ["boards:v1"]);
+    assert.deepStrictEqual(asked, []);
+    const gainers = JSON.parse(kv.get("boards:v1")).gainers;
+    assert.strictEqual(gainers.ts, next);
+    assert.deepStrictEqual(gainers.items.map((r) => r.contract), ["0xdeep", "0xlater"]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
