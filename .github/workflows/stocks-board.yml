@@ -35,3 +35,42 @@ jobs:
           git -C data add stocks-board.json
           git -C data commit -qm "Stocks board $(date -u +%Y-%m-%dT%H:%M)" || exit 0
           git -C data push origin boards-data
+
+  open-feed:
+    # Keep the two pushes in this workflow sequential. The open feed can still
+    # publish when the spare board's upstream failed.
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install exchange-calendars==4.13.4
+      - name: Build and publish the public stock feed
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin refs/heads/boards-data
+          git worktree add --detach data FETCH_HEAD
+          node scripts/stocks-open.mjs data/stocks-open.json > stocks-open.json
+          cp stocks-open.json data/stocks-open.json
+          git -C data add -- stocks-open.json
+          if git -C data diff --cached --quiet; then
+            exit 0
+          fi
+          git -C data commit -qm "Open stock feed $(date -u +%Y-%m-%dT%H:%M)"
+          for attempt in 1 2 3; do
+            if git -C data push origin HEAD:refs/heads/boards-data; then
+              exit 0
+            fi
+            git -C data fetch origin refs/heads/boards-data
+            git -C data rebase FETCH_HEAD
+          done
+          exit 1
