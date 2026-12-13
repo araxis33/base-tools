@@ -45,7 +45,7 @@ h2{margin:0; font-size:21px; line-height:1.25; letter-spacing:-.02em}
 .kit-list{display:grid; gap:12px}
 .kit-item{min-width:0; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; scroll-margin-top:16px}
 .kit-item:target{border-color:var(--blue-text)}
-.added,.needs,.follow{color:var(--muted); font-size:13.5px}
+.added,.needs{color:var(--muted); font-size:13.5px}
 .added{margin:4px 0 12px}
 .description{margin:0; max-width:80ch}
 .needs{margin:8px 0 14px}
@@ -63,7 +63,8 @@ a:focus-visible,.copy:focus-visible,.prompt-text:focus-visible{outline:2px solid
 .steps{margin:12px 0 0; padding-left:1.5em; font-size:14.5px}
 .steps li + li{margin-top:4px}
 .steps a{overflow-wrap:anywhere}
-.follow{margin:16px 0 0}
+.follow{margin:20px 0 0; font-size:17px; color:var(--text)}
+.follow a{font-weight:700}
 footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
 @media (min-width:761px){
   h1{font-size:33px}
@@ -96,8 +97,8 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
       <article class="kit-item" id="stock-check-prompt">
         <h2>Stock Check prompt</h2>
         <p class="added">Added <time datetime="2026-12-13">13 Dec 2026</time></p>
-        <p class="description">Paste this prompt into Claude or ChatGPT to build a one page Stock Check you can run on your own computer. It compares every Coinbase stock token on Base with the real share, adjusts for how many shares each token represents so a token worth eight shares does not show a false +700% gap, and shows the quoted cost of buying and selling $1,000. It marks pools with a round trip loss of 5% or more as “no market” and saves snapshots from Friday’s close to Monday’s open.</p>
-        <p class="needs">Needs: Node 18+, no API keys, free data from Coinbase, Yahoo Finance and KyberSwap.</p>
+        <p class="description">Paste this prompt into Claude or ChatGPT and get a one file Stock Check that opens in your browser. It compares every Coinbase stock token on Base with the real share, adjusts for how many shares each token represents so a token worth eight shares does not show a false +700% gap, and shows the quoted cost of buying and selling $1,000. It marks pools with a round trip loss of 5% or more as “no market” and saves snapshots from Friday’s close to Monday’s open.</p>
+        <p class="needs">Works in your browser. Nothing to install, no API keys, no sign up.</p>
 
         <div class="prompt-box">
           <p class="prompt-fallback"><a href="/kit/stock-check-prompt.txt">Open the .txt file</a></p>
@@ -112,9 +113,9 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
         <p class="copy-note" role="status"></p>
 
         <ol class="steps">
-          <li>Copy the prompt.</li>
+          <li>Click <strong>Copy prompt</strong>.</li>
           <li>Paste it into Claude or ChatGPT.</li>
-          <li>Run <code>node server.js</code> and open <a href="http://localhost:3000">http://localhost:3000</a>.</li>
+          <li>Save the file it gives you as <code>stockcheck.html</code> (in Notepad: Save as, then pick "All files") and double click it. Prices fill in over a few minutes.</li>
         </ol>
       </article>
     </div>

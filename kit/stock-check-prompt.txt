@@ -1,21 +1,55 @@
-Build me a one page Stock Check for the Coinbase stock tokens on Base. Plain HTML plus a tiny Node server (node 18+, no frameworks, no npm installs, no API keys).
+Build Stock Check for Coinbase stock tokens on Base. Give me exactly ONE complete file named stockcheck.html, with all CSS and JavaScript inside. Make it downloadable if you can attach a file. Otherwise return the complete HTML in one code block. It must work when I double-click the saved file in my normal desktop browser. It runs from file:// with Origin: null and needs an internet connection. Use plain HTML and inline JavaScript. No installs, server, terminal, extension, account, wallet, API key, external code, or browser setting changes.
 
-DATA, all free, no keys
-1. The official list: GET https://api.coinbase.com/v1/tokenized-stocks returns tokens[] with symbol, name, contract_address, decimals, multiplier, total_supply, 100 per page: keep requesting ?page_token=<next_page_token> until it is empty (about 500 tokens). Skip tokens whose total_supply is 0 or missing (about half the list has no total_supply field yet: not minted, never treat that as an error). Use only these addresses.
-2. The real share: Yahoo Finance https://query1.finance.yahoo.com/v8/finance/chart/{TICKER}?interval=1m&range=1d (ticker = symbol without the trailing "c", TSLAc -> TSLA). Yahoo has no CORS, so fetch it on the server with a normal browser user agent. Take meta.regularMarketPrice.
-3. The price on Base and what a trade costs: KyberSwap https://aggregator-api.kyberswap.com/base/api/v1/routes?tokenIn=...&tokenOut=...&amountIn=... USDC on Base is 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 (6 decimals). Quote 1,000 USDC into the token, then quote selling exactly those tokens back into USDC. Price on Base = 1000 / tokens received. Round trip loss = 1 minus USDC back / 1000. KyberSwap throttles: wait 1 second between calls, retry up to 3 times on 429 or 5xx, a stock that still fails is tried again on the next refresh.
+DATA
+
+Fetch https://raw.githubusercontent.com/araxis33/base-tools/boards-data/stocks-open.json on load and every 15 minutes. Use a simple GET with credentials: "omit", no custom headers and no cache reuse. Validate the JSON before replacing good data already loaded in the page. If the first load fails, show a clear error and a Retry button. If a later load fails, keep the rows and show when the last feed was published.
+
+The feed has this exact shape:
+{
+  "schema": 1,
+  "generated_at": 0,
+  "market": {
+    "open": false,
+    "sessions": [{"date":"YYYY-MM-DD","open":0,"close":0}]
+  },
+  "tokens": [{
+    "symbol":"TSLAc", "name":"Tesla", "contract_address":"0x…",
+    "decimals":8, "multiplier":1, "ticker":"TSLA",
+    "share": {
+      "price":0, "time":0, "fetched_at":0,
+      "opening":{"session_open":0,"price":0,"time":0}
+    }
+  }]
+}
+The zeros above illustrate types. All timestamps are Unix seconds. Sessions are in date order, and date is the New York trading date. Each session has its actual regular opening and closing times, including early closes. Holidays have no session. The market.open flag describes generated_at. For the current badge use the calendar and the current time, and show "US market status unavailable" when today's New York date is outside the covered range. share can be null, and so can share.opening. share.price is the latest available USD regular-session share price from Yahoo Finance, and share.time is its actual timestamp. share.opening is the first available one-minute bar's open for the session that supplied share.price. Never use an older quote as a fresh one. Show the share timestamp and flag a share price as delayed when the market is open and the price is more than 20 minutes old or belongs to a previous session. Show "Last close" or "Last regular price" when the market is closed, as appropriate. Use only the tokens and addresses in the feed. Do not fetch Yahoo, Coinbase, or the deftools Worker directly.
+
+KYBERSWAP
+
+Use simple cross-origin GET requests with credentials: "omit" and no custom headers to https://aggregator-api.kyberswap.com/base/api/v1/routes. Pass tokenIn, tokenOut and amountIn using URLSearchParams. Use Base USDC at 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 (6 decimals).
+
+For every token:
+1. Buy with amountIn=1000000000 (1,000 USDC). Read data.routeSummary.amountOut, a string in the token's smallest units.
+2. Request a sell of exactly that amount back to USDC. Pass the buy amountOut straight through as a string. Never convert it to a floating-point number before passing it to the sell request.
+3. Base price per token = 1,000 / (buy amountOut / 10**decimals). Round-trip loss percent = 100 * (1 - sell amountOut / 1,000,000,000). Keep the sign, so a negative loss is a quoted gain. Treat invalid, missing or zero amounts as unavailable. These are indicative quotes and exclude network gas from the loss calculation.
+
+All route calls, including retries, go through one queue with at most one request in flight and at least one second between request starts. Use a per-request timeout. Retry 429 and 5xx up to three times with backoff and respect Retry-After when the browser can read it. Also retry transient network failures with backoff. Try failed stocks again on the next refresh. Tell a confirmed no-route response apart from a connection error or throttle. Show "No route" for the former and "Quote unavailable" for the latter. A failed attempt can leave the last complete quote visible with its original timestamp and a stale label. Never combine a buy from one attempt with a sell from another.
+
+Load the feed first and start quoting immediately. Refresh quotes every 15 minutes on a single schedule. If a full pass takes longer, finish it before starting another. Load feed updates independently and start each quote pass from a consistent copy of the latest token list. Keep the last complete quotes visible while updating, and render each token as its replies arrive. Keep already quoted stocks ahead of waiting stocks. Show progress and ages, including "Updated N min ago" for the published feed, and show quote times separately. Never promise an exact completion time.
 
 THE CHECK
-- one token can stand for more than one share: compare the Base price with Yahoo price x multiplier, show "x8 shares" under the real price (rounded to 2 decimals) only when the multiplier differs from 1 by more than 1%: reinvested dividends move it to values like 1.0004, use it in the math but do not show it. Without this a 1:8 token shows a fake +700% gap
-- a pool that loses 5% or more on the $1,000 round trip has no real price: show "no market" instead of a gap
-- gap colour: green under 0.5%, amber under 1%, red above
+
+Use the full multiplier. Fair price per token = share.price * multiplier; gap percent = 100 * (Base price / fair price - 1). Under the real share price, show a note such as "x8 shares" only if abs(multiplier - 1) > 0.01. Round the note to two decimal places and trim trailing zeros. For example, 1.0004 stays in the calculation and does not get a note. Use the unrounded absolute gap for color: green below 0.5%, amber from 0.5% to below 1%, red from 1% up. Show the signed percentage as text. When a complete round trip loses at least 5%, show "No market" in the gap cell and still show the round-trip loss. When a required price or round trip is missing, show the relevant unavailable status and leave the gap blank.
 
 THE PAGE
-- dark background, amber headings, monospace numbers, one table: stock, name, on Base, real share, gap, $1,000 round trip. A search box on top, click a row to see both quotes and the route
-- the server refreshes every 15 minutes (about 240 stocks at one KyberSwap call per second take about 8 minutes per pass; show rows as they arrive, stocks that already have a quote listed first), keeps it in memory and serves /data.json, show "updated N min ago"
+
+Use a dark background, amber headings and monospaced numbers. Main table: Stock, Name, On Base, Real Share, Gap, $1,000 Round Trip. Include a search field for symbol or name. Clicking a row or using its keyboard-accessible details button opens a detail view with both KyberSwap quotes, the route hops and their exchanges, timestamps, and the multiplier and fair price used. Make it clear that the quotes are for comparison. The page must never offer to place a trade. Render data as text using safe DOM methods. Keep the table usable on a narrow screen.
 
 THE WEEKEND
-- every hour from Friday's close to Monday's open, append a snapshot (time, Base price, Yahoo price, round trip) to snapshots.jsonl
-- after Monday's first Yahoo price, show a second table "Last weekend": Friday close, Base before the open, US on Monday, difference
 
-Run with node server.js and open http://localhost:3000
+Use the published New York sessions to identify the period from the final regular close on or before Friday to the first regular open on or after Monday. Use actual session times and label holiday-shifted sessions with their actual dates. Neither browser-local weekdays nor fixed UTC hours determine the boundaries.
+
+While the page is open during that period, record the first available round trip per token in each hour after the closing bell, using the timestamp of the completed quote. An hourly bucket means floor((quote time - closing time) / 3600). If a newer quote is available during that hour, replace that token's entry in the bucket so it holds the last observation. Save the timestamp, Base price, real share reference and its timestamp, multiplier and round-trip loss. Only use a closing share reference whose timestamp belongs to the closing session. Save snapshots in versioned localStorage keyed by the closing session and contract address. Keep the latest four weekends and prune older ones. Catch storage errors, keep using the page with in-memory snapshots and show a short message that snapshots cannot be kept after closing the file. Tell readers to leave the file open for weekend snapshots. Do not invent observations for hours when the page was closed or the browser suspended it.
+
+Once the first regular-session opening price is available for the reopening session, show a second table titled "Last weekend" for the most recent completed period. Check that share.opening.session_open matches that reopening session. Persist that opening observation locally when first seen so the table remains available after Yahoo moves to the next session. For each observed token, show the closing share price, the last usable Base observation before the reopening, the reopening share price, and the signed difference between Base and the reopening share price. Put Base on a per-share basis using the multiplier saved with that observation: 100 * ((Base price / saved multiplier) / reopening share price - 1). Show the observation time and its round-trip loss. A Base quote with a loss of 5% or more is not usable for that difference. Show a dash for missing values. Never substitute a later regular quote for the opening price or a post-open Base quote for a pre-open snapshot. Include a short empty state if no weekend was recorded yet.
+
+After the file or code block, tell me: "Save the file as stockcheck.html and double-click it." If you supplied a code block, add one short instruction for saving it from a plain-text editor without adding .txt. Keep the answer to that one HTML file and the save instruction.
