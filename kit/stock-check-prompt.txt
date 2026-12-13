@@ -1,0 +1,21 @@
+Build me a one page Stock Check for the Coinbase stock tokens on Base. Plain HTML plus a tiny Node server (node 18+, no frameworks, no npm installs, no API keys).
+
+DATA, all free, no keys
+1. The official list: GET https://api.coinbase.com/v1/tokenized-stocks returns tokens[] with symbol, name, contract_address, decimals, multiplier, total_supply, 100 per page: keep requesting ?page_token=<next_page_token> until it is empty (about 500 tokens). Skip tokens whose total_supply is 0 or missing (about half the list has no total_supply field yet: not minted, never treat that as an error). Use only these addresses.
+2. The real share: Yahoo Finance https://query1.finance.yahoo.com/v8/finance/chart/{TICKER}?interval=1m&range=1d (ticker = symbol without the trailing "c", TSLAc -> TSLA). Yahoo has no CORS, so fetch it on the server with a normal browser user agent. Take meta.regularMarketPrice.
+3. The price on Base and what a trade costs: KyberSwap https://aggregator-api.kyberswap.com/base/api/v1/routes?tokenIn=...&tokenOut=...&amountIn=... USDC on Base is 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 (6 decimals). Quote 1,000 USDC into the token, then quote selling exactly those tokens back into USDC. Price on Base = 1000 / tokens received. Round trip loss = 1 minus USDC back / 1000. KyberSwap throttles: wait 1 second between calls, retry up to 3 times on 429 or 5xx, a stock that still fails is tried again on the next refresh.
+
+THE CHECK
+- one token can stand for more than one share: compare the Base price with Yahoo price x multiplier, show "x8 shares" under the real price (rounded to 2 decimals) only when the multiplier differs from 1 by more than 1%: reinvested dividends move it to values like 1.0004, use it in the math but do not show it. Without this a 1:8 token shows a fake +700% gap
+- a pool that loses 5% or more on the $1,000 round trip has no real price: show "no market" instead of a gap
+- gap colour: green under 0.5%, amber under 1%, red above
+
+THE PAGE
+- dark background, amber headings, monospace numbers, one table: stock, name, on Base, real share, gap, $1,000 round trip. A search box on top, click a row to see both quotes and the route
+- the server refreshes every 15 minutes (about 240 stocks at one KyberSwap call per second take about 8 minutes per pass; show rows as they arrive, stocks that already have a quote listed first), keeps it in memory and serves /data.json, show "updated N min ago"
+
+THE WEEKEND
+- every hour from Friday's close to Monday's open, append a snapshot (time, Base price, Yahoo price, round trip) to snapshots.jsonl
+- after Monday's first Yahoo price, show a second table "Last weekend": Friday close, Base before the open, US on Monday, difference
+
+Run with node server.js and open http://localhost:3000

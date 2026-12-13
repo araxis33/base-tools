@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free kit · deftools</title>
+<meta name="description" content="Free files from @Def7771, including the Stock Check prompt for comparing Coinbase stock tokens on Base with the real shares.">
+<link rel="canonical" href="https://deftools.xyz/kit/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="deftools">
+<meta property="og:url" content="https://deftools.xyz/kit/">
+<meta property="og:title" content="Free kit · deftools">
+<meta property="og:description" content="Free files from @Def7771, starting with a prompt to build and run Stock Check on your own computer.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@Def7771">
+<meta name="twitter:creator" content="@Def7771">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0e1c">
+<style>
+:root{
+  --bg:#0a0e1c; --bg2:#0d1226; --card:#111730; --card-hover:#151c3a;
+  --border:#232c4d; --border-hover:#33406b;
+  --blue:#3b6eff; --blue-soft:#182252; --blue-text:#7ea0ff; --blue-bright:#9db8ff;
+  --yellow:#ffcf40; --green:#3fbf87; --green-text:#6fd7ab; --red:#ff6b6b;
+  --text:#eef1fb; --muted:#8791b3; --muted2:#7a84a8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; line-height:1.55; -webkit-font-smoothing:antialiased}
+a{color:var(--blue-text); text-decoration:none}
+a:hover{color:var(--blue-bright)}
+[hidden]{display:none!important}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+header{border-bottom:1px solid var(--border); background:var(--bg2)}
+.head-in{display:flex; align-items:center; justify-content:space-between; gap:4px 16px; padding-block:16px; flex-wrap:wrap}
+.back{display:inline-flex; align-items:center; min-height:40px; font-size:14px; color:var(--muted)}
+.back:hover{color:var(--text)}
+.head-links{display:flex; flex-wrap:wrap; gap:0 14px}
+.head-links a{font-size:14px; min-height:40px; display:inline-flex; align-items:center}
+.hero{padding:38px 0 18px}
+h1{margin:0; font-size:26px; line-height:1.18; letter-spacing:-.025em}
+.sub{margin:10px 0 0; color:var(--muted); font-size:16.5px; max-width:64ch}
+h2{margin:0; font-size:21px; line-height:1.25; letter-spacing:-.02em}
+.kit-list{display:grid; gap:12px}
+.kit-item{min-width:0; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; scroll-margin-top:16px}
+.kit-item:target{border-color:var(--blue-text)}
+.added,.needs,.follow{color:var(--muted); font-size:13.5px}
+.added{margin:4px 0 12px}
+.description{margin:0; max-width:80ch}
+.needs{margin:8px 0 14px}
+.prompt-box{background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px}
+.prompt-box p{margin:0; color:var(--muted); font-size:14px}
+.prompt-text{margin:0; max-height:18rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 ui-monospace,Consolas,monospace}
+.actions{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:12px}
+.actions a,.copy{display:inline-flex; align-items:center; min-height:40px; font-size:15px}
+.copy{justify-content:center; min-width:130px; padding:8px 16px; border:0; border-radius:9px; background:var(--blue); color:#fff; font-family:inherit; font-weight:700; cursor:pointer}
+.copy:hover{filter:brightness(1.1)}
+.copy:active{transform:translateY(2px); filter:brightness(.85)}
+a:focus-visible,.copy:focus-visible,.prompt-text:focus-visible{outline:2px solid var(--blue-bright); outline-offset:2px}
+.copy-note{margin:6px 0 0; color:var(--muted); font-size:13.5px}
+.copy-note:empty{margin:0}
+.steps{margin:12px 0 0; padding-left:1.5em; font-size:14.5px}
+.steps li + li{margin-top:4px}
+.steps a{overflow-wrap:anywhere}
+.follow{margin:16px 0 0}
+footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
+@media (min-width:761px){
+  h1{font-size:33px}
+}
+</style>
+<link rel="stylesheet" href="/wayfind.css">
+<link rel="stylesheet" href="/press.css">
+</head>
+<body>
+<header>
+  <div class="wrap head-in">
+    <a class="back" href="/">&larr;&nbsp; deftools</a>
+    <nav class="head-links" aria-label="Site navigation">
+      <a href="/stocks.html">Stock Check</a>
+      <a href="https://aero.deftools.xyz">Radar</a>
+      <a href="https://x.com/Def7771">X</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="hero">
+      <h1>Free kit</h1>
+      <p class="sub">Free files I build to check what your money really earns on Base. No email, no sign up. Copy and use.</p>
+    </div>
+
+    <div class="kit-list">
+      <!-- Copy this article for each new item. Give it a unique ID and update both .txt links. -->
+      <article class="kit-item" id="stock-check-prompt">
+        <h2>Stock Check prompt</h2>
+        <p class="added">Added <time datetime="2026-12-13">13 Dec 2026</time></p>
+        <p class="description">Paste this prompt into Claude or ChatGPT to build a one page Stock Check you can run on your own computer. It compares every Coinbase stock token on Base with the real share, adjusts for how many shares each token represents so a token worth eight shares does not show a false +700% gap, and shows the quoted cost of buying and selling $1,000. It marks pools with a round trip loss of 5% or more as “no market” and saves snapshots from Friday’s close to Monday’s open.</p>
+        <p class="needs">Needs: Node 18+, no API keys, free data from Coinbase, Yahoo Finance and KyberSwap.</p>
+
+        <div class="prompt-box">
+          <p class="prompt-fallback"><a href="/kit/stock-check-prompt.txt">Open the .txt file</a></p>
+          <pre class="prompt-text" tabindex="0" aria-label="Stock Check prompt text" hidden></pre>
+        </div>
+
+        <div class="actions">
+          <button class="copy" type="button" hidden>Copy prompt</button>
+          <a class="prompt-file" href="/kit/stock-check-prompt.txt">Open .txt</a>
+          <a href="/stocks.html">See the live version</a>
+        </div>
+        <p class="copy-note" role="status"></p>
+
+        <ol class="steps">
+          <li>Copy the prompt.</li>
+          <li>Paste it into Claude or ChatGPT.</li>
+          <li>Run <code>node server.js</code> and open <a href="http://localhost:3000">http://localhost:3000</a>.</li>
+        </ol>
+      </article>
+    </div>
+
+    <p class="follow">New free file every week. <a href="https://x.com/Def7771">Follow @Def7771 on X</a></p>
+  </main>
+
+  <footer>Built by <a href="https://x.com/Def7771" target="_blank" rel="noopener">@Def7771</a> · <a href="https://github.com/araxis33/base-tools" target="_blank" rel="noopener">code</a> · Not available to US residents.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  document.querySelectorAll(".kit-item").forEach(async function(item){
+    const file = item.querySelector(".prompt-file");
+    const preview = item.querySelector(".prompt-text");
+    const fallback = item.querySelector(".prompt-fallback");
+    const button = item.querySelector(".copy");
+    const status = item.querySelector(".copy-note");
+    let promptText;
+
+    try {
+      const response = await fetch(file.getAttribute("href"));
+      if (!response.ok) return;
+      promptText = await response.text();
+      if (!promptText.trim()) return;
+    } catch {
+      return;
+    }
+
+    preview.textContent = promptText;
+    preview.hidden = false;
+    fallback.hidden = true;
+    button.hidden = false;
+
+    let resetLabel;
+    button.addEventListener("click", async function(){
+      status.textContent = "";
+      try {
+        await navigator.clipboard.writeText(promptText);
+        clearTimeout(resetLabel);
+        button.textContent = "Copied ✓";
+        resetLabel = setTimeout(function(){
+          button.textContent = "Copy prompt";
+        }, 2000);
+      } catch {
+        clearTimeout(resetLabel);
+        button.textContent = "Copy prompt";
+        status.textContent = "Could not copy automatically. Select the prompt above or open the .txt file to copy it.";
+      }
+    });
+  });
+})();
+</script>
+<!-- Cloudflare Web Analytics: page views only, no cookies -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d66a3ce27f4e4b47bb1eb31a0e5fa912"}'></script>
+<script src="/support.js"></script>
+</body>
+</html>
