@@ -48,15 +48,18 @@ h2{margin:0; font-size:21px; line-height:1.25; letter-spacing:-.02em}
 .added,.needs{color:var(--muted); font-size:13.5px}
 .added{margin:4px 0 12px}
 .description{margin:0; max-width:80ch}
+.kit-way{margin-top:16px; padding-top:12px; border-top:1px solid var(--border)}
+.kit-way h3{margin:0; font-size:16px; line-height:1.3}
+.way-description{margin:6px 0 10px; max-width:80ch}
 .needs{margin:8px 0 14px}
 .prompt-box{background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px 12px}
 .prompt-box p{margin:0; color:var(--muted); font-size:14px}
 .prompt-text{margin:0; max-height:18rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 ui-monospace,Consolas,monospace}
 .actions{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:12px}
-.actions a,.copy{display:inline-flex; align-items:center; min-height:40px; font-size:15px}
-.copy{justify-content:center; min-width:130px; padding:8px 16px; border:0; border-radius:9px; background:var(--blue); color:#fff; font-family:inherit; font-weight:700; cursor:pointer}
-.copy:hover{filter:brightness(1.1)}
-.copy:active{transform:translateY(2px); filter:brightness(.85)}
+.actions a,.copy,.primary-link{display:inline-flex; align-items:center; min-height:40px; font-size:15px}
+.copy,.primary-link{justify-content:center; min-width:130px; padding:8px 16px; border:0; border-radius:9px; background:var(--blue); color:#fff; font-family:inherit; font-weight:700; cursor:pointer}
+.copy:hover,.primary-link:hover{color:#fff; filter:brightness(1.1)}
+.copy:active,.primary-link:active{transform:translateY(2px); filter:brightness(.85)}
 a:focus-visible,.copy:focus-visible,.prompt-text:focus-visible{outline:2px solid var(--blue-bright); outline-offset:2px}
 .copy-note{margin:6px 0 0; color:var(--muted); font-size:13.5px}
 .copy-note:empty{margin:0}
@@ -93,30 +96,54 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
     </div>
 
     <div class="kit-list">
-      <!-- Copy this article for each new item. Give it a unique ID and update both .txt links. -->
+      <!-- Copy this article for each new item and give it a unique ID.
+           Keep the ways in this order: Just look, Ask your AI, Build your own.
+           Ask your AI and Build your own are optional. Update the links and copy text for each included way. -->
       <article class="kit-item" id="stock-check-prompt">
-        <h2>Stock Check prompt</h2>
+        <h2>Stock Check: which stock tokens on Base have a real market</h2>
         <p class="added">Added <time datetime="2026-12-13">13 Dec 2026</time></p>
-        <p class="description">Paste this prompt into Claude or ChatGPT and get a one file Stock Check that opens in your browser. It compares every Coinbase stock token on Base with the real share, adjusts for how many shares each token represents so a token worth eight shares does not show a false +700% gap, and shows the quoted cost of buying and selling $1,000. It marks pools with a round trip loss of 5% or more as “no market” and saves snapshots from Friday’s close to Monday’s open.</p>
-        <p class="needs">Works in your browser. Nothing to install, no API keys, no sign up.</p>
+        <p class="description">See which Coinbase stock tokens on Base have no real market, which are cheapest to buy and sell, and how their prices compare with the real shares.</p>
 
-        <div class="prompt-box">
-          <p class="prompt-fallback"><a href="/kit/stock-check-prompt.txt">Open the .txt file</a></p>
-          <pre class="prompt-text" tabindex="0" aria-label="Stock Check prompt text" hidden></pre>
-        </div>
+        <section class="kit-way">
+          <h3>Just look</h3>
+          <p class="way-description">See the live prices and the quoted cost of buying and selling $1,000.</p>
+          <a class="primary-link" href="/stocks.html">Open the live table</a>
+        </section>
 
-        <div class="actions">
-          <button class="copy" type="button" hidden>Copy prompt</button>
-          <a class="prompt-file" href="/kit/stock-check-prompt.txt">Open .txt</a>
-          <a href="/stocks.html">See the live version</a>
-        </div>
-        <p class="copy-note" role="status"></p>
+        <section class="kit-way">
+          <h3>Ask your AI</h3>
+          <p class="way-description">Give this to Claude, ChatGPT or any agent. It reads a plain text file we refresh every 15 minutes and answers in seconds.</p>
+          <div class="prompt-box">
+            <pre class="prompt-text" tabindex="0" aria-label="Text to give your AI">Read https://raw.githubusercontent.com/araxis33/base-tools/boards-data/stocks-for-ai.txt and tell me which Coinbase stock tokens on Base have no real market right now and which are cheapest to trade.</pre>
+          </div>
+          <div class="actions">
+            <button class="copy" type="button" data-copy="Read https://raw.githubusercontent.com/araxis33/base-tools/boards-data/stocks-for-ai.txt and tell me which Coinbase stock tokens on Base have no real market right now and which are cheapest to trade.">Copy for your AI</button>
+            <a href="https://raw.githubusercontent.com/araxis33/base-tools/boards-data/stocks-for-ai.txt">Open the file</a>
+          </div>
+          <p class="copy-note" role="status"></p>
+        </section>
 
-        <ol class="steps">
-          <li>Click <strong>Copy prompt</strong>.</li>
-          <li>Paste it into Claude or ChatGPT.</li>
-          <li>Save the file it gives you as <code>stockcheck.html</code> (in Notepad: Save as, then pick "All files") and double click it. Prices fill in over a few minutes.</li>
-        </ol>
+        <section class="kit-way">
+          <h3>Build your own</h3>
+          <p class="needs">Works in your browser. Nothing to install, no API keys, no sign up.</p>
+
+          <div class="prompt-box">
+            <p class="prompt-fallback"><a href="/kit/stock-check-prompt.txt">Open the .txt file</a></p>
+            <pre class="prompt-text" tabindex="0" aria-label="Stock Check prompt text" hidden></pre>
+          </div>
+
+          <div class="actions">
+            <button class="copy" type="button" data-copy="" hidden>Copy prompt</button>
+            <a class="prompt-file" href="/kit/stock-check-prompt.txt">Open .txt</a>
+          </div>
+          <p class="copy-note" role="status"></p>
+
+          <ol class="steps">
+            <li>Click <strong>Copy prompt</strong>.</li>
+            <li>Paste it into Claude or ChatGPT.</li>
+            <li>Save the file it gives you as <code>stockcheck.html</code> (in Notepad: Save as, then pick "All files") and double click it. Prices fill in over a few minutes.</li>
+          </ol>
+        </section>
       </article>
     </div>
 
@@ -130,12 +157,35 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
 (function(){
   "use strict";
 
-  document.querySelectorAll(".kit-item").forEach(async function(item){
-    const file = item.querySelector(".prompt-file");
-    const preview = item.querySelector(".prompt-text");
-    const fallback = item.querySelector(".prompt-fallback");
-    const button = item.querySelector(".copy");
-    const status = item.querySelector(".copy-note");
+  document.querySelectorAll("button[data-copy]").forEach(function(button){
+    const status = button.closest(".kit-way")?.querySelector(".copy-note");
+    const label = button.textContent;
+    let resetLabel;
+
+    button.addEventListener("click", async function(){
+      if (status) status.textContent = "";
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        clearTimeout(resetLabel);
+        button.textContent = "Copied ✓";
+        resetLabel = setTimeout(function(){
+          button.textContent = label;
+        }, 2000);
+      } catch {
+        clearTimeout(resetLabel);
+        button.textContent = label;
+        if (status) {
+          status.textContent = "Could not copy automatically. Select the text above or open the file to copy it.";
+        }
+      }
+    });
+  });
+
+  document.querySelectorAll(".prompt-file").forEach(async function(file){
+    const way = file.closest(".kit-way");
+    const preview = way.querySelector(".prompt-text");
+    const fallback = way.querySelector(".prompt-fallback");
+    const button = way.querySelector("button[data-copy]");
     let promptText;
 
     try {
@@ -150,24 +200,8 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
     preview.textContent = promptText;
     preview.hidden = false;
     fallback.hidden = true;
+    button.dataset.copy = promptText;
     button.hidden = false;
-
-    let resetLabel;
-    button.addEventListener("click", async function(){
-      status.textContent = "";
-      try {
-        await navigator.clipboard.writeText(promptText);
-        clearTimeout(resetLabel);
-        button.textContent = "Copied ✓";
-        resetLabel = setTimeout(function(){
-          button.textContent = "Copy prompt";
-        }, 2000);
-      } catch {
-        clearTimeout(resetLabel);
-        button.textContent = "Copy prompt";
-        status.textContent = "Could not copy automatically. Select the prompt above or open the .txt file to copy it.";
-      }
-    });
   });
 })();
 </script>

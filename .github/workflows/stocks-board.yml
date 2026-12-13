@@ -42,7 +42,7 @@ jobs:
     needs: build
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,6 +62,12 @@ jobs:
           node scripts/stocks-open.mjs data/stocks-open.json > stocks-open.json
           cp stocks-open.json data/stocks-open.json
           git -C data add -- stocks-open.json
+          if timeout 360s node scripts/stocks-ai.mjs stocks-open.json > stocks-for-ai.txt; then
+            cp stocks-for-ai.txt data/stocks-for-ai.txt
+            git -C data add -- stocks-for-ai.txt
+          else
+            echo "::warning::Stock Check text generation failed. Keeping the previous stocks-for-ai.txt."
+          fi
           if git -C data diff --cached --quiet; then
             exit 0
           fi
