@@ -776,7 +776,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
   }
   $('f').onsubmit = function (ev) { ev.preventDefault(); run(); };
   // Ready examples next to the field, so a first visitor sees a report without hunting for an address (18.10.2026).
-  var SAMPLES = [['AERO', '0x940181a94A35A4569E4529A3CDfB74e38FD98631'], ['VIRTUAL', '0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b'], ['BRETT', '0x532f27101965dd16442E59d40670FaF5eBB142E4']];
+  var SAMPLES = [['AERO', '0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee'], ['VIRTUAL', '0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b'], ['BRETT', '0x532f27101965dd16442E59d40670FaF5eBB142E4']];
   function paintSamples() {
     $('samples').innerHTML = (lang === 'ru' ? 'Попробуй: ' : 'Try one: ') + SAMPLES.map(function (x) { return '<button type="button" data-a="' + x[1] + '">' + x[0] + '</button>'; }).join('');
   }
