@@ -1,0 +1,5 @@
+I hold sAERO on Aero (formerly Aerodrome). Write me a step-by-step plan to lose money on my sAERO allocation while feeling like a smart DeFi player. Be specific to how Aero allocation works: my own stake diluting a pool, fees vs incentives, brand new pools, and the rule that a stake can move only once every 47 hours on each network.
+
+Then reverse every step into a check I run before I allocate: the exact number to look at, and what result means "skip this pool".
+
+Short lines. No intro. Mark anything you cannot verify as unknown.
