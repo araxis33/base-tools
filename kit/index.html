@@ -5,13 +5,13 @@
 <script src="/theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free kit · deftools</title>
-<meta name="description" content="Free files from @Def7771, including the Stock Check prompt for comparing Coinbase stock tokens on Base with the real shares.">
+<meta name="description" content="Free files from @Def7771: Aero Vote Radar for your AI and the Stock Check prompt for Coinbase stock tokens on Base.">
 <link rel="canonical" href="https://deftools.xyz/kit/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="deftools">
 <meta property="og:url" content="https://deftools.xyz/kit/">
 <meta property="og:title" content="Free kit · deftools">
-<meta property="og:description" content="Free files from @Def7771, starting with a prompt to build and run Stock Check on your own computer.">
+<meta property="og:description" content="Free files from @Def7771: Aero Vote Radar for your AI and the Stock Check prompt for Coinbase stock tokens on Base.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:site" content="@Def7771">
 <meta name="twitter:creator" content="@Def7771">
@@ -99,6 +99,52 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
       <!-- Copy this article for each new item and give it a unique ID.
            Keep the ways in this order: Just look, Ask your AI, Build your own.
            Ask your AI and Build your own are optional. Update the links and copy text for each included way. -->
+      <article class="kit-item" id="radar-ai">
+        <h2>Aero Vote Radar: where your sAERO earns the most, asked in plain words</h2>
+        <p class="added">Added <time datetime="2026-12-15">15 Dec 2026</time></p>
+        <p class="description">What each Aero pool pays you per day after your own stake dilutes it, on all 7 Aero networks, and which pools kept paying hour after hour. Read only: it never touches your wallet.</p>
+
+        <section class="kit-way">
+          <h3>Just look</h3>
+          <p class="way-description">Enter how much sAERO you hold and see the pay per pool, refreshed every hour.</p>
+          <a class="primary-link" href="https://aero.deftools.xyz">Open the radar</a>
+        </section>
+
+        <section class="kit-way">
+          <h3>Ask your AI</h3>
+          <p class="way-description">Give this to Claude, ChatGPT or any agent. It reads a plain text file the radar refreshes every hour and answers in seconds.</p>
+          <div class="prompt-box">
+            <pre class="prompt-text" tabindex="0" aria-label="Text to give your AI">Read https://aero.deftools.xyz/llms.txt and tell me where 10,000 sAERO earns the most on Aero today, and which pools kept paying steadily.</pre>
+          </div>
+          <div class="actions">
+            <button class="copy" type="button" data-copy="Read https://aero.deftools.xyz/llms.txt and tell me where 10,000 sAERO earns the most on Aero today, and which pools kept paying steadily.">Copy for your AI</button>
+            <a href="https://aero.deftools.xyz/llms.txt">Open the file</a>
+          </div>
+          <p class="copy-note" role="status"></p>
+        </section>
+
+        <section class="kit-way">
+          <h3>Connect it to Claude Code</h3>
+          <p class="needs">Needs Claude Code and Node.js. Free and open source. It only reads, you still save your split yourself on Aero.</p>
+
+          <div class="prompt-box">
+            <pre class="prompt-text" tabindex="0" aria-label="Aero Vote Radar command">claude mcp add aero-vote-radar -- npx -y -p aero-vote-radar aero-vote-radar-mcp</pre>
+          </div>
+
+          <div class="actions">
+            <button class="copy" type="button" data-copy="claude mcp add aero-vote-radar -- npx -y -p aero-vote-radar aero-vote-radar-mcp">Copy command</button>
+            <a href="https://github.com/araxis33/aero-vote-radar">Source code</a>
+          </div>
+          <p class="copy-note" role="status"></p>
+
+          <ol class="steps">
+            <li>Click <strong>Copy command</strong>.</li>
+            <li>Paste it into your terminal once and press Enter.</li>
+            <li>Open Claude Code and ask: "Where should 10,000 sAERO go today?"</li>
+          </ol>
+        </section>
+      </article>
+
       <article class="kit-item" id="stock-check-prompt">
         <h2>Stock Check: which stock tokens on Base have a real market</h2>
         <p class="added">Added <time datetime="2026-12-13">13 Dec 2026</time></p>

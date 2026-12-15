@@ -19,7 +19,7 @@
 ## Source
 
 - [base-tools](https://github.com/araxis33/base-tools): this site
-- [aero-vote-radar](https://github.com/araxis33/aero-vote-radar): the radar, also as a CLI (`npx aero-vote-radar recommend`) and an MCP server for AI agents (`npx aero-vote-radar-mcp`)
+- [aero-vote-radar](https://github.com/araxis33/aero-vote-radar): the radar, also as a CLI (`npx aero-vote-radar recommend`) and an MCP server for AI agents (`npx -y -p aero-vote-radar aero-vote-radar-mcp`)
 - [arc-contract-check](https://github.com/araxis33/arc-contract-check)
 
 Not financial advice. The tools print numbers and hand the visitor's wallet a transaction to confirm; they never hold funds.
