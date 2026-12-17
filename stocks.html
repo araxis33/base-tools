@@ -311,9 +311,14 @@ function loadWeekend(){
     var wk = runs.filter(function(r){ return r.snaps.length >= 6 && r.snaps.some(function(s){ var d = new Date(s.t * 1000).getUTCDay(); return d === 6 || d === 0; }); }).pop();
     if (!wk) { WK = null; return; }
     var first = wk.snaps[0], last = wk.snaps[wk.snaps.length - 1], out = {closeAt:first.t, openAt:wk.after.t, n:wk.snaps.length, rows:{}};
-    wk.after.rows.forEach(function(m){
-      var f = first.rows.filter(function(x){ return x.s === m.s; })[0], l = last.rows.filter(function(x){ return x.s === m.s; })[0];
-      if (!f || !l) return;
+    /* The open snapshot counts as open once five prices are fresh; a stock whose own price there is still Friday's
+       (not 12 hours newer than Friday's last trade) takes it from the next snapshots of that morning, or is left out (17.12.2026). */
+    var later = snaps.filter(function(s){ return s.t >= wk.after.t && s.t < wk.after.t + 3 * 3600; });
+    first.rows.forEach(function(row){
+      var m = null;
+      later.forEach(function(s){ if (!m) s.rows.forEach(function(x){ if (x.s === row.s && x.share != null && x.share_time > wk.latestTrade + 12 * 3600) m = x; }); });
+      var f = first.rows.filter(function(x){ return x.s === row.s; })[0], l = last.rows.filter(function(x){ return x.s === row.s; })[0];
+      if (!m || !f || !l) return;
       var worst = 0;
       wk.snaps.forEach(function(s){ s.rows.forEach(function(x){ if (x.s === m.s && x.roundtrip_1000 != null && x.roundtrip_1000 > worst) worst = x.roundtrip_1000; }); });
       out.rows[m.s] = {close:f.share, base:l.dex, monday:m.share, rt:worst};
@@ -475,7 +480,14 @@ function session(){
   } else {
     var d = new Date(), day = d.getUTCDay();
     var weekend = day === 6 || day === 0 || (day === 5 && d.getUTCHours() >= 20) || (day === 1 && any && now < any.open);
-    title = weekend ? "Trading 24/7 on Base · the US market opens Monday 13:30 UTC" : "Trading 24/7 on Base · the US market opens at 13:30 UTC";
+    // The bell is 9:30 New York time: 13:30 UTC in summer, 14:30 UTC in winter (it said 13:30 all year until 17.12.2026).
+    // New York's offset on the day of that open: over the weekend the clocks may change before Monday.
+    var at = new Date(d.getTime() + (day === 6 ? 2 : day === 0 ? 1 : day === 5 && d.getUTCHours() >= 20 ? 3 : 0) * 86400000);
+    at.setUTCHours(16, 0, 0, 0);
+    var nyHour = Number(new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", hour:"2-digit", hour12:false}).format(at)) % 24;
+    var offset = ((nyHour - at.getUTCHours()) + 36) % 24 - 12;
+    var bell = (9 - offset) + ":30 UTC";
+    title = weekend ? "Trading 24/7 on Base · the US market opens Monday " + bell : "Trading 24/7 on Base · the US market opens at " + bell;
     line = "Wall Street is closed, Base keeps trading. Prices come from live trades in the pools on Base; the table shows how close each stock sits to its last close.";
   }
   el.className = "session" + (open ? "" : " off");
@@ -498,6 +510,19 @@ function thinOf(t){
   return !!(rt ? rt.loss >= THIN_LOSS : g != null && Math.abs(g) >= THIN_GAP);
 }
 function gapOf(t){ return thinOf(t) ? null : rawGap(t); }
+/* The same limit Thesis buys by (thesis.html GAP_OPEN / GAP_CLOSED): 3% while Wall Street trades, 10% while it is shut,
+   because Base keeps trading on news the last close has not seen. Until 17.12.2026 this page said "do not buy" at 3% at
+   any hour, and its link then opened a full NVDAc basket with Buy (+3.7% against Wednesday's close). */
+function gapLimit(){ return thesisOpen() ? 3 : 10; }
+/* Copy of thesis.html usMarketOpen(): Thesis decides by the New York clock, so this page must too (a holiday Monday is
+   "open" there, and Yahoo's session would call it shut: this page would show Buy and Thesis would refuse). */
+function thesisOpen(){
+  var p = {};
+  new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", weekday:"short", hour:"numeric", minute:"numeric", hour12:false})
+    .formatToParts(new Date()).forEach(function(x){ p[x.type] = x.value; });
+  var m = (parseInt(p.hour, 10) % 24) * 60 + parseInt(p.minute, 10);
+  return p.weekday !== "Sat" && p.weekday !== "Sun" && m >= 570 && m < 960;
+}
 function baseUsd(t){ return thinOf(t) ? '<span class="mut">pool too thin</span>' : usd(S[t.s].dex); }
 function st0(t){ return S[t.s] || {}; }
 function flags(t){
@@ -505,7 +530,8 @@ function flags(t){
   var g = gapOf(t), rt = S[t.s].rt;
   if (c.paused && c.paused.length) out.push('<span class="tag r">paused: ' + esc(c.paused.join(", ")) + '</span>');
   if (c.multiplier && Math.abs(c.multiplier - 1) > 1e-9) out.push('<span class="tag y">1 token = ' + c.multiplier.toFixed(4) + ' shares</span>');
-  if (g != null && Math.abs(g) >= 3) out.push('<span class="tag r">' + pct(g, 1) + ' from the share: do not buy</span>');
+  if (g != null && Math.abs(g) > gapLimit()) out.push('<span class="tag r">' + pct(g, 1) + ' from the share: do not buy</span>');
+  else if (g != null && !thesisOpen() && Math.abs(g) >= 3) out.push('<span class="tag y">' + pct(g, 1) + ' from the last close</span>');
   else if (g != null && Math.abs(g) >= 1) out.push('<span class="tag y">' + pct(g, 1) + ' from the share</span>');
   if (rt && rt.loss >= 5) out.push('<span class="tag r">empty market: $1,000 in and out, est. cost ' + rt.loss.toFixed(0) + '%</span>');
   else if (rt && rt.loss >= 1) out.push('<span class="tag y">costly round trip</span>');
@@ -574,7 +600,7 @@ function detail(t){
   var h = '<div class="grid">';
   /* A big blue Buy next to "do not buy" says the opposite of the tags: for a
      broken market the link stays, but as the reason Thesis will give. */
-  var broken = (g != null && Math.abs(g) >= 3) || (st.rt && st.rt.loss >= 5) || (st.rt === null && st.dex === null);
+  var broken = (g != null && Math.abs(g) > gapLimit()) || (st.rt && st.rt.loss >= 5) || (st.rt === null && st.dex === null);
   h += '<div class="box wide flagbar"><div>' + flags(t) + '</div>' +
     (broken ? '<a class="buy off" href="/thesis.html?b=' + t.s + '-100&a=1000">Why Thesis won&rsquo;t buy it &rarr;</a>'
             : '<a class="buy" href="/thesis.html?b=' + t.s + '-100&a=1000">Buy in Thesis &rarr;</a><span class="mut" style="display:block;font-size:12px;margin-top:4px">Not available to US residents.</span>') + '</div>';

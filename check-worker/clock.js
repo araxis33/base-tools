@@ -36,6 +36,16 @@ export function dueJobs(scheduledTime) {
   // Monday check: the night record twice before the bell (the later one wins), the open twice after it.
   if (wd === 'Mon' && (min === at(8, 40) || min === at(9, 10))) jobs.push(['night-shift', 'data.yml', { job: 'night' }]);
   if (wd === 'Mon' && (min === at(9, 40) || min === at(10, 0))) jobs.push(['night-shift', 'data.yml', { job: 'open' }]);
+  // Stock Check's "Last weekend" (17.12.2026): GitHub's hourly schedule came every 6-9 hours and skipped
+  // Monday's open, so the 11-14 Dec weekend had 5 closed snapshots (the page needs 6) and no open one.
+  // Every 4 hours from Friday's close to Monday morning, once just before the bell, three times after it.
+  const weekendSnap = (wd === 'Fri' && min >= at(16, 30) && min % 240 === 30)
+    || ((wd === 'Sat' || wd === 'Sun') && min % 240 === 30)
+    || (wd === 'Mon' && ((min <= at(8, 30) && min % 240 === 30) || [at(9, 20), at(9, 40), at(10, 0), at(10, 30)].includes(min)))
+    // A holiday Monday (Labor Day, Presidents' Day...) keeps the weekend going: its open is Tuesday's.
+    || (wd === 'Mon' && min > at(10, 30) && min % 240 === 30)
+    || (wd === 'Tue' && ((min <= at(8, 30) && min % 240 === 30) || [at(9, 20), at(9, 40), at(10, 0)].includes(min)));
+  if (weekendSnap) jobs.push(['base-tools', 'stocks-snapshot.yml', null]);
   return jobs;
 }
 

@@ -74,7 +74,8 @@ const CK = (() => {
     const liq = {};
     for (const p of pairs) liq[p.chainId] = (liq[p.chainId] || 0) + ((p.liquidity && p.liquidity.usd) || 0);
     const chain = Object.keys(liq).sort((a, b) => liq[b] - liq[a])[0];
-    return { chain, pairs: pairs.filter((p) => p.chainId === chain) };
+    // d is null when DexScreener did not answer (429 three times, network): that is not "no pools".
+    return { chain, pairs: pairs.filter((p) => p.chainId === chain), failed: d === null };
   }
 
   async function goplus(chain, address) {
@@ -387,7 +388,9 @@ const CK = (() => {
   async function collect(address, onStep = () => {}) {
     address = lower(address);
     onStep('market');
-    const { chain, pairs } = await detectChain(address);
+    const { chain, pairs, failed } = await detectChain(address);
+    // 17.12.2026: the VIRTUAL sample came back "TRUST 1/10, the coin is dead" when DexScreener did not answer.
+    if (!chain && failed) return { error: 'source' };
     if (!chain) {
       // A rugged coin has no pools left; "check the address" sent people hunting
       // for a typo. If the contract exists, the coin is dead - say so.

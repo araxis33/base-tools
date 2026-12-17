@@ -167,6 +167,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
       badAddr: 'That does not look like a token address (0x followed by 40 characters).',
       steps: { market: 'Finding the token and its pools', contract: 'Reading the contract and simulating a sale', people: 'Tracing the deployer, holders and first buyers', project: 'Reading about the project' },
       notfound: 'No such token on exchanges or in the Base and Robinhood Chain block explorers. Check the address.',
+      source: 'DexScreener, where we look up the pools, did not answer. No score was given. Try again in a minute.',
       dead: function (d) { return '🔴 TRUST 1/10 — ' + d.symbol + ' (' + d.name + ') exists on ' + (d.chain === 'base' ? 'Base' : 'Robinhood Chain') + ', but there is nowhere to trade it: not a single live pool. The liquidity has been pulled — the coin is dead.'; },
       chain: function (c) { return 'This token trades on ' + c + '. For now only Base and Robinhood Chain are checked.'; },
       trust: 'TRUST', labels: ['very low — almost certainly a trap', 'low', 'medium', 'high', 'very high'],
@@ -222,6 +223,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
       badAddr: 'Это не похоже на адрес токена (0x и ещё 40 символов).',
       steps: { market: 'Ищу монету и её пулы', contract: 'Читаю контракт и пробую продать в симуляции', people: 'Смотрю автора, держателей и первых покупателей', project: 'Читаю про проект' },
       notfound: 'Такой монеты нет ни на биржах, ни в обозревателе блоков Base и Robinhood Chain. Проверь адрес.',
+      source: 'DexScreener, где мы ищем пулы, не ответил. Оценки нет. Попробуй ещё раз через минуту.',
       dead: function (d) { return '🔴 НАДЁЖНОСТЬ 1/10 — ' + d.symbol + ' (' + d.name + ') существует в сети ' + (d.chain === 'base' ? 'Base' : 'Robinhood Chain') + ', но торговать ею негде: ни одного живого пула. Ликвидность выведена — монета мертва.'; },
       chain: function (c) { return 'Монета торгуется в сети ' + c + '. Пока проверяю только Base и Robinhood Chain.'; },
       trust: 'НАДЁЖНОСТЬ', labels: ['очень низкая — почти наверняка ловушка', 'низкая', 'средняя', 'высокая', 'очень высокая'],
@@ -573,7 +575,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
   function render(d, a, project) {
     var t = T[lang], ru = lang === 'ru', out = $('out');
     out.innerHTML = '';
-    if (d.error) { out.appendChild(el('div', 'err', d.error === 'chain' ? t.chain(d.chain) : d.error === 'dead' ? t.dead(d) : t.notfound)); return; }
+    if (d.error) { out.appendChild(el('div', 'err', d.error === 'chain' ? t.chain(d.chain) : d.error === 'dead' ? t.dead(d) : d.error === 'source' ? t.source : t.notfound)); return; }
     var r = el('div', 'report');
     var head = el('div', 'head');
     head.appendChild(el('span', 'sym', d.symbol)); head.appendChild(el('span', 'nm', d.name + ' · ' + (d.chain === 'base' ? 'Base' : 'Robinhood Chain')));
