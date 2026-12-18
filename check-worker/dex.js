@@ -32,7 +32,7 @@ const empty = (j) => (Array.isArray(j) ? !j.length : !j || !j.pairs || !j.pairs.
 
 async function gt(path) {
   const r = await fetch(GT + path, { headers: { accept: 'application/json' } });
-  if (!r.ok) throw new Error('GeckoTerminal ' + r.status);
+  if (!r.ok) throw Object.assign(new Error('GeckoTerminal ' + r.status), { status: r.status });
   return r.json();
 }
 
@@ -74,11 +74,18 @@ function pools(j) {
   return [].concat(j.data || []).filter((x) => x.type === 'pool').map((p) => toPair(p, t));
 }
 const INC = 'include=base_token,quote_token,dex';
-const tokenPools = (n, addr) => gt(`/networks/${n}/tokens/${addr}/pools?${INC}`).then(pools, () => []);
+const tokenPools = (n, addr) => gt(`/networks/${n}/tokens/${addr}/pools?${INC}`).then(pools, (e) => {
+  if (e.status === 404) return []; // GeckoTerminal does not know the token: a real "no pools"
+  throw e;
+});
+// One token's failure is skipped while others have pools; nothing found plus a failure is no answer. 18.12.2026: a refusal read as
+// "no pools", and Token Check called AERO a dead coin.
 async function manyTokens(n, addrs) {
-  const lists = await Promise.all(addrs.slice(0, MAX_GT).map((a) => tokenPools(n, a)));
+  const got = await Promise.allSettled(addrs.slice(0, MAX_GT).map((a) => tokenPools(n, a)));
+  const lists = got.filter((x) => x.status === 'fulfilled').map((x) => x.value);
   const seen = new Set(), out = [];
   for (const l of lists) for (const p of l) if (!seen.has(p.pairAddress)) { seen.add(p.pairAddress); out.push(p); }
+  if (!out.length && lists.length < got.length) throw new Error('GeckoTerminal did not answer for every token');
   return out;
 }
 
@@ -132,8 +139,10 @@ export async function dex(req, ctx, url, withHeaders) {
   try { gtJson = await fallback(path, url.searchParams); } catch (e) { /* the day-old copy next */ }
   if (gtJson && !empty(gtJson)) return keep(JSON.stringify(gtJson), 'geckoterminal');
 
-  // DexScreener answered and both say "nothing": a token without pools, not an outage.
-  if (dsJson) return withHeaders(make(dsBody, ttl), 'dexscreener');
+  // DexScreener answered and both say "nothing": a token without pools, not an outage. When GeckoTerminal could not
+  // confirm it, a token's emptiness is unproven (DexScreener has answered empty for live tokens before). Only for
+  // latest/dex/tokens (Token Check, Thesis): a wallet's batch of poolless tokens on the homepage is a normal answer.
+  if (dsJson && (gtJson || !path.startsWith('latest/dex/tokens/'))) return withHeaders(make(dsBody, ttl), 'dexscreener');
   // DexScreener did not answer: GeckoTerminal's "nothing" may be its own failure (each token's error reads as no
   // pools), so the day-old copy goes first.
   const old = await cache.match(stale);

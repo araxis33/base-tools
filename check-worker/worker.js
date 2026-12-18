@@ -23,6 +23,7 @@ import { runDueJobs } from './clock.js';
 import { pushRoute, runPushes } from './push.js';
 import { gameRoute } from './game.js';
 import { countEvent } from './events.js';
+import { officialStocks } from './stocklist.js';
 
 const LIMIT = 3;
 const ORIGINS = ['https://deftools.xyz', 'https://www.deftools.xyz', 'https://night.deftools.xyz', 'https://aero.deftools.xyz', 'http://localhost:8765'];
@@ -236,6 +237,11 @@ export default {
         h.set('access-control-expose-headers', 'x-dex');
         return new Response(res.body, { status: res.status, headers: h });
       });
+    }
+    if (url.pathname === '/official-stocks') {
+      const body = await officialStocks(env, ctx);
+      if (!body) return json(req, { error: 'list unavailable' }, 503);
+      return new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600', ...cors(req) } });
     }
     if (url.pathname === '/boards') {
       const body = await boardsResponse(env);

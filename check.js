@@ -16,6 +16,7 @@ const CK = (() => {
   const USDC = { base: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' };
   // DexScreener through deftools' Worker (check-worker/dex.js): cached, with GeckoTerminal when DexScreener is down
   const DEX = 'https://deftools-check.araxis67.workers.dev/dex/';
+  const STOCKS = 'https://deftools-check.araxis67.workers.dev/official-stocks'; // base.org/stocks, through our Worker
   const V4_POOL_MANAGER = { base: '0x498581ff718922c3f8e6a244956af099b2652b2b' };
   const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
   const BURN = new Set(['0x000000000000000000000000000000000000dead', '0x0000000000000000000000000000000000000000']);
@@ -68,14 +69,24 @@ const CK = (() => {
 
   // ------------------------------------------------------------ sources
 
+  async function noPools(address) {
+    const none = await Promise.all(['base', 'robinhood'].map(async (n) => {
+      try {
+        const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${n}/tokens/${address}/pools`);
+        return r.status === 404 || (r.ok && !((await r.json()).data || []).length);
+      } catch (e) { return false; }
+    }));
+    return none.every(Boolean);
+  }
   async function detectChain(address) {
     const d = await getJSON(`${DEX}latest/dex/tokens/${address}`);
     const pairs = (d && d.pairs) || [];
     const liq = {};
     for (const p of pairs) liq[p.chainId] = (liq[p.chainId] || 0) + ((p.liquidity && p.liquidity.usd) || 0);
     const chain = Object.keys(liq).sort((a, b) => liq[b] - liq[a])[0];
-    // d is null when DexScreener did not answer (429 three times, network): that is not "no pools".
-    return { chain, pairs: pairs.filter((p) => p.chainId === chain), failed: d === null };
+    // d is null when DexScreener did not answer (429 three times, network) or our Worker could not confirm an empty
+    // answer (GeckoTerminal refuses Cloudflare): that is not "no pools" until GeckoTerminal says so to this browser.
+    return { chain, pairs: pairs.filter((p) => p.chainId === chain), failed: d === null && !(await noPools(address)) };
   }
 
   async function goplus(chain, address) {
@@ -85,6 +96,31 @@ const CK = (() => {
   }
   const honeypot = (chain, address) =>
     CHAIN_ID[chain] ? getJSON(`https://api.honeypot.is/v2/IsHoneypot?address=${address}&chainID=${CHAIN_ID[chain]}`) : null;
+  // Is this one of Coinbase's tokenized stocks, or a token dressed up as one? 18.12.2026: NVDAc itself got
+  // 1/10 "trap", and a fake NVDAC that shows $40M of liquidity was named as the real one.
+  // Coinbase's exact spelling (NVDAc) is a disguise by itself. In other letter case (AIC, MAGIC) the ticker
+  // may be a coincidence - there are 539 of them - so the name has to carry the company too.
+  const STOCK_PREFIX = /^0xb2000000000000000000/;
+  const CORP = new Set(['the', 'inc', 'corp', 'corporation', 'co', 'company', 'ltd', 'limited', 'plc', 'holdings', 'group', 'class', 'a', 'b', 'c', 'sa', 'nv']);
+  const words = (s) => lower(s).replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter((w) => w && !CORP.has(w));
+  function stockMatch(stocks, chain, address, symbol, name) {
+    if (chain !== 'base') return {};
+    // No list: a stock-like token cannot be told from its copy, so no verdict rather than a wrong one.
+    if (!stocks) return STOCK_PREFIX.test(lower(address)) || /^[a-z.]{1,6}c$/i.test(symbol || '') ? { unknown: true } : {};
+    const own = stocks.find((s) => s[1] === lower(address));
+    if (own) return { official: own[0] };
+    const s = stocks.find((x) => lower(x[0]) === lower(symbol));
+    if (!s) return {};
+    const root = lower(s[0]).slice(0, -1), w = words(name);
+    const company = words(s[2]), said = lower(name).replace(/[^a-z0-9]+/g, '');
+    const named = company.length > 0 && (said.includes(company.join('')) || (company[0].length >= 5 && said.includes(company[0])))
+      || (root.length >= 3 && w.includes(root)) || w.includes('coinbase');
+    return symbol === s[0] || named ? { copyOf: { ticker: s[0], address: s[1] } } : {};
+  }
+  async function officialList(chain) {
+    const d = chain === 'base' ? await getJSON(STOCKS) : null;
+    return d && Array.isArray(d.stocks) ? d.stocks : null;
+  }
   async function geckoPools(chain, address) {
     const d = await getJSON(`https://api.geckoterminal.com/api/v2/networks/${chain}/tokens/${address}/pools`);
     return (d && d.data) || [];
@@ -403,9 +439,14 @@ const CK = (() => {
     if (!BLOCKSCOUT[chain]) return { error: 'chain', chain };
 
     onStep('contract');
-    const [gp, hp, pools, info, tokenInfo, cg] = await Promise.all([
+    const [gp, hp, pools, info, tokenInfo, cg, stocks] = await Promise.all([
       goplus(chain, address), honeypot(chain, address), geckoPools(chain, address),
-      bs(chain, `/api/v2/addresses/${address}`), bs(chain, `/api/v2/tokens/${address}`), cgListing(chain, address)]);
+      bs(chain, `/api/v2/addresses/${address}`), bs(chain, `/api/v2/tokens/${address}`), cgListing(chain, address), officialList(chain)]);
+
+    // Its own side of a pair: in an X/NVDAc pool the base token can be NVDAc while X is being checked.
+    const main = pairs.flatMap((p) => [p.baseToken, p.quoteToken]).find((t) => t && lower(t.address) === address) || {};
+    const stock = stockMatch(stocks, chain, address, main.symbol, main.name);
+    if (stock.unknown) return { error: 'stocks' };
 
     // Doppler tokens (every Bankr launch) are "mintable" only as capped inflation: the verified DERC20
     // code allows at most 2% a year to the owner, and none before the pool is unlocked. GoPlus just says
@@ -459,6 +500,7 @@ const CK = (() => {
       verified: info ? info.is_verified : null,
       // The larger count: either source can lag a new coin (Blockscout said 9, GoPlus 5 466, 07.11.2026).
       holderCount: Math.max(parseInt((tokenInfo && tokenInfo.holders_count) || '0', 10) || 0, parseInt((gp && gp.holder_count) || '0', 10) || 0),
+      stock,
       cg: cg || {}, gp: gp || {}, hp: hp || {}, dev: devInfo, holders, snipe, twins, mintCap, depth, month: mon,
       dsBuys: pairs.reduce((s, p) => s + (((p.txns || {}).h24 || {}).buys || 0), 0),
       exits: Object.fromEntries([[500, q500], [5000, q5000]].filter(([, q]) => q && q[0] > 0)),
@@ -513,7 +555,10 @@ const CK = (() => {
     const flag = (k) => String(gp[k]) === '1';
     const add = (f, pts) => up.push([f, pts]);
     const minus = (f, pts) => down.push([f, pts]);
-    const hpRes = hp.honeypotResult || {}, sim = hp.simulationResult || {};
+    // honeypot.is cannot run a sale of Coinbase's stock tokens: it answers "STF", "trap" and "sell tax 100%"
+    // for NVDAc while thousands of sales go through a day. For them its answer is no evidence; GoPlus's is.
+    const stock = d.stock || {};
+    const hpRes = stock.official ? {} : hp.honeypotResult || {}, sim = stock.official ? {} : hp.simulationResult || {};
     // 09.10.2026: honeypot.is said "HONEYPOT DETECTED" for SURPLUS while its own
     // simulation sold at 0% tax, GoPlus found nothing, and the token had ~800 sells
     // in 24 hours on a $1.1M pool. One source's label against what the chain shows
@@ -582,6 +627,7 @@ const CK = (() => {
     // Exchange hot wallets hold customers' coins: not concentration.
     // What could not be checked is said plainly, but costs nothing: not finding is not finding bad (his rule 09.10.2026).
     const unchecked = [];
+    if (stock.official) { minus(['officialStock', stock.official], 1); unchecked.push(['stockNoSim', d.dsSells || 0]); }
     if (!h.rows.length) unchecked.push(['holdersUnknown']);
     if (h.behind) unchecked.push(['holdersBehind']);
     const wallets = h.rows.filter((r) => r.kind === 'wallet' && !r.exchange);
@@ -621,7 +667,8 @@ const CK = (() => {
     if (d.liq && d.vol / d.liq > 20) add(['wash'], 1.5);
     if (d.buyers && d.buys && d.buys / d.buyers > 8) add(['bots', d.buys / d.buyers], 1);
     // What is clean has to count too, not only what is wrong (his note 05.10.2026).
-    if (Object.keys(gp).length && !ownerLive && !flag('is_proxy') && !flag('hidden_owner')) minus(['renounced'], 0.5);
+    // A stock token has an issuer behind it: "no owner found" is not "nobody controls it".
+    if (!stock.official && Object.keys(gp).length && !ownerLive && !flag('is_proxy') && !flag('hidden_owner')) minus(['renounced'], 0.5);
     if (d.holderCount >= 5000) minus(['holdersMany', d.holderCount], 0.5);
     const trapped = hard.some((x) => x[0][0] === 'honeypot');
     if (d.depth && !trapped && d.depth.usd >= 50000) minus(['deep', d.depth.usd, !!d.depth.atLeast], 0.5);
@@ -630,7 +677,9 @@ const CK = (() => {
     else if (d.ageH !== null && d.ageH < 24 * 7) add(['youngDays', d.ageH / 24], 0.5);
     if (d.liq >= 10000 && d.dsBuys < 5 && d.vol < 1000) hard.push([['noTrading', d.dsBuys, d.vol, d.liq], 9]);
     const big = (d.twins || [])[0];
-    if (big && big.liq >= 100000) {
+    // For a Coinbase stock the list says which one is real, not the size of the pool.
+    if (stock.copyOf) hard.push([['stockCopy', stock.copyOf.ticker, stock.copyOf.address], 9]);
+    else if (!stock.official && big && big.liq >= 100000) {
       if (big.liq >= 3 * Math.max(d.liq, 1)) hard.push([['copy', d.symbol, big.address, big.liq], 9]);
       else if (big.liq > d.liq) add(['twin', d.symbol, big.address], 1);
     }
@@ -693,5 +742,5 @@ const CK = (() => {
     return Math.max(1, Math.min(10, Math.round(0.6 * a.trust + 0.4 * ps.score)));
   }
 
-  return { collect, assess, lpStatus, projectScore, overall, ADDR_RE, short, BURN };
+  return { collect, assess, stockMatch, lpStatus, projectScore, overall, ADDR_RE, short, BURN };
 })();
