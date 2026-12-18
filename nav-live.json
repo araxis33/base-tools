@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-18T05:51:07.381Z",
- "block": 71913375,
+ "generatedAt": "2026-12-18T06:21:27.222Z",
+ "block": 71922476,
  "metrics": [
   {
    "id": "usdc",
@@ -8,22 +8,22 @@
     "usdc-ops"
    ],
    "unit": "usd",
-   "value": 4135898943.533828,
-   "change": 1.37,
-   "asOf": "2026-12-18T05:51:07.033Z",
+   "value": 4135505046.360182,
+   "change": 1.48,
+   "asOf": "2026-12-18T06:21:27.008Z",
    "en": "USDC on Base",
    "ru": "USDC на Base",
    "sources": [
     {
      "name": "USDC contract",
-     "value": 4135898943.533828
+     "value": 4135505046.360182
     },
     {
      "name": "DefiLlama",
-     "value": 4138817366.754345
+     "value": 4140142498.049819
     }
    ],
-   "gap": 0.07
+   "gap": 0.11
   },
   {
    "id": "eurc",
@@ -31,22 +31,22 @@
     "fx-tools"
    ],
    "unit": "eur",
-   "value": 43923515.177038,
-   "change": -13.5,
-   "asOf": "2026-12-18T05:51:07.182Z",
+   "value": 43930036.707038,
+   "change": -13.51,
+   "asOf": "2026-12-18T06:21:27.058Z",
    "en": "EURC on Base",
    "ru": "EURC на Base",
    "sources": [
     {
      "name": "EURC contract",
-     "value": 43923515.177038
+     "value": 43930036.707038
     },
     {
      "name": "DefiLlama",
      "value": 43922546.027038
     }
    ],
-   "gap": 0
+   "gap": 0.02
   },
   {
    "id": "dex",
@@ -56,7 +56,7 @@
    "unit": "usd",
    "value": 6197464950.67,
    "change": -30.68,
-   "asOf": "2026-12-18T05:51:07.185Z",
+   "asOf": "2026-12-18T06:21:27.063Z",
    "window": "7d",
    "en": "DEX volume on Base, 7 days",
    "ru": "Оборот обменников Base за 7 дней",
@@ -76,7 +76,7 @@
    "unit": "usd",
    "value": 3877875987,
    "change": -15.91,
-   "asOf": "2026-12-18T05:51:07.186Z",
+   "asOf": "2026-12-18T06:21:27.063Z",
    "window": "7d",
    "en": "Aero volume, 7 days",
    "ru": "Оборот Aero за 7 дней",
@@ -106,16 +106,16 @@
     "lp-tools"
    ],
    "unit": "usd",
-   "value": 245501.30596442742,
-   "change": -1.78,
-   "asOf": "2026-12-18T04:47:18.225Z",
+   "value": 244603.0921800021,
+   "change": -2.14,
+   "asOf": "2026-12-18T05:47:44.430Z",
    "window": "day",
    "en": "Fees paid to sAERO holders a day (last 96 h)",
    "ru": "Комиссии держателям sAERO в сутки (за 96 ч)",
    "sources": [
     {
      "name": "deftools radar, from the chain",
-     "value": 245501.30596442742
+     "value": 244603.0921800021
     }
    ],
    "own": true
@@ -124,7 +124,7 @@
  "held": [
   {
    "id": "stables",
-   "reason": "growthepie 4597419314.064444 vs DefiLlama 4988629083.041628"
+   "reason": "growthepie 4597419314.064444 vs DefiLlama 4990116101.9735"
   },
   {
    "id": "tx",
