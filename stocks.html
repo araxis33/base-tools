@@ -318,9 +318,11 @@ function loadWeekend(){
       var m = null;
       later.forEach(function(s){ if (!m) s.rows.forEach(function(x){ if (x.s === row.s && x.share != null && x.share_time > wk.latestTrade + 12 * 3600) m = x; }); });
       var f = first.rows.filter(function(x){ return x.s === row.s; })[0], l = last.rows.filter(function(x){ return x.s === row.s; })[0];
-      if (!m || !f || !l) return;
-      var worst = 0;
-      wk.snaps.forEach(function(s){ s.rows.forEach(function(x){ if (x.s === m.s && x.roundtrip_1000 != null && x.roundtrip_1000 > worst) worst = x.roundtrip_1000; }); });
+      // No quote on Base is no price, not a price of zero: JNJc had none all weekend and showed as -100% (21.12.2026).
+      if (!m || !f || !l || l.dex == null) return;
+      var worst = null;
+      wk.snaps.forEach(function(s){ s.rows.forEach(function(x){ if (x.s === m.s && x.roundtrip_1000 != null && (worst == null || x.roundtrip_1000 > worst)) worst = x.roundtrip_1000; }); });
+      if (worst == null) return;
       out.rows[m.s] = {close:f.share, base:l.dex, monday:m.share, rt:worst};
     });
     WK = out;
@@ -665,7 +667,7 @@ function detail(t){
   h += '<div class="box"><h3>Last weekend</h3>' + (wr ?
     kv("Friday close", usd(wr.close)) + kv("Base, before the US open", usd(wr.base)) + kv("US price after the open", usd(wr.monday)) + kv("Difference", '<span class="' + (Math.abs(wr.vs) < 1 ? "ok" : Math.abs(wr.vs) < 2 ? "warn" : "bad") + '">' + pct(wr.vs) + '</span>') +
     kv("Worst $1,000 round trip", wr.rt.toFixed(2) + "%") + '<p class="mut">Base traded all weekend; the table under the list has every stock with a record.</p>'
-    : '<p class="mut">Loading the weekend record…</p>') + '</div>';
+    : '<p class="mut">' + (WK ? 'No weekend record for ' + t.s + '.' : 'Loading the weekend record…') + '</p>') + '</div>';
 
   h += '<details class="dev"><summary>Developer details</summary>' +
     '<p>Token <code>' + t.a + '</code> · decimals ' + (c.decimals != null ? c.decimals : '—') + ' · multiplier ' + (c.multiplier != null ? c.multiplier : '—') + ' (WAD)</p>' +
