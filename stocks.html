@@ -329,8 +329,9 @@ function loadWeekend(){
   }).catch(function(){ WK = null; });
 }
 function weekendRow(k){
+  // Until the token-to-share ratio is loaded there is no difference to show: SNDKc (about 8 shares a token) read +727% (21.12.2026).
   var r = WK && WK.rows[k];
-  if (!r) return null;
+  if (!r || !(S[k].chain && S[k].chain.multiplier)) return null;
   var m = multiplierOf(k), monday = r.monday == null ? r.monday : r.monday * m;
   return {close:r.close == null ? r.close : r.close * m, base:r.base, monday:monday, vs:100 * (r.base / monday - 1), rt:r.rt};
 }
@@ -342,7 +343,7 @@ function weekendTable(){
   // a pool with almost nothing in it (CAKEc showed $5,411 against $108.74 on 12.10.2026), so it is listed apart and
   // kept out of the headline numbers.
   var THIN_RT = 2;
-  var keys = all.filter(function(k){ return WK.rows[k].rt <= THIN_RT; });
+  var keys = all.filter(function(k){ return WK.rows[k].rt <= THIN_RT && weekendRow(k); });
   var thin = all.filter(function(k){ return WK.rows[k].rt > THIN_RT; });
   if (!keys.length) { el.innerHTML = ""; return; }
   // Market days are New York days: the first closed snapshot can land just after midnight UTC on Saturday,
@@ -667,7 +668,7 @@ function detail(t){
   h += '<div class="box"><h3>Last weekend</h3>' + (wr ?
     kv("Friday close", usd(wr.close)) + kv("Base, before the US open", usd(wr.base)) + kv("US price after the open", usd(wr.monday)) + kv("Difference", '<span class="' + (Math.abs(wr.vs) < 1 ? "ok" : Math.abs(wr.vs) < 2 ? "warn" : "bad") + '">' + pct(wr.vs) + '</span>') +
     kv("Worst $1,000 round trip", wr.rt.toFixed(2) + "%") + '<p class="mut">Base traded all weekend; the table under the list has every stock with a record.</p>'
-    : '<p class="mut">' + (WK ? 'No weekend record for ' + t.s + '.' : 'Loading the weekend record…') + '</p>') + '</div>';
+    : '<p class="mut">' + (!WK ? 'Loading the weekend record…' : !WK.rows[t.s] ? 'No weekend record for ' + t.s + '.' : 'No comparison yet: the token-to-share ratio has not loaded.') + '</p>') + '</div>';
 
   h += '<details class="dev"><summary>Developer details</summary>' +
     '<p>Token <code>' + t.a + '</code> · decimals ' + (c.decimals != null ? c.decimals : '—') + ' · multiplier ' + (c.multiplier != null ? c.multiplier : '—') + ' (WAD)</p>' +
