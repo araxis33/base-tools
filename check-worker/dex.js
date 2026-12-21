@@ -6,6 +6,8 @@
 //   - when DexScreener errs or answers empty (07.10 it answered every token with "pairs": null for hours), the same
 //     question goes to GeckoTerminal and comes back reshaped into DexScreener's pairs (this replaced ds-fallback.js,
 //     which did the same in every visitor's browser);
+//   - DexScreener refuses Cloudflare's shared address in short waves (21.12.2026: AERO and VIRTUAL got 502, a minute
+//     later 42 of 42 passed), so a refusal is asked again twice before moving on;
 //   - when both fail, the last good answer of the past day.
 // GeckoTerminal answers Cloudflare's shared addresses with 429 on /tokens/multi (probe 12.10) but serves one token
 // or one pool at a time, so the fallback asks per token, at most MAX_GT of them.
@@ -31,7 +33,7 @@ export const dexAllowed = (path) => PATHS.some((r) => r.test(path));
 const empty = (j) => (Array.isArray(j) ? !j.length : !j || !j.pairs || !j.pairs.length);
 
 async function gt(path) {
-  const r = await fetch(GT + path, { headers: { accept: 'application/json' } });
+  const r = await fetch(GT + path, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
   if (!r.ok) throw Object.assign(new Error('GeckoTerminal ' + r.status), { status: r.status });
   return r.json();
 }
@@ -110,6 +112,21 @@ export async function fallback(path, q) {
   return null;
 }
 
+const RETRY_MS = [400, 1200];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** DexScreener's answer as text, or null. Only a refusal (429, 5xx) or a broken connection is worth asking again. */
+export async function askDexScreener(url, pauses = RETRY_MS) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(4000) });
+      if (r.ok) return await r.text();
+      if (r.status !== 429 && r.status < 500) return null;
+    } catch (e) { /* asked again below */ }
+    if (i >= pauses.length) return null;
+    await sleep(pauses[i]);
+  }
+}
+
 /** GET /dex/<path>?<query> → DexScreener's answer, from cache, DexScreener, GeckoTerminal or the day-old copy. */
 export async function dex(req, ctx, url, withHeaders) {
   const path = url.pathname.replace(/^\/dex\//, '');
@@ -130,8 +147,8 @@ export async function dex(req, ctx, url, withHeaders) {
 
   let dsBody = null, dsJson = null;
   try {
-    const r = await fetch(DS + path + q, { headers: { accept: 'application/json' } });
-    if (r.ok) { dsBody = await r.text(); dsJson = JSON.parse(dsBody); }
+    dsBody = await askDexScreener(DS + path + q);
+    if (dsBody) dsJson = JSON.parse(dsBody);
   } catch (e) { /* GeckoTerminal next */ }
   if (dsJson && !empty(dsJson)) return keep(dsBody, 'dexscreener');
 

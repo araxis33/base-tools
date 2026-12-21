@@ -74,7 +74,12 @@
   }
   // DexScreener through deftools' Worker (check-worker/dex.js): cached, with GeckoTerminal when DexScreener is down
   var DEX = 'https://deftools-check.araxis67.workers.dev/dex/';
-  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  function getOnce(u, ms) { return fetch(u, { signal: AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  // When the Worker is refused too, this browser asks DexScreener itself (its address is not shared).
+  function getJSON(u) {
+    return getOnce(u, 22000).catch(function () { return getOnce(u.replace(DEX, 'https://api.dexscreener.com/'), 10000); })
+      .catch(function () { throw new Error('DexScreener, where we look up the pools, did not answer. Try again in a minute.'); });
+  }
 
   function readString(hex) {
     try {

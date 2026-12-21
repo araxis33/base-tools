@@ -310,3 +310,12 @@ test("boards check and write liquidity at :00 and reuse it at :15", async () => 
     globalThis.fetch = realFetch;
   }
 });
+
+test("the retired AERO contract never reaches the boards", async () => {
+  const { boardTokens, BLUE_CHIP_TOKENS } = await load();
+  const old = "0x940181a94a35a4569e4529a3cdfb74e38fd98631", now = "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee";
+  const m = (id) => ({ id, symbol: "aero", name: id, image: "i", current_price: 1, price_change_percentage_24h: -5, total_volume: 1e6 });
+  const out = boardTokens([m("aerodrome-finance"), m("aero")], { "aerodrome-finance": old, aero: now }, []);
+  assert.deepStrictEqual(out.map((t) => t.contract), [now]);
+  assert.ok(BLUE_CHIP_TOKENS.some((t) => t.contract === now) && !BLUE_CHIP_TOKENS.some((t) => t.contract === old));
+});

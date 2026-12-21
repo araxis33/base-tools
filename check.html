@@ -168,7 +168,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
       steps: { market: 'Finding the token and its pools', contract: 'Reading the contract and simulating a sale', people: 'Tracing the deployer, holders and first buyers', project: 'Reading about the project' },
       notfound: 'No such token on exchanges or in the Base and Robinhood Chain block explorers. Check the address.',
       stocks: 'This looks like a Coinbase stock token, but the official list at base.org/stocks did not answer, so the real one cannot be told from a copy. No score was given. Try again in a minute.',
-      source: 'DexScreener, where we look up the pools, did not answer. No score was given. Try again in a minute.',
+      source: 'DexScreener, where we look up the pools, did not answer. No score was given and this check was not counted. Try again in a minute.',
       dead: function (d) { return '🔴 TRUST 1/10 — ' + d.symbol + ' (' + d.name + ') exists on ' + (d.chain === 'base' ? 'Base' : 'Robinhood Chain') + ', but there is nowhere to trade it: not a single live pool. The liquidity has been pulled — the coin is dead.'; },
       chain: function (c) { return 'This token trades on ' + c + '. For now only Base and Robinhood Chain are checked.'; },
       trust: 'TRUST', labels: ['very low — almost certainly a trap', 'low', 'medium', 'high', 'very high'],
@@ -225,7 +225,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
       steps: { market: 'Ищу монету и её пулы', contract: 'Читаю контракт и пробую продать в симуляции', people: 'Смотрю автора, держателей и первых покупателей', project: 'Читаю про проект' },
       notfound: 'Такой монеты нет ни на биржах, ни в обозревателе блоков Base и Robinhood Chain. Проверь адрес.',
       stocks: 'Похоже на акцию Coinbase, но официальный список base.org/stocks не ответил, и отличить настоящую от копии нельзя. Оценки нет. Попробуй ещё раз через минуту.',
-      source: 'DexScreener, где мы ищем пулы, не ответил. Оценки нет. Попробуй ещё раз через минуту.',
+      source: 'DexScreener, где мы ищем пулы, не ответил. Оценки нет, проверка не списана. Попробуй ещё раз через минуту.',
       dead: function (d) { return '🔴 НАДЁЖНОСТЬ 1/10 — ' + d.symbol + ' (' + d.name + ') существует в сети ' + (d.chain === 'base' ? 'Base' : 'Robinhood Chain') + ', но торговать ею негде: ни одного живого пула. Ликвидность выведена — монета мертва.'; },
       chain: function (c) { return 'Монета торгуется в сети ' + c + '. Пока проверяю только Base и Robinhood Chain.'; },
       trust: 'НАДЁЖНОСТЬ', labels: ['очень низкая — почти наверняка ловушка', 'низкая', 'средняя', 'высокая', 'очень высокая'],
@@ -765,28 +765,42 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
   }
 
   function run() {
+    if ($('go').disabled) return; // one check at a time
     var m = CK.ADDR_RE.exec($('addr').value || '');
     $('out').innerHTML = '';
     if (!m) { $('out').appendChild(el('div', 'err', T[lang].badAddr)); return; }
     $('go').disabled = true;
-    takeTicket().then(function (ticket) {
-      paintStatic();
-      if (!ticket) { $('go').disabled = false; showPay(); return; }
-      CK.collect(m[0], showStep).then(function (d) {
-        if (d.error) { $('steps').innerHTML = ''; last = null; render(d); $('go').disabled = false; return; }
-        var a = CK.assess(d);
+    last = null;
+    var none = function () { return !q.owner && q.left <= 0 && !(q.credits > 0); };
+    // A page left open past midnight, or credits bought in another tab: ask again before offering to pay.
+    // No answer to that leaves what the server said last.
+    var known = q, up = workerUp;
+    (none() ? refreshQuota() : Promise.resolve()).then(function () {
+      if (up && !workerUp) { q = known; workerUp = true; paintStatic(); }
+      if (none()) { $('go').disabled = false; showPay(); return; }
+      return check(m[0]);
+    });
+  }
+  function check(address) {
+    // The check is counted only once the sources have answered: on 21.12.2026 an outage used up free checks.
+    return CK.collect(address, showStep).then(function (d) {
+      if (d.error) { $('steps').innerHTML = ''; last = null; render(d); $('go').disabled = false; return; }
+      var a = CK.assess(d), f = facts(d, a);
+      return takeTicket().then(function (ticket) {
+        paintStatic();
+        if (!ticket) { $('steps').innerHTML = ''; $('go').disabled = false; showPay(); return; }
         last = { d: d, a: a, project: undefined };
         showStep('project'); render(d, a, undefined);
         var proj = ticket === 'local' ? Promise.resolve(null) :
-          fetch(WORKER + '/read', { method: 'POST', headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify({ ticket: ticket, lang: lang, facts: facts(d, a) }) })
+          fetch(WORKER + '/read', { method: 'POST', headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify({ ticket: ticket, lang: lang, facts: f }) })
             .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-        proj.then(function (pr) {
+        return proj.then(function (pr) {
           last.project = pr && (pr.text || pr.checks) ? pr : null;
           $('steps').innerHTML = ''; render(d, a, last.project); $('go').disabled = false;
         });
-      }).catch(function (e) {
-        $('steps').innerHTML = ''; $('out').appendChild(el('div', 'err', String(e && e.message || e))); $('go').disabled = false;
       });
+    }).catch(function (e) {
+      $('steps').innerHTML = ''; $('out').appendChild(el('div', 'err', String(e && e.message || e))); $('go').disabled = false;
     });
   }
   $('f').onsubmit = function (ev) { ev.preventDefault(); run(); };
@@ -795,7 +809,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
   function paintSamples() {
     $('samples').innerHTML = (lang === 'ru' ? 'Попробуй: ' : 'Try one: ') + SAMPLES.map(function (x) { return '<button type="button" data-a="' + x[1] + '">' + x[0] + '</button>'; }).join('');
   }
-  $('samples').onclick = function (ev) { var b = ev.target.closest('button[data-a]'); if (!b) return; $('addr').value = b.getAttribute('data-a'); run(); };
+  $('samples').onclick = function (ev) { var b = ev.target.closest('button[data-a]'); if (!b || $('go').disabled) return; $('addr').value = b.getAttribute('data-a'); run(); };
   paintSamples();
 
   if (params.get('a')) $('addr').value = params.get('a');

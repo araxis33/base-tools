@@ -69,24 +69,28 @@ const CK = (() => {
 
   // ------------------------------------------------------------ sources
 
+  const limit = (ms) => (AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined); // older browsers wait without a limit
   async function noPools(address) {
     const none = await Promise.all(['base', 'robinhood'].map(async (n) => {
       try {
-        const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${n}/tokens/${address}/pools`);
+        const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${n}/tokens/${address}/pools`, { signal: limit(10000) });
         return r.status === 404 || (r.ok && !((await r.json()).data || []).length);
       } catch (e) { return false; }
     }));
     return none.every(Boolean);
   }
   async function detectChain(address) {
-    const d = await getJSON(`${DEX}latest/dex/tokens/${address}`);
-    const pairs = (d && d.pairs) || [];
+    // Our Worker first. When it is refused, or answers "no pools", this browser asks DexScreener itself: its address is
+    // not shared, and the Worker's stand-in (GeckoTerminal) looks for a 0x token on Base only.
+    const ask = (base, ms) => getJSON(`${base}latest/dex/tokens/${address}`, { signal: limit(ms) }, 1);
+    const pairsOf = (d) => (d && d.pairs) || [];
+    let pairs = pairsOf(await ask(DEX, 22000));
+    if (!pairs.length) pairs = pairsOf(await ask('https://api.dexscreener.com/', 10000));
     const liq = {};
     for (const p of pairs) liq[p.chainId] = (liq[p.chainId] || 0) + ((p.liquidity && p.liquidity.usd) || 0);
     const chain = Object.keys(liq).sort((a, b) => liq[b] - liq[a])[0];
-    // d is null when DexScreener did not answer (429 three times, network) or our Worker could not confirm an empty
-    // answer (GeckoTerminal refuses Cloudflare): that is not "no pools" until GeckoTerminal says so to this browser.
-    return { chain, pairs: pairs.filter((p) => p.chainId === chain), failed: d === null && !(await noPools(address)) };
+    // An empty answer is not "no pools" until GeckoTerminal says so for both networks to this browser.
+    return { chain, pairs: pairs.filter((p) => p.chainId === chain), failed: !pairs.length && !(await noPools(address)) };
   }
 
   async function goplus(chain, address) {

@@ -50,7 +50,7 @@ const NON_NATIVE_SYMBOLS = new Set([
 // market-cap ranking — a fresh/volatile token can briefly out-cap a real blue chip,
 // which isn't what "most stable" means here. Revisit this list occasionally.
 export const BLUE_CHIP_TOKENS = [
-  { id: 'aerodrome-finance', contract: '0x940181a94a35a4569e4529a3cdfb74e38fd98631' },
+  { id: 'aero', contract: '0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee' },
   { id: 'virtual-protocol', contract: '0x0b3e328455c4059eeb9e3f84b5543f74e24e7e1b' },
   { id: 'morpho', contract: '0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842' },
   { id: 'based-brett', contract: '0x532f27101965dd16442e59d40670faf5ebb142e4' },
@@ -62,6 +62,10 @@ export const BLUE_CHIP_TOKENS = [
   { id: 'kaito', contract: '0x98d0baa52b2d063e780de12f615f963fe8537553' },
   { id: 'bankercoin-2', contract: '0x22af33fe49fd1fa80c7149773dde5890d3c76f3b' },
 ];
+
+// Replaced by a new contract but still listed on CoinGecko: the pre-merge AERO stood next to the current one in
+// Top Losers (21.12.2026), and its Buy button led to the old token.
+const RETIRED = new Set(['0x940181a94a35a4569e4529a3cdfb74e38fd98631']);
 
 // Without a floor the worst drop of the day is usually a token nobody traded:
 // a few hundred dollars of volume moves its price further than any real sell-off.
@@ -119,7 +123,7 @@ export function boardTokens(markets, native, stocks) {
   const stockAddr = new Set(stocks.map((t) => t.a.toLowerCase()));
   return markets
     .filter((m) => native[m.id] && m.total_volume > 0 && !NON_NATIVE_SYMBOLS.has((m.symbol || '').toUpperCase()))
-    .filter((m) => !stockAddr.has(native[m.id]) && !/tokeni[sz]ed stock/i.test(m.name || ''))
+    .filter((m) => !RETIRED.has(native[m.id]) && !stockAddr.has(native[m.id]) && !/tokeni[sz]ed stock/i.test(m.name || ''))
     .map((m) => ({
       symbol: (m.symbol || '').toUpperCase(),
       logo: m.image,
