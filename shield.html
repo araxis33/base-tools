@@ -173,7 +173,7 @@ details > :not(summary) { margin: .75rem .85rem; }
     <ul class="facts small" role="list">
       <li class="blue"><svg class="icon" aria-hidden="true"><use href="#network"/></svg>No bot or server</li>
       <li class="green"><svg class="icon" aria-hidden="true"><use href="#key"/></svg>Your keys stay with you</li>
-      <li class="violet"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Stop and take everything back any time</li>
+      <li class="violet"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Stop any time and withdraw your remaining USDC</li>
     </ul>
   </section>
 
@@ -237,6 +237,7 @@ details > :not(summary) { margin: .75rem .85rem; }
       <p class="dim">Connect your wallet: Shield reads your loan and shows how to switch protection on.</p>
       <div class="row" style="margin-top:.75rem"><button id="protectGo" type="button">Connect wallet</button></div>
     </div>
+    <p class="small warn">Shield has no special protection for US market holidays. It treats the market as closed only from Friday 20:00 to Monday 01:30 UTC. If the stock price feed it watches goes more than 2 hours without an update outside those hours, as can happen on a holiday like December 25, repays pause until the feed updates again or the weekend window starts. Before a holiday, consider repaying part of the loan yourself.</p>
     <div class="card panel" id="v2" hidden>
     <div id="v2new" hidden>
       <ol class="notes">
