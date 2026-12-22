@@ -26,7 +26,7 @@ jobs:
           node scripts/tools-check.mjs > report.txt 2> error.txt
           code=$?
           cat report.txt error.txt
-          num=$(gh issue list --state open --author "app/github-actions" --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
+          num=$(gh api "repos/$GH_REPO/issues?state=open&per_page=100" --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
           if [ "$code" = 0 ]; then
             if [ -n "$num" ]; then gh issue close "$num" --comment "All good again."; fi
             exit 0
