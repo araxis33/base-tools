@@ -9,7 +9,7 @@ const bad = [], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const D = 'https://deftools.xyz/';
 const PAGES = [['Home', D], ['Radar', 'https://aero.deftools.xyz/'], ['Stock Check', D + 'stocks.html'], ['Thesis', D + 'thesis.html'],
   ['Token Check', D + 'check.html'], ['Arc', D + 'arc.html'], ['Navigator', D + 'navigator.html'], ['Directory', D + 'directory.html'],
-  ['Liquid 10', D + 'liquid10.html'], ['Shield', D + 'shield.html'], ['Pool Guard', D + 'guard.html'], ['Kit', D + 'kit/'], ['Night Shift', 'https://night.deftools.xyz/']];
+  ['Shield', D + 'shield.html'], ['Pool Guard', D + 'guard.html'], ['Kit', D + 'kit/'], ['Night Shift', 'https://night.deftools.xyz/']];
 const ERR = /[^\n]*(\bNaN\b|\bundefined\b|could not (load|read|check)|did not answer|not available right now|failed to load|is unavailable)[^\n]*/i;
 const OLD_AERO = '940181a94a35a4569e4529a3cdfb74e38fd98631';
 
@@ -78,7 +78,7 @@ ${i.html_url}`);
 
 await Promise.all([pages(),
   age('Radar', 4, async () => Date.parse(JSON.parse(await get('https://aero.deftools.xyz/data/v3.json')).checkedAt)),
-  age('Sale depth of stocks (Liquid 10, Stock Check)', 100, async () => JSON.parse(await get('https://raw.githubusercontent.com/araxis33/base-tools/stocks-data/exit-depth.json')).ts),
+  age('Sale depth of stocks (Stock Check)', 100, async () => JSON.parse(await get('https://raw.githubusercontent.com/araxis33/base-tools/stocks-data/exit-depth.json')).ts),
   age('Home boards', 3, branch('boards-data')), age('Navigator', 14, branch('nav-data')), age('Stock memes', 6, branch('memes-data')), age('Arc', 50, branch('arc-data')),
   github().catch((e) => bad.push('GitHub was not checked: ' + e.message.split('\n')[0].slice(0, 120)))]);
 console.log(bad.length ? bad.map((x) => '- ' + x.replace('\n', ' ')).join('\n') : `OK: ${PAGES.length} pages on desktop and phone, data and GitHub`);
