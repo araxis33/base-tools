@@ -93,7 +93,7 @@ test("refused by DexScreener, the stocks run takes GitHub's copy when it is full
   globalThis.fetch = async (url) => {
     asked.push(String(url));
     if (String(url).includes("raw.githubusercontent.com")) {
-      return new Response(JSON.stringify({ ts: spareTs, items, pools: { S0: { n: 1 } } }), { status: 200 });
+      return new Response(JSON.stringify({ ts: spareTs, items, pools: { NVDAc: { n: 1 } } }), { status: 200 });
     }
     return new Response("slow down", { status: 429 });
   };
@@ -127,7 +127,7 @@ test("the Worker asks GitHub for a fresh stocks copy only when it has a token", 
   }
 });
 
-test("with 60 stocks each run asks one half, under the plan's 50 calls, and the board ranks both halves", async () => {
+test("with 42 stocks each run asks one half, under the plan's 50 calls, and the board ranks both halves", async () => {
   const { refreshStocks } = await load();
   const core = require("../thesis-core.js");
   const kv = new Map();
@@ -151,7 +151,7 @@ test("with 60 stocks each run asks one half, under the plan's 50 calls, and the 
     const items = JSON.parse(kv.get("boards:v1")).stocks.items;
     const top = core.TOKENS.slice(0, 10).map((t) => t.s).sort();
     assert.deepStrictEqual(items.map((x) => x.symbol).sort(), top, "the most traded come from the half asked a run earlier too");
-    assert.strictEqual(Object.keys(JSON.parse(kv.get("stocks:pools")).items).length, 60);
+    assert.strictEqual(Object.keys(JSON.parse(kv.get("stocks:pools")).items).length, core.TOKENS.length);
   } finally {
     globalThis.fetch = realFetch;
   }
@@ -257,7 +257,7 @@ test("stocks migrate legacy rows when the saved pools have no rows", async () =>
 
 test("pools response exposes only ts and items and returns null for a missing key", async () => {
   const { poolsResponse } = await load();
-  const publicPools = { ts: 123, items: { S0: { n: 1 } } };
+  const publicPools = { ts: 123, items: { NVDAc: { n: 1 } } };
   let saved = JSON.stringify({ ...publicPools, rows: { S0: { ts: 123, row: { symbol: "S0" } } } });
   const env = { QUOTA: { get: async (key, options) => {
     assert.strictEqual(key, "stocks:pools");

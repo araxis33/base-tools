@@ -399,6 +399,7 @@ var START_TAB = /^#memes/.test(location.hash) ? "memes" : "basket";
 /* The token list, the thesis parser, the pool maths and the look-alike
    detector live in thesis-core.js, where test/ can reach them. */
 var TOKENS = ThesisCore.TOKENS;
+var ALL = TOKENS.concat(ThesisCore.RETIRED);   // for a wallet's balances: what is no longer offered can still be held and sold
 var USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 
 /* Themes are plain weight maps. They exist so the first click produces
@@ -421,6 +422,9 @@ var state = {
   lookalikes:null,   // impostor tokens found by ticker or address prefix
   title:"",          // the sentence or theme the basket came from, for the share card
   real:{},           // symbol -> the real share's last price (Yahoo, through our Worker)
+  rt:{},             // symbol -> % lost buying $1,000 of it and selling straight back, measured in the last hour or so
+  held:{},           // the connected wallet's stocks that are no longer offered here: symbol -> pool summary
+  gone:[],           // stocks a shared link names that are no longer offered here
   realTried:false,   // the real prices have been asked for at least once
   mult:{},           // symbol -> shares per token (dividends and splits move it off 1)
   showAll:false,     // the weights list shows every stock, not just the basket
@@ -457,16 +461,55 @@ function totalWeight(){
 /* One request per token: the batch endpoint caps at 30 pairs total and would
    silently drop half the list. The requests go to deftools' Worker (check-worker/dex.js),
    which asks DexScreener once a minute for everyone and, when DexScreener is down (07.10 it
-   answered every token with "pairs": null for hours), answers from GeckoTerminal instead. */
+   answered every token with "pairs": null for hours), answers from GeckoTerminal instead.
+   When both refuse the Worker, it serves a copy up to a day old (x-dex: stale); on 22.12.2026 the
+   page priced baskets from one two hours old. Such a copy is not used here. What has no live
+   answer comes from two things the Worker keeps for Stock Check: the pools GitHub reads every
+   15 minutes, then KyberSwap's own price, quoted every 30 minutes, for a stock whose money
+   DexScreener does not see or sees next to none of (GMEc, CRWVc and UBERc trade $10,000 for under 2% while it shows $300). */
+var SERVER_MS = 45 * 60e3, QUOTE_MS = 75 * 60e3;   // older than this, a saved read is not today's price
+function askPools(t){
+  return fetch(WORKER + "/dex/latest/dex/tokens/" + t.a)
+    .then(function(r){ return r.json().then(function(j){
+      return {t:t, pairs:r.headers.get("x-dex") !== "stale" && j && j.pairs || []};
+    }); })
+    .catch(function(){ return {t:t, pairs:[]}; });
+}
+function saved(path){
+  return fetch(WORKER + path).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+}
+/* A stock priced by its quote or its share alone, in the shape summarisePools gives. */
+function noPool(t, price, from, at){
+  var p = { dex:from, price:price, liq:0, vol:0, chg:null, quote:"USDC", url:"https://dexscreener.com/base/" + t.a };
+  return { deep:p, worst:p, sane:[], traps:[], pools:0, gap:null, tvl:0, vol:0, quotedAt:at || null };
+}
+function poolText(d){
+  return d.pools ? money(d.deep.liq, 0) + " deep · " + d.pools + (d.pools === 1 ? " pool" : " pools") :
+    d.quotedAt ? "best route, quoted " + Math.max(1, Math.round((Date.now() - d.quotedAt) / 60000)) + " min ago" : "best route";
+}
 function loadPools(){
-  var jobs = TOKENS.map(function(t){
-    return fetch(WORKER + "/dex/latest/dex/tokens/" + t.a)
-      .then(function(r){ return r.json(); })
-      .then(function(j){ return {t:t, pairs:(j && j.pairs) || []}; })
-      .catch(function(){ return {t:t, pairs:[]}; });
-  });
-  return Promise.all(jobs).then(function(res){
-    if(res.every(function(r){ return !r.pairs.length; })){
+  return Promise.all([Promise.all(TOKENS.map(function(t){ return askPools(t); })), saved("/stock-pools"), saved("/stock-data")]).then(function(all){
+    var res = all[0], now = Date.now(), at = now;
+    var kept = all[1] && now - all[1].ts < SERVER_MS ? all[1] : null, quoted = (all[2] && all[2].items) || {};
+    state.rt = {};
+    TOKENS.forEach(function(t){
+      var q = quoted[t.s];
+      if(q && q.rt && now - q.rtTs < QUOTE_MS) state.rt[t.s] = q.rt.loss;
+    });
+    var out = {}, gecko = false, none = true;
+    res.forEach(function(r){
+      var d = ThesisCore.summarisePools(r.pairs, r.t), q = quoted[r.t.s];
+      if(d && r.pairs.some(function(p){ return p.source === "GeckoTerminal"; })) gecko = true;
+      if(!d && kept && kept.items && kept.items[r.t.s]){
+        var seen = kept.items[r.t.s].at || 0;   // no time of its own: nobody knows how old it is
+        if(now - seen < SERVER_MS){ d = kept.items[r.t.s]; at = Math.min(at, seen); }
+      }
+      /* a pool of a few thousand dollars prices nothing when the real trades go elsewhere */
+      if((!d || d.tvl < 10000) && q && q.dex > 0 && now - q.dexTs < QUOTE_MS){ d = noPool(r.t, q.dex, "KyberSwap", q.dexTs); at = Math.min(at, q.dexTs); }
+      if(d) none = false;
+      out[r.t.s] = d;
+    });
+    if(none){
       /* Both sources refusing is usually minutes (18.10.2026 both rate-limited the Worker). The last good read,
          kept in this browser, is shown with its age instead of an empty page; buying waits for live prices. */
       var snap = null;
@@ -479,13 +522,8 @@ function loadPools(){
       state.error = "Prices are not available right now: DexScreener and GeckoTerminal are not answering. The page retries every minute; nothing can be bought until they do.";
       throw new Error("no price source");
     }
-    var out = {}, gecko = false;
-    res.forEach(function(r){
-      out[r.t.s] = ThesisCore.summarisePools(r.pairs, r.t);
-      if(r.pairs.some(function(p){ return p.source === "GeckoTerminal"; })) gecko = true;
-    });
     state.data = out;
-    state.loadedAt = Date.now();
+    state.loadedAt = at;
     state.error = null;
     state.stale = false;
     state.source = gecko ? "GeckoTerminal" : "DexScreener";
@@ -536,25 +574,38 @@ function priceCheck(sym){
   return null;
 }
 
+/* What moving this much money costs, in %. Pool depth gives an estimate; the $1,000 round trip
+   KyberSwap quotes every 30 minutes is a measurement, half of it each way, so it is the floor.
+   Ten times the money cost 1.4 to 4.7 times the percent (ten thin stocks quoted at $1,000 and
+   $10,000 on 22.12.2026), so it grows as size^0.7 up to there and in step with the size beyond,
+   unless the pools are deep enough to say it is less. The live quote decides before any purchase. */
+function impactOf(t, usd){
+  var d = state.data[t.s], one = state.rt[t.s] === undefined ? null : state.rt[t.s] / 2;
+  var pool = d.deep.liq > 0 ? (usd / (d.deep.liq / 2)) * 100 : Infinity;
+  return one === null ? pool : Math.max(one, Math.min(pool, one * (usd <= 1000 ? 1 : usd <= 10000 ? Math.pow(usd / 1000, 0.7) : usd / 2000)));
+}
+
 /* Null when this slice of the basket can be bought, otherwise why not. */
 function blockReason(t, usd){
   var p = priceCheck(t.s);
   if(p) return p;
   var d = state.data[t.s];
-  var impact = d.deep.liq > 0 ? (usd / (d.deep.liq / 2)) * 100 : Infinity;
+  var impact = impactOf(t, usd);
+  if(impact >= IMPACT_LIMIT && state.rt[t.s] !== undefined) return "too thin for " + money(usd, 0) + ": $1,000 in and straight back out loses " + pct(state.rt[t.s], 2) + ", and more money loses more";
   if(impact >= IMPACT_LIMIT) return "its pools hold " + money(d.deep.liq, 0) + ", too thin for " + money(usd, 0) + " (about " + pct(impact, 1) + " price impact)";
   return null;
 }
 
 /* The Worker answers up to twelve tickers at a time. */
-function loadReal(){
-  var roots = TOKENS.map(function(t){ return t.s.replace(/c$/, ""); });
+function loadReal(list){
+  list = list || TOKENS;
+  var roots = list.map(function(t){ return t.s.replace(/c$/, ""); });
   var chunks = [];
   for(var i = 0; i < roots.length; i += 12) chunks.push(roots.slice(i, i + 12));
   return Promise.all(chunks.map(function(c){
     return fetch(WORKER + "/shares?t=" + c.join(",")).then(function(r){ return r.json(); }).catch(function(){ return {}; });
   })).then(function(parts){
-    TOKENS.forEach(function(t){
+    list.forEach(function(t){
       var root = t.s.replace(/c$/, "");
       parts.forEach(function(j){ if(j && j[root] && j[root].price > 0) state.real[t.s] = j[root].price; });
     });
@@ -563,8 +614,8 @@ function loadReal(){
 
 /* multiplier() is WAD: how many real shares one token stands for. */
 function loadMultipliers(){
-  return multicallUints(TOKENS.map(function(t){ return { to:t.a, data:"0x1b3ed722" }; })).then(function(vals){
-    TOKENS.forEach(function(t, i){ if(vals[i]) state.mult[t.s] = Number(vals[i]) / 1e18; });
+  return multicallUints(ALL.map(function(t){ return { to:t.a, data:"0x1b3ed722" }; })).then(function(vals){
+    ALL.forEach(function(t, i){ if(vals[i]) state.mult[t.s] = Number(vals[i]) / 1e18; });
   }).catch(function(){});
 }
 
@@ -626,7 +677,7 @@ function buildFromThesis(){
   Array.prototype.forEach.call($("chips").querySelectorAll(".chip"), function(b){ b.classList.remove("on"); });
   /* What the sentence asked for and Base cannot give is said out loud. */
   var missing = '';
-  if(r.notOnBase && r.notOnBase.length) missing += '<br>Not on Base yet: <b>' + esc(r.notOnBase.join(", ")) + '</b>.';
+  if(r.notOnBase && r.notOnBase.length) missing += '<br>No market on Base to buy it in: <b>' + esc(r.notOnBase.join(", ")) + '</b>.';
   if(r.unmatched && r.unmatched.length) missing += '<br>No stock here answers to: <b>' + esc(r.unmatched.join(", ")) + '</b>.';
   if(!r.weights){
     $("parsed").innerHTML = 'Nothing matched. Try words like <b>ai</b>, <b>cloud</b>, <b>space</b>, <b>bitcoin</b>, <b>chips</b>, or a company name.' + missing;
@@ -660,7 +711,7 @@ function renderWeights(){
   var el = $("weights");
   var tot = totalWeight();
   var amt = state.amount;
-  /* 36 sliders in a row bury the basket, so the list shows what is in it and
+  /* 42 sliders in a row bury the basket, so the list shows what is in it and
      opens to every stock on request. */
   var keep = function(t){ return (state.weights[t.s] || 0) > 0 || state.touched[t.s]; };
   var inBasket = TOKENS.filter(keep).length;
@@ -672,7 +723,7 @@ function renderWeights(){
     var px = d ? money(d.deep.price, 2) : "—";
     var chg = d ? d.deep.chg : 0;
     var chgCls = chg >= 0 ? "up" : "down";
-    var chgTxt = d ? (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%" : "";
+    var chgTxt = d && d.deep.chg !== null ? (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%" : "";
     var bad = state.data ? priceCheck(t.s) : null;
     if(bad){ chgCls = "down"; chgTxt = "not buyable"; }
     var over = state.cap && Math.round(share * 100) > state.cap;
@@ -734,10 +785,8 @@ function renderResult(){
     var why = blockReason(t, usd);
     if(why){ blocked.push({t:t, usd:usd, why:why}); return; }
     var qty = usd / d.deep.price;
-    /* v2-style pools hold roughly half their reported liquidity on each side,
-       so this is the standard first-order price-impact estimate. Flagged as an
-       estimate everywhere it is shown. */
-    var impact = d.deep.liq > 0 ? (usd / (d.deep.liq / 2)) * 100 : Infinity;
+    /* An estimate, and flagged as one everywhere it is shown. */
+    var impact = impactOf(t, usd);
     if(impact > worstImpact) worstImpact = impact;
     var costWorst = qty * d.worst.price;
     overpay += costWorst - usd;
@@ -763,7 +812,7 @@ function renderResult(){
 
   var html = '<h2>What you get</h2>' +
     '<p class="note">Shares are what your money buys at the deepest pool&rsquo;s price right now. ' +
-    'Price impact is an estimate from pool depth &mdash; the bigger your order, the more it matters.</p>';
+    'Price impact is an estimate from measured $1,000 trades and pool depth &mdash; the bigger your order, the more it matters.</p>';
 
   html += '<div class="cards">' +
     '<div class="card"><div class="k">Basket size</div><div class="v">' + money(spent, 2) + '</div>' +
@@ -789,7 +838,7 @@ function renderResult(){
 
   rows.forEach(function(r){
     var buyUrl = "https://aerodrome.finance/swap?from=" + USDC + "&to=" + r.t.a;
-    var gapTxt = r.d.gap >= 0.5
+    var gapTxt = r.d.gap === null ? '<span class="co">—</span>' : r.d.gap >= 0.5
       ? '<span class="pill ' + (r.d.gap >= 3 ? "red" : "yellow") + '">+' + r.d.gap.toFixed(2) + '%</span>'
       : '<span class="pill green">' + r.d.gap.toFixed(2) + '%</span>';
     html += '<tr>' +
@@ -801,14 +850,14 @@ function renderResult(){
       '<td class="n r">' + shares(r.qty) + '</td>' +
       '<td class="n r">' + money(r.d.deep.price, 2) + '</td>' +
       '<td><a href="' + r.d.deep.url + '" target="_blank" rel="noopener">' + esc(r.d.deep.dex) + '</a>' +
-        '<div class="co">' + money(r.d.deep.liq, 0) + ' deep · ' + r.d.pools + ' pools</div></td>' +
+        '<div class="co">' + poolText(r.d) + '</div></td>' +
       '<td class="n r">' + pct(r.impact, 2) + '</td>' +
       '<td class="n r">' + gapTxt + '</td>' +
       '<td class="r"><a class="buy" href="' + buyUrl + '" target="_blank" rel="noopener">Buy</a></td>' +
       '</tr>';
   });
 
-  /* The rest of the 36, like the memes beside it (his request 08.10): price, pool and Buy for every stock,
+  /* The rest of the list, like the memes beside it (his request 08.10): price, pool and Buy for every stock,
      deepest first; they join the basket only when he drags them in above. */
   var inRows = {};
   rows.forEach(function(r){ inRows[r.t.s] = true; });
@@ -823,9 +872,10 @@ function renderResult(){
         '<td class="n r co">—</td><td class="n r co">—</td>' +
         '<td class="n r">' + money(d.deep.price, 2) + '</td>' +
         '<td><a href="' + d.deep.url + '" target="_blank" rel="noopener">' + esc(d.deep.dex) + '</a>' +
-          '<div class="co">' + money(d.deep.liq, 0) + ' deep · ' + d.pools + ' pools</div></td>' +
+          '<div class="co">' + poolText(d) + '</div></td>' +
         '<td class="n r co">—</td>' +
         '<td class="n r">' + (bad ? '<span class="pill red" title="' + esc(bad) + '" style="white-space:normal;text-align:center;line-height:1.2">not<br>buyable</span>'
+          : d.gap === null ? '<span class="co">—</span>'
           : '<span class="pill ' + (d.gap >= 3 ? "red" : d.gap >= 0.5 ? "yellow" : "green") + '">' + (d.gap >= 0.5 ? "+" : "") + d.gap.toFixed(2) + '%</span>') + '</td>' +
         '<td class="r">' + (bad ? '' : '<a class="buy" href="https://aerodrome.finance/swap?from=' + USDC + '&to=' + t.a + '" target="_blank" rel="noopener">Buy</a>') + '</td>' +
         '</tr>';
@@ -1391,11 +1441,11 @@ function multicallUints(calls){
 
 /* Every stock's balance in one read. */
 function readBalances(owner){
-  return multicallUints(TOKENS.map(function(t){
+  return multicallUints(ALL.map(function(t){
     return { to:t.a, data:"0x70a08231" + hex32(BigInt(owner)) };
   })).then(function(vals){
     var out = {};
-    TOKENS.forEach(function(t, i){ out[t.s] = vals[i] === null ? BigInt(0) : vals[i]; });
+    ALL.forEach(function(t, i){ out[t.s] = vals[i] === null ? BigInt(0) : vals[i]; });
     return out;
   });
 }
@@ -1551,11 +1601,12 @@ function loadHoldings(addr){
   renderHoldings();
   readBalances(addr).then(function(bal){
     if(my !== hold.seq) return;
-    var held = TOKENS.filter(function(t){ return bal[t.s] > BigInt(0); });
+    var held = ALL.filter(function(t){ return bal[t.s] > BigInt(0); });
     var rows = held.map(function(t){ return { t:t, bal:bal[t.s], qty:Number(bal[t.s]) / 1e8, basis:null }; });
     hold.rows = rows;
     if(!rows.length){ hold.loading = false; renderHoldings(); return; }
     renderHoldings();   // balances first; what was paid follows
+    loadHeld().then(function(){ if(my === hold.seq && !hold.busy) renderHoldings(); });
 
     var stock = {};
     var seq = Promise.resolve();
@@ -1607,14 +1658,35 @@ function refreshHoldingsOf(account){
   }, 6000);
 }
 
+/* Prices for the stocks this wallet holds that are no longer offered here. The Worker keeps no
+   pools for them, so each is asked for on its own; with no honest pool the
+   real share's price stands in, and with neither there is no price and no sale.
+   Either way a sale still needs a live route within QUOTE_LIMIT of it. */
+function dataOf(sym){ return (state.data && state.data[sym]) || state.held[sym] || null; }
+function isRetired(t){ return ThesisCore.RETIRED.indexOf(t) > -1; }
+function loadHeld(){
+  var list = (hold.rows || []).map(function(r){ return r.t; }).filter(isRetired);
+  if(!list.length) return Promise.resolve();
+  var known = list.every(function(t){ return state.mult[t.s] > 0; });
+  return Promise.all([loadReal(list), Promise.all(list.map(function(t){ return askPools(t); })), known ? null : loadMultipliers()]).then(function(all){
+    all[1].forEach(function(r){
+      /* without the shares-per-token read, a split would make the share's price a wrong yardstick */
+      var real = state.real[r.t.s] * state.mult[r.t.s], d = ThesisCore.summarisePools(r.pairs, r.t);
+      /* A dead pool quotes anything at all; the share is what the token is worth. */
+      if(real > 0 && (!d || Math.abs(d.deep.price / real - 1) * 100 > GAP_CLOSED)) d = noPool(r.t, real, "real share");
+      state.held[r.t.s] = d;
+    });
+  }).catch(function(){});
+}
+
 function sellAmount(r){
   if(hold.pct >= 100) return r.bal;
   return r.bal * BigInt(hold.pct) / BigInt(100);
 }
 function sellRows(){
-  if(!hold.rows || !state.data) return [];
+  if(!hold.rows) return [];
   return hold.rows.filter(function(r){
-    var d = state.data[r.t.s];
+    var d = dataOf(r.t.s);
     return d && r.qty * d.deep.price * hold.pct / 100 >= 0.5;   // dust is not worth a swap
   });
 }
@@ -1630,16 +1702,17 @@ function renderHoldings(){
     return;
   }
 
-  var worth = 0, paid = 0, worthKnown = 0, unknownWorth = 0, priced = true;
+  var worth = 0, paid = 0, worthKnown = 0, unknownWorth = 0, unpriced = [];
   var body = hold.rows.map(function(r){
-    var d = state.data ? state.data[r.t.s] : null;
+    var d = dataOf(r.t.s);
     var price = d ? d.deep.price : NaN;
-    if(!d) priced = false;
+    if(!d) unpriced.push(r.t.s);
     var value = r.qty * price;
     if(isFinite(value)) worth += value;
     var paidCell = '<span class="co">' + (hold.loading ? "reading…" : "—") + '</span>', pnlCell = "";
     var b = r.basis;
-    if(b && b.knownQty > 0){
+    if(b && b.knownQty > 0 && !d) paidCell = money(b.cost, 2);   // no price now: what was paid, and out of the totals
+    if(b && b.knownQty > 0 && d){
       var vk = b.knownQty * price, pnl = vk - b.cost, pp = b.cost > 0 ? pnl / b.cost * 100 : 0;
       paid += b.cost; worthKnown += vk;
       paidCell = money(b.cost, 2) + '<div class="co">avg ' + money(b.cost / b.knownQty, 2) + '</div>';
@@ -1647,7 +1720,7 @@ function renderHoldings(){
         '</span><div class="co">' + (pp >= 0 ? "+" : "−") + Math.abs(pp).toFixed(2) + '%</div>';
     }
     if(b && b.unknownQty > 1e-9){
-      unknownWorth += b.unknownQty * price;
+      if(d) unknownWorth += b.unknownQty * price;
       paidCell += '<div class="co">' + shares(b.unknownQty) + ' sh. cost unknown</div>';
     }
     return '<tr><td><span class="sym">' + r.t.s + '</span><div class="co">' + esc(r.t.co) + '</div></td>' +
@@ -1681,7 +1754,11 @@ function renderHoldings(){
       'transaction — bought with ETH, sent from another wallet or taken out of a pool — so its cost is unknown and it is left out of the gain.</p>';
   }
   if(hold.note) html += '<p class="note" style="margin:12px 0 0">' + esc(hold.note) + '</p>';
-  if(!priced) html += '<p class="note" style="margin:12px 0 0">Prices are still loading.</p>';
+  if(unpriced.length) html += '<p class="note" style="margin:12px 0 0">No price yet for ' + esc(unpriced.join(", ")) + ', so it is left out of the totals.</p>';
+  var old = hold.rows.filter(function(r){ return isRetired(r.t); });
+  if(old.length) html += '<p class="note" style="margin:12px 0 0">' + esc(old.map(function(r){ return r.t.s; }).join(", ")) +
+    (old.length > 1 ? ' are' : ' is') + ' no longer offered here: too little trades on Base. A sale still goes through when a live route pays within ' +
+    QUOTE_LIMIT + '% of the price shown; for less than that this page will not send it.</p>';
 
   html += renderSell();
   html += renderRebalance();
@@ -1702,7 +1779,7 @@ function rebalancePlan(){
   var tot = totalWeight(), target = {};
   TOKENS.forEach(function(t){ var w = state.weights[t.s] || 0; if(w > 0) target[t.s] = w / tot * 100; });
   var held = hold.rows.map(function(r){
-    var d = state.data[r.t.s];
+    var d = dataOf(r.t.s);
     return { s:r.t.s, qty:r.qty, price:d ? d.deep.price : 0 };
   });
   return ThesisCore.planRebalance(held, target, { minUsd:1, keep:0.01 });
@@ -1773,22 +1850,15 @@ function rebalanceSell(){
     connect().then(function(from){
       if(from.toLowerCase() !== hold.addr) throw new Error("Connect the wallet that holds these stocks to rebalance it.");
       hold.state = "quoting"; renderHoldings();
-      return Promise.all(p.sells.map(function(s){
+      return quoteSales(p.sells.map(function(s){
         var r = hold.rows.filter(function(x){ return x.t.s === s.s; })[0];
         var amt = BigInt(Math.floor(s.qty * 1e8));
         if(amt > r.bal) amt = r.bal;
-        return kyberSell({ t:r.t, price:state.data[r.t.s].deep.price }, amt, from);
-      }));
-    }).then(function(qs){
-      if(!qs) return;
-      var dropped = [];
-      qs = qs.filter(function(q){
-        var qty = Number(q.amount) / 1e8, eff = qty > 0 ? Number(q.out) / 1e6 / qty : 0;
-        var diff = (q.row.price - eff) / q.row.price * 100;
-        if(diff > QUOTE_LIMIT){ dropped.push(q.row.t.s); return false; }
-        return true;
-      });
-      if(dropped.length) rb.error = "Left out of the sale, the pools are too thin right now: " + dropped.join(", ") + ".";
+        return { t:r.t, price:dataOf(r.t.s).deep.price, amount:amt };
+      }), from);
+    }).then(function(res){
+      var qs = res.ok;
+      if(res.bad.length) rb.error = "Left out of the sale, the pools are too thin right now: " + res.bad.join(", ") + ". Step 2 will buy less by that much.";
       hold.quotes = qs.length ? qs : null;
       hold.state = qs.length ? "ready" : "idle";
       rb.step = qs.length ? "selling" : "idle";
@@ -1916,6 +1986,25 @@ function kyberSell(row, amount, from){
   });
 }
 
+/* Every sale quoted on its own, so one stock without a route does not stop the rest.
+   Selling into an empty pool gives the shares away: such a sale is not put in the batch
+   either; a smaller share may still go through. */
+function quoteSales(rows, from){
+  var out = { ok:[], bad:[] };
+  return Promise.all(rows.map(function(r){
+    return kyberSell(r, r.amount, from).catch(function(e){ return { row:r, fail:((e && e.message) || "no answer").replace(r.t.s + ": ", "") }; });
+  })).then(function(qs){
+    qs.forEach(function(q){
+      if(q.fail){ out.bad.push(q.row.t.s + " (" + q.fail + ")"); return; }
+      var qty = Number(q.amount) / 1e8, eff = qty > 0 ? Number(q.out) / 1e6 / qty : 0;
+      var diff = (q.row.price - eff) / q.row.price * 100;
+      if(!(diff <= QUOTE_LIMIT)) out.bad.push(q.row.t.s + " (−" + diff.toFixed(1) + "%)");
+      else out.ok.push(q);
+    });
+    return out;
+  });
+}
+
 function doSellQuote(){
   if(hold.busy) return;
   gated(doSellQuoteNow, function(m){ hold.error2 = m; renderHoldings(); });
@@ -1935,19 +2024,11 @@ function doSellQuoteNow(){
       return;
     }
     hold.state = "quoting"; renderHoldings();
-    var rows = sellRows().map(function(r){ return { t:r.t, price:state.data[r.t.s].deep.price, amount:sellAmount(r) }; });
-    return Promise.all(rows.map(function(r){ return kyberSell(r, r.amount, from); })).then(function(qs){
-      /* Selling into an empty pool gives the shares away. Such a sale is not
-         put in the batch; a smaller share may still go through. */
-      var dropped = [];
-      qs = qs.filter(function(q){
-        var qty = Number(q.amount) / 1e8, eff = qty > 0 ? Number(q.out) / 1e6 / qty : 0;
-        var diff = (q.row.price - eff) / q.row.price * 100;
-        if(diff > QUOTE_LIMIT){ dropped.push(q.row.t.s + " (−" + diff.toFixed(1) + "%)"); return false; }
-        return true;
-      });
-      if(dropped.length) hold.error2 = "Not sold: " + dropped.join(", ") + " — the live route pays more than " + QUOTE_LIMIT +
-        "% below the pool price, the pools are too thin for this much. Try a smaller share.";
+    var rows = sellRows().map(function(r){ return { t:r.t, price:dataOf(r.t.s).deep.price, amount:sellAmount(r) }; });
+    return quoteSales(rows, from).then(function(res){
+      var qs = res.ok;
+      if(res.bad.length) hold.error2 = "Not sold: " + res.bad.join(", ") + " — no live route within " + QUOTE_LIMIT +
+        "% of the price shown, the pools are too thin for this much. Try a smaller share.";
       hold.quotes = qs.length ? qs : null;
       hold.state = qs.length ? "ready" : "idle";
       hold.msg = qs.length ? "Quotes are good for a couple of minutes." : "";
@@ -1968,7 +2049,10 @@ function doSell(){
   var ui = {
     msg: function(t){ hold.msg = t; renderHoldings(); },
     link: function(url, t){ hold.state = "done"; hold.txt = url; hold.msg = t;
-      if(rb.step === "selling"){ rb.step = "sold"; rb.msg = "Sold. Step 2 buys what is short with that USDC."; }
+      if(rb.step === "selling"){
+        rb.buys = ThesisCore.fitBuys(rb.buys, (hold.quotes || []).reduce(function(a, q){ return a + Number(q.out) / 1e6; }, 0), { minUsd:1, keep:0.01 });
+        rb.step = "sold"; rb.msg = rb.buys.length ? "Sold. Step 2 buys what is short with that USDC." : "Sold. Too little came in for step 2.";
+      }
       renderHoldings(); }
   };
   readBalances(from).then(function(before){
@@ -2085,7 +2169,10 @@ function readUrl(){
   b.split("_").forEach(function(part){
     var bits = part.split("-");
     if(bits.length !== 2) return;
-    if(!tok(bits[0])) return;
+    if(!tok(bits[0])){
+      if(ThesisCore.RETIRED.some(function(t){ return t.s === bits[0]; })) state.gone.push(bits[0]);
+      return;
+    }
     var v = parseInt(bits[1], 10);
     if(isNaN(v) || v <= 0) return;
     w[bits[0]] = v; ok = true;
@@ -2174,10 +2261,17 @@ function readAmount(){
 /* ---------- boot ---------- */
 renderChips();
 
+function goneText(){
+  return state.gone.length ? '<br>Left out, no market on Base to buy it in: <b>' + esc(state.gone.join(", ")) + '</b>. The rest shares its part.' : '';
+}
 var fromUrl = readUrl();
-if(fromUrl){
+if(!fromUrl && state.gone.length){
+  /* nothing in the link can be bought: an empty basket, never someone else's idea for the same money */
   $("amount").value = state.amount.toLocaleString("en-US");
-  $("parsed").innerHTML = "Loaded a shared basket — change anything you like.";
+  $("parsed").innerHTML = 'This link is a basket of <b>' + esc(state.gone.join(", ")) + '</b>, and there is no market on Base to buy it in. Write your own idea or pick a theme.';
+} else if(fromUrl){
+  $("amount").value = state.amount.toLocaleString("en-US");
+  $("parsed").innerHTML = "Loaded a shared basket — change anything you like." + goneText();
 } else {
   applyTheme(THEMES[0]);
 }
@@ -2239,7 +2333,7 @@ setInterval(function(){
   /* never redraw underneath a wallet flow */
   if(ex.busy || ex.state === "sending" || ex.state === "ready") return;
   if(hold.busy || hold.state === "sending" || hold.state === "ready" || hold.state === "quoting") return;
-  loadPools().then(function(){ render(); }).catch(function(){ renderStamp(); });
+  loadPools().then(loadHeld).then(function(){ render(); }).catch(function(){ renderStamp(); });
 }, 60000);
 </script>
 <script src="thesis-memes.js"></script>

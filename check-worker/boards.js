@@ -19,7 +19,7 @@ import { fallback } from './dex.js';
 
 export const BOARDS_CRON = '*/15 * * * *';
 export const STOCKS_CRON = '5-59/15 * * * *';
-// The 36 Coinbase stock tokens, from the list the whole site shares.
+// The Coinbase stock tokens, from the list the whole site shares.
 const STOCKS = core.TOKENS.map((t) => ({ s: t.s, a: t.a.toLowerCase() }));
 const STATIC_URL = 'https://raw.githubusercontent.com/araxis33/base-tools/boards-data/boards-static.json';
 const CG = 'https://api.coingecko.com/api/v3/';
@@ -31,7 +31,7 @@ const KEY_POOLS = 'stocks:pools';
 // 12.12.2026: Stock rows now live with the pools; read the old key for migration.
 const KEY_STOCK_ROWS = 'stocks:rows';
 // One run asks at most this many stocks: one DexScreener or GeckoTerminal call each, under the plan's 50 per run.
-// 25.11.2026: 60 stocks, so each run asks one half in turn and each stock is read every 30 minutes.
+// More than 30 on the list (42 since 22.12.2026), so each run asks one half in turn and each stock is read every 30 minutes.
 const STOCKS_PER_RUN = 30;
 // Fetches this run may make: the plan's 50 less a few for the GitHub copy and the dispatch beside it.
 const CALLS_PER_RUN = 45;
@@ -279,9 +279,10 @@ export async function refreshStocks(env, now = Date.now()) {
     const spare = await takeSpare(env);
     if (spare) {
       seed(spare, true);
-      const items = { ...saved.items, ...spare.pools };
+      const items = { ...saved.items };
+      for (const s in spare.pools || {}) items[s] = { ...spare.pools[s], at: spare.ts };
       // What DexScreener did answer before refusing is newer than GitHub's copy for those stocks.
-      core.TOKENS.forEach((t, i) => { if (answers[i] && answers[i].length) { const d = core.summarisePools(answers[i], t); if (d) items[t.s] = d; } });
+      core.TOKENS.forEach((t, i) => { if (answers[i] && answers[i].length) { const d = core.summarisePools(answers[i], t); if (d) items[t.s] = { ...d, at: now }; } });
       await env.QUOTA.put(KEY_POOLS, JSON.stringify({ ts: spare.ts, items, rows: cache }));
       console.log('stocks sources ' + JSON.stringify(why) + ' -> github copy');
       return { errors: [], rows: spare.items.length, pools: Object.keys(spare.pools || {}).length, source: 'github' };
@@ -292,7 +293,7 @@ export async function refreshStocks(env, now = Date.now()) {
   // A stock not answered this run keeps its last summary (first live run: 25 of 30). Saved whatever the board does.
   const last = saved.items || {};
   const pools = {};
-  core.TOKENS.forEach((t, i) => { const d = answers[i] && answers[i].length ? core.summarisePools(answers[i], t) : last[t.s]; if (d) pools[t.s] = d; });
+  core.TOKENS.forEach((t, i) => { const d = answers[i] && answers[i].length ? core.summarisePools(answers[i], t) : null; if (d) pools[t.s] = { ...d, at: now }; else if (last[t.s] && !(answers[i] && answers[i].length)) pools[t.s] = last[t.s]; }); // `at`: when this stock was read, as the rest may be newer
   // A stock asked this run gets a new row; an empty answer (a refusal reads the same) keeps the last row up to 2 h.
   const rows = boardFromRows(STOCKS.map((t, i) => {
     if (answers[i] !== undefined) {
@@ -318,8 +319,9 @@ export async function refreshStocks(env, now = Date.now()) {
 export async function poolsResponse(env) {
   const saved = await env.QUOTA.get(KEY_POOLS, { cacheTtl: 60 });
   if (saved === null) return null;
-  const { ts, items } = JSON.parse(saved);
-  return JSON.stringify({ ts, items });
+  const { ts, items } = JSON.parse(saved), known = {};
+  STOCKS.forEach((t) => { if (items && items[t.s]) known[t.s] = items[t.s]; }); // a stock taken off the list stays in KV, not on the page
+  return JSON.stringify({ ts, items: known });
 }
 
 // Every 15 minutes: the boards themselves.
@@ -330,7 +332,7 @@ export async function refreshBoards(env, now = Date.now()) {
   const [markets, chips] = await Promise.allSettled([
     (async () => {
       const m = await getJson(CG + 'coins/markets?vs_currency=usd&category=base-ecosystem&order=volume_desc&per_page=250&page=1&price_change_percentage=24h', cgKey(env));
-      const tokens = boardTokens(m, st.native, STOCKS);
+      const tokens = boardTokens(m, st.native, core.TOKENS.concat(core.RETIRED).map((t) => ({ s: t.s, a: t.a.toLowerCase() })));
       const liq = (await readKV(env, KEY_LIQ)) || {};
       if (new Date(now).getUTCMinutes() < 15) {
         const due = candidates(tokens).filter((t) => !liq[t.contract] || now - liq[t.contract][1] > LIQ_TTL_MS).slice(0, LIQ_CHECKS_PER_RUN);
@@ -378,5 +380,11 @@ export async function refreshBoards(env, now = Date.now()) {
 }
 
 export async function boardsResponse(env) {
-  return env.QUOTA.get(KEY_BOARDS, { cacheTtl: 60 });
+  const saved = await env.QUOTA.get(KEY_BOARDS, { cacheTtl: 60 });
+  if (!saved || !saved.includes('"stocks"')) return saved;
+  // A board saved before a stock left the list still names it, with a Buy button on the homepage.
+  const out = JSON.parse(saved), gone = new Set(core.RETIRED.map((t) => t.s));
+  if (!out.stocks || !Array.isArray(out.stocks.items) || !out.stocks.items.some((x) => gone.has(x.symbol))) return saved;
+  out.stocks.items = out.stocks.items.filter((x) => !gone.has(x.symbol));
+  return JSON.stringify(out);
 }

@@ -163,7 +163,8 @@ export async function dex(req, ctx, url, withHeaders) {
   // DexScreener did not answer: GeckoTerminal's "nothing" may be its own failure (each token's error reads as no
   // pools), so the day-old copy goes first.
   const old = await cache.match(stale);
-  if (old) return withHeaders(old, 'stale');
+  // A minute in the browser, not the day this copy is kept here: the next visit asks again.
+  if (old) return withHeaders(make(old.body, ttl), 'stale');
   if (gtJson) return withHeaders(make(JSON.stringify(gtJson), ttl), 'geckoterminal');
   return withHeaders(new Response(JSON.stringify({ error: 'DexScreener and GeckoTerminal are both unavailable' }), { status: 502 }), 'down');
 }

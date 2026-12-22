@@ -191,7 +191,7 @@ async function coingecko(req, ctx, p, env) {
 // Real share prices for stocks.html: Yahoo sends no CORS headers, so the page
 // can't ask it directly. Last trade, previous close and today's regular session.
 async function shares(req, ctx, t) {
-  const list = t.split(',').filter((x) => /^[A-Z]{1,5}$/.test(x)).slice(0, 12);
+  const list = t.split(',').filter((x) => /^[A-Z]{1,5}(\.[A-Z])?$/.test(x)).slice(0, 12);
   if (!list.length) return json(req, { error: 'no tickers' }, 400);
   const key = new Request('https://shares.cache/' + list.join(','));
   const hit = await caches.default.match(key);
@@ -199,7 +199,7 @@ async function shares(req, ctx, t) {
   const out = {};
   await Promise.all(list.map(async (s) => {
     try {
-      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${s}?interval=1m&range=1d`, { headers: BROWSER });
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${s.replace('.', '-')}?interval=1m&range=1d`, { headers: BROWSER });
       const m = (await r.json()).chart.result[0].meta;
       const reg = (m.currentTradingPeriod || {}).regular || {};
       out[s] = { price: m.regularMarketPrice, time: m.regularMarketTime, prevClose: m.chartPreviousClose,

@@ -69,7 +69,7 @@ async function quote(tokenIn, tokenOut, amountIn) {
 
 async function realShare(ticker) {
   return retry(async () => {
-    const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1m&range=1d`,
+    const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker.replace('.', '-')}?interval=1m&range=1d`,
       { headers: { 'user-agent': 'Mozilla/5.0' } });
     const m = (await r.json()).chart.result[0].meta;
     return { price: m.regularMarketPrice, time: m.regularMarketTime };

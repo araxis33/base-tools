@@ -16,7 +16,7 @@ const KYBER = 'https://aggregator-api.kyberswap.com/base/api/v1/routes';
 // Blast first: it answers Cloudflare and takes a batch of 48 calls (6.11.2026). publicnode refuses
 // Cloudflare's addresses and mainnet.base.org allows 25 calls a second.
 const RPCS = ['https://base-mainnet.public.blastapi.io', 'https://base-rpc.publicnode.com', 'https://mainnet.base.org'];
-const STOCK_DECIMALS = 8; // every Coinbase stock token on Base (all 36 read on 08.10.2026)
+const STOCK_DECIMALS = 8; // every Coinbase stock token on Base (the 20 added on 22.12.2026 read that day)
 const SENDER_SCOPE = 'b81736c875ab819dd97f59f2a6542cfb731ad52b4ae15a6f24df2fb02b0327f5';
 const PAUSABLE = ['transfers', 'minting', 'burning', 'seizing'];
 // Chainlink "Coinbase <ticker>" feeds on Base: 24/5, 0.5% deviation, 24h heartbeat.
@@ -232,7 +232,8 @@ export async function stockDataResponse(env) {
   let d = {}, q = {};
   try { d = JSON.parse(data || '{}'); q = JSON.parse(quotes || '{}'); } catch (e) { return data; }
   const items = {}; // from the chain record only its own reads: its old quote fields are stale
-  for (const s in d.items || {}) { const { chain, morpho, aave } = d.items[s]; items[s] = { chain, morpho, aave }; }
-  for (const s in q.items || {}) items[s] = { ...(items[s] || {}), ...q.items[s] };
+  const known = new Set(core.TOKENS.map((t) => t.s)); // a stock taken off the list stays in KV, not on the page
+  for (const s in d.items || {}) if (known.has(s)) { const { chain, morpho, aave } = d.items[s]; items[s] = { chain, morpho, aave }; }
+  for (const s in q.items || {}) if (known.has(s)) items[s] = { ...(items[s] || {}), ...q.items[s] };
   return JSON.stringify({ ts: Math.max(d.ts || 0, q.ts || 0), items });
 }

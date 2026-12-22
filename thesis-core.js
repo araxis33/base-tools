@@ -4,13 +4,15 @@
 (function (root) {
   "use strict";
 
-  /* The Coinbase Tokenized Stocks published on base.org/stocks: the first ten
-     since launch, the 26 listed on 25-30.09.2026 and
-     24 more on 25.11.2026. These addresses are
+  /* The Coinbase Tokenized Stocks this site offers: the ones with a real
+     market on Base. Coinbase lists several hundred (base.org/stocks), most of
+     them without anyone to trade against, so on 22.12.2026 every one was
+     measured: buy $1,000 through KyberSwap, sell it straight back. The 42 here
+     lost at most 1.5% in every run. These addresses are
      the whole point of the list: any other contract using these tickers on
-     Base was not issued by Coinbase. All 60 carry 8 decimals, checked
-     onchain. scripts/check-stock-list.js compares this list with base.org's
-     own /api/stocks every day. */
+     Base was not issued by Coinbase. All 42 carry 8 decimals, checked
+     onchain. scripts/check-stock-list.js looks for these addresses in
+     base.org's own /api/stocks every day. */
   var TOKENS = [
     {s:"NVDAc",  co:"NVIDIA",        a:"0xb20000000000000000000078ee7ce2fE4908108C", tags:["ai","chips","semis","nvidia","gpu","hardware","tech"]},
     {s:"METAc",  co:"Meta",          a:"0xb2000000000000000000008bC8786B856E61707C", tags:["ai","social","meta","facebook","ads","tech"]},
@@ -23,75 +25,103 @@
     {s:"SPCXc",  co:"SpaceX",        a:"0xb2000000000000000000007b9fcbd005511aCBd5", tags:["space","spacex","rockets","satellites","defense","frontier"]},
     {s:"TSLAc",  co:"Tesla",         a:"0xb2000000000000000000001e800a7f5189430cD0", tags:["tesla","ev","cars","robots","energy","musk","frontier"]},
     {s:"AMDc",   co:"AMD",           a:"0xB2000000000000000000000d8ce462E99ee7A47B", tags:["ai","chips","semis","amd","gpu","hardware","tech"]},
-    {s:"ASTSc",  co:"AST SpaceMobile", a:"0xB200000000000000000000B1a29cF17A1819288a", tags:["space","satellites","telecom","ast","spacemobile","frontier"]},
     {s:"AVGOc",  co:"Broadcom",      a:"0xB200000000000000000000Fc737aeA6196aB5a4c", tags:["ai","chips","semis","broadcom","networking","tech"]},
     {s:"BEc",    co:"Bloom Energy",  a:"0xb20000000000000000000016f9dfe862feBA122b", tags:["energy","power","bloom","fuel cells","hydrogen","clean"]},
-    {s:"CAKEc",  co:"Cheesecake Factory", a:"0xb200000000000000000000f215e4c890cfb7176b", tags:["restaurants","food","cheesecake","dining","consumer"]},
-    {s:"DJTc",   co:"Trump Media",   a:"0xb200000000000000000000428E3a3eebBb20692B", tags:["trump","media","truth","social","meme"]},
-    {s:"DUOLc",  co:"Duolingo",      a:"0xb200000000000000000000a613d12deafbbb1db7", tags:["duolingo","education","apps","software","consumer"]},
-    {s:"GMEc",   co:"GameStop",      a:"0xb2000000000000000000007790ed6E48e06eD935", tags:["gamestop","games","gaming","retail","meme"]},
     {s:"HIMSc",  co:"Hims & Hers",   a:"0xB20000000000000000000043a599976181Bcf336", tags:["hims","health","healthcare","telehealth","consumer"]},
-    {s:"HTZc",   co:"Hertz",         a:"0xb2000000000000000000002601C5C94F435da168", tags:["hertz","cars","rental","travel","meme"]},
     {s:"LLYc",   co:"Eli Lilly",     a:"0xB200000000000000000000f1a0F91e34892E4718", tags:["lilly","pharma","drugs","health","healthcare","biotech","weight loss","glp-1"]},
     {s:"MRNAc",  co:"Moderna",       a:"0xB200000000000000000000e215e9B76ecBA02468", tags:["moderna","pharma","biotech","vaccines","health","healthcare"]},
     {s:"MRVLc",  co:"Marvell",       a:"0xB200000000000000000000eC3c4c7395Cc609813", tags:["ai","chips","semis","marvell","networking","tech"]},
     {s:"NFLXc",  co:"Netflix",       a:"0xb20000000000000000000058B8c947e44011dFE6", tags:["netflix","streaming","media","entertainment","tech"]},
-    {s:"NVAXc",  co:"Novavax",       a:"0xb200000000000000000000c597c476fcf9aed3a8", tags:["novavax","pharma","biotech","vaccines","health","healthcare"]},
     {s:"ORCLc",  co:"Oracle",        a:"0xb200000000000000000000347AFbA223D7B6b63C", tags:["ai","cloud","oracle","software","database","tech"]},
-    {s:"PFEc",   co:"Pfizer",        a:"0xb20000000000000000000018fe7ec7d6dfeeb528", tags:["pfizer","pharma","drugs","vaccines","health","healthcare","dividends"]},
-    {s:"PMc",    co:"Philip Morris", a:"0xb2000000000000000000008fc2a8c23cf5937b66", tags:["philip morris","tobacco","consumer","dividends"]},
-    {s:"PTONc",  co:"Peloton",       a:"0xb2000000000000000000009272a491812842aa84", tags:["peloton","fitness","consumer","health"]},
-    {s:"PYPLc",  co:"PayPal",        a:"0xb200000000000000000000450ad3abe5d4846c6e", tags:["paypal","payments","fintech","finance"]},
-    {s:"QUBTc",  co:"Quantum Computing", a:"0xb200000000000000000000CA425ab42e07C35bC3", tags:["quantum","computing","frontier","tech"]},
-    {s:"RBLXc",  co:"Roblox",        a:"0xB2000000000000000000005bd7AE89b9E6189Bb5", tags:["roblox","games","gaming","metaverse","tech"]},
-    {s:"RDDTc",  co:"Reddit",        a:"0xb20000000000000000000066242d4067724cB7A1", tags:["reddit","social","ads","media","tech"]},
-    {s:"SOUNc",  co:"SoundHound",    a:"0xb2000000000000000000002137743d4a01fe4e88", tags:["ai","voice","soundhound","software","tech"]},
     {s:"TTWOc",  co:"Take-Two",      a:"0xB200000000000000000000f720C26062Bc3067Da", tags:["take-two","games","gaming","gta","entertainment"]},
-    {s:"WENc",   co:"Wendy's",       a:"0xb20000000000000000000044e3cd7a0e1028e57a", tags:["wendys","restaurants","food","fast food","consumer","dividends"]},
-    /* The 24 more listed on 25.11.2026 (base.org /api/stocks; DJTc, RDDTc, PYPLc were already here) */
-    {s:"ANETc",  co:"Arista",       a:"0xB200000000000000000000E71D4E45D1421251cb", tags:["ai","networking","arista","cloud","hardware","tech"]},
     {s:"ANTc",   co:"Anthropic",    a:"0xb20000000000000000000016e38FD364d271Ba28", tags:["ai","anthropic","claude","llm","frontier","tech"]},
-    {s:"APPc",   co:"AppLovin",     a:"0xb20000000000000000000006f910a0e7BBD3c168", tags:["applovin","ads","apps","software","games","tech"]},
-    {s:"BMNRc",  co:"BitMine",      a:"0xB200000000000000000000eA2df44A307CaB279C", tags:["ethereum","eth","crypto","bitmine","treasury"]},
-    {s:"CRMc",   co:"Salesforce",   a:"0xB2000000000000000000006432a3a7991e718DBB", tags:["ai","cloud","salesforce","software","crm","tech"]},
-    {s:"GTLBc",  co:"GitLab",       a:"0xb200000000000000000000df14B76C292A32982d", tags:["gitlab","software","devops","developers","cloud","tech"]},
-    {s:"LRCXc",  co:"Lam Research", a:"0xB20000000000000000000034975347FF1848AAb9", tags:["ai","chips","semis","lam research","equipment","hardware","tech"]},
-    {s:"QCOMc",  co:"Qualcomm",     a:"0xB2000000000000000000005672D78eFF30D24665", tags:["chips","semis","qualcomm","phones","wireless","tech"]},
-    {s:"AMCc",   co:"AMC",          a:"0xB200000000000000000000CD7e6b8042cb7c2BB5", tags:["amc","movies","cinema","entertainment","meme"]},
-    {s:"CMGc",   co:"Chipotle",     a:"0xB200000000000000000000E4A60215E10D6D8c2b", tags:["chipotle","restaurants","food","fast food","consumer"]},
-    {s:"CVNAc",  co:"Carvana",      a:"0xb200000000000000000000Ffb10718f880A48274", tags:["carvana","cars","ecommerce","retail","consumer"]},
-    {s:"LULUc",  co:"Lululemon",    a:"0xB200000000000000000000989dc22D3656717734", tags:["lululemon","apparel","fashion","fitness","retail","consumer"]},
-    {s:"RIVNc",  co:"Rivian",       a:"0xB2000000000000000000003e4249C65bd6c037d9", tags:["rivian","ev","cars","trucks","frontier"]},
-    {s:"JNJc",   co:"Johnson & Johnson", a:"0xb20000000000000000000090658e3f9b29E2f5C2", tags:["johnson","pharma","drugs","health","healthcare","medtech","dividends"]},
-    {s:"MRKc",   co:"Merck",        a:"0xb200000000000000000000241fe94fe97FcBf034", tags:["merck","pharma","drugs","vaccines","health","healthcare","dividends"]},
-    {s:"UNHc",   co:"UnitedHealth", a:"0xb200000000000000000000c367d37d07150182A2", tags:["unitedhealth","health","healthcare","insurance"]},
-    {s:"MNSTc",  co:"Monster",      a:"0xb2000000000000000000005BCdE0a6926919FEF9", tags:["monster","drinks","beverages","energy drinks","consumer"]},
-    {s:"BACc",   co:"Bank of America", a:"0xB200000000000000000000E3e784CDF88Df2959d", tags:["bank of america","bofa","banks","bank","finance","dividends"]},
-    {s:"SOFIc",  co:"SoFi",         a:"0xB2000000000000000000003eF37a7c863DC1482A", tags:["sofi","fintech","bank","finance","lending"]},
-    {s:"LUVc",   co:"Southwest",    a:"0xb200000000000000000000d5c0393796E92FCAB0", tags:["southwest","airlines","travel"]},
-    {s:"RKLBc",  co:"Rocket Lab",   a:"0xb200000000000000000000e8E50CBbb9a3861a3C", tags:["space","rockets","rocket lab","satellites","defense","frontier"]},
-    {s:"VRTc",   co:"Vertiv",       a:"0xB200000000000000000000b2E8dBA585B1ffB158", tags:["ai","data centers","power","cooling","vertiv","energy"]},
-    {s:"MPc",    co:"MP Materials", a:"0xB2000000000000000000003958003d801724F9d3", tags:["mp materials","rare earths","mining","materials","magnets"]},
-    {s:"VSTc",   co:"Vistra",       a:"0xB20000000000000000000079DC24fe2FBD09110f", tags:["vistra","power","energy","utilities","nuclear","ai"]}
+    {s:"GMEc",   co:"GameStop",      a:"0xb2000000000000000000007790ed6E48e06eD935", tags:["gamestop","games","gaming","retail","meme"]},
+    /* added 22.12.2026 */
+    {s:"IVVc",   co:"S&P 500 ETF",  a:"0xb200000000000000000000EdD89A22DAA6Fc7810", tags:["s&p","s&p 500","sp500","index","etf","market","ishares"]},
+    {s:"IQQc",   co:"Nasdaq 100 ETF", a:"0xB20000000000000000000054E32549296d805CB2", tags:["nasdaq","nasdaq 100","index","etf","tech","ishares"]},
+    {s:"SOXXc",  co:"Semiconductor ETF", a:"0xb200000000000000000000eFd976D1442314Ec82", tags:["semis","chips","semiconductor","semiconductors","etf","ishares"]},
+    {s:"MUc",    co:"Micron",       a:"0xb200000000000000000000Fd2f87532B90095211", tags:["ai","memory","storage","chips","semis","micron","hardware","tech"]},
+    {s:"MCDc",   co:"McDonald's",   a:"0xb200000000000000000000d2f4cf2f7DEBB244BB", tags:["mcdonalds","mcdonald","restaurants","food","fast food","consumer","dividends"]},
+    {s:"BRK.Bc", co:"Berkshire Hathaway", a:"0xb20000000000000000000024170488e788CBbCb4", tags:["berkshire","hathaway","buffett","brk","insurance","finance"]},
+    {s:"INTCc",  co:"Intel",        a:"0xB2000000000000000000004AFF16039bA04bdFBc", tags:["ai","chips","semis","intel","hardware","tech"]},
+    {s:"PLTRc",  co:"Palantir",     a:"0xb2000000000000000000007d16372840dF4dAbbe", tags:["ai","palantir","software","data","defense","tech"]},
+    {s:"CRWVc",  co:"CoreWeave",    a:"0xB200000000000000000000F111184A74720787E6", tags:["ai","coreweave","cloud","gpu","data centers","tech"]},
+    {s:"SKHYc",  co:"SK hynix",     a:"0xb200000000000000000000187f7071D6E321a7d2", tags:["ai","hynix","memory","chips","semis","hardware","tech"]},
+    {s:"CRCLc",  co:"Circle",       a:"0xB20000000000000000000019f6E7C675b73C2e4D", tags:["circle","stablecoin","stablecoins","crypto","payments","fintech","finance"]},
+    {s:"HOODc",  co:"Robinhood",    a:"0xb2000000000000000000006F944897540579D3f2", tags:["robinhood","broker","crypto","fintech","finance"]},
+    {s:"ADBEc",  co:"Adobe",        a:"0xB20000000000000000000034533Ed3961f222Cd4", tags:["adobe","software","design","cloud","tech"]},
+    {s:"KOc",    co:"Coca-Cola",    a:"0xb200000000000000000000ffef181DB6dC5ed6A3", tags:["coca cola","cocacola","coke","drinks","beverages","consumer","dividends"]},
+    {s:"AAOIc",  co:"Applied Optoelectronics", a:"0xb200000000000000000000cf36D05963A3E2205c", tags:["ai","optoelectronics","optics","optical","photonics","data centers","networking","hardware"]},
+    {s:"LITEc",  co:"Lumentum",     a:"0xB200000000000000000000eDA6C2c6F11E0F838f", tags:["ai","lumentum","optics","optical","photonics","lasers","networking","hardware"]},
+    {s:"SNOWc",  co:"Snowflake",    a:"0xB2000000000000000000004AcDC9A922FCfBCc7f", tags:["ai","snowflake","cloud","data","database","software","tech"]},
+    {s:"NOWc",   co:"ServiceNow",   a:"0xB20000000000000000000082Cd2C7801305808Df", tags:["ai","servicenow","cloud","software","tech"]},
+    {s:"UBERc",  co:"Uber",         a:"0xb200000000000000000000cAE20cb1446462e24c", tags:["uber","rides","taxi","delivery","travel","consumer"]},
+    {s:"WDCc",   co:"Western Digital", a:"0xb2000000000000000000008fde21a1F5c69FeC0b", tags:["western digital","storage","memory","hardware","tech"]}
+  ];
+
+  /* Offered here until 22.12.2026 and taken off for want of a market: the same
+     $1,000 there and back lost 2% on the best of them and most of the money on
+     the worst. They are still Coinbase's own tokens, so they are never called
+     fakes, and a wallet that holds one sees it in Thesis and can sell it. */
+  var RETIRED = [
+    {s:"ASTSc",  co:"AST SpaceMobile", a:"0xB200000000000000000000B1a29cF17A1819288a", tags:["ast","spacemobile"]},
+    {s:"CAKEc",  co:"Cheesecake Factory", a:"0xb200000000000000000000f215e4c890cfb7176b", tags:["cheesecake"]},
+    {s:"DJTc",   co:"Trump Media",  a:"0xb200000000000000000000428E3a3eebBb20692B", tags:["trump","truth social"]},
+    {s:"DUOLc",  co:"Duolingo",     a:"0xb200000000000000000000a613d12deafbbb1db7", tags:[]},
+    {s:"HTZc",   co:"Hertz",        a:"0xb2000000000000000000002601C5C94F435da168", tags:[]},
+    {s:"NVAXc",  co:"Novavax",      a:"0xb200000000000000000000c597c476fcf9aed3a8", tags:[]},
+    {s:"PFEc",   co:"Pfizer",       a:"0xb20000000000000000000018fe7ec7d6dfeeb528", tags:[]},
+    {s:"PMc",    co:"Philip Morris", a:"0xb2000000000000000000008fc2a8c23cf5937b66", tags:["philip morris"]},
+    {s:"PTONc",  co:"Peloton",      a:"0xb2000000000000000000009272a491812842aa84", tags:[]},
+    {s:"PYPLc",  co:"PayPal",       a:"0xb200000000000000000000450ad3abe5d4846c6e", tags:[]},
+    {s:"QUBTc",  co:"Quantum Computing", a:"0xb200000000000000000000CA425ab42e07C35bC3", tags:["quantum"]},
+    {s:"RBLXc",  co:"Roblox",       a:"0xB2000000000000000000005bd7AE89b9E6189Bb5", tags:[]},
+    {s:"RDDTc",  co:"Reddit",       a:"0xb20000000000000000000066242d4067724cB7A1", tags:[]},
+    {s:"SOUNc",  co:"SoundHound",   a:"0xb2000000000000000000002137743d4a01fe4e88", tags:["soundhound"]},
+    {s:"WENc",   co:"Wendy's",      a:"0xb20000000000000000000044e3cd7a0e1028e57a", tags:["wendys"]},
+    {s:"ANETc",  co:"Arista",       a:"0xB200000000000000000000E71D4E45D1421251cb", tags:[]},
+    {s:"APPc",   co:"AppLovin",     a:"0xb20000000000000000000006f910a0e7BBD3c168", tags:[]},
+    {s:"BMNRc",  co:"BitMine",      a:"0xB200000000000000000000eA2df44A307CaB279C", tags:[]},
+    {s:"CRMc",   co:"Salesforce",   a:"0xB2000000000000000000006432a3a7991e718DBB", tags:["salesforce"]},
+    {s:"GTLBc",  co:"GitLab",       a:"0xb200000000000000000000df14B76C292A32982d", tags:[]},
+    {s:"LRCXc",  co:"Lam Research", a:"0xB20000000000000000000034975347FF1848AAb9", tags:["lam"]},
+    {s:"QCOMc",  co:"Qualcomm",     a:"0xB2000000000000000000005672D78eFF30D24665", tags:[]},
+    {s:"AMCc",   co:"AMC",          a:"0xB200000000000000000000CD7e6b8042cb7c2BB5", tags:[]},
+    {s:"CMGc",   co:"Chipotle",     a:"0xB200000000000000000000E4A60215E10D6D8c2b", tags:[]},
+    {s:"CVNAc",  co:"Carvana",      a:"0xb200000000000000000000Ffb10718f880A48274", tags:[]},
+    {s:"LULUc",  co:"Lululemon",    a:"0xB200000000000000000000989dc22D3656717734", tags:[]},
+    {s:"RIVNc",  co:"Rivian",       a:"0xB2000000000000000000003e4249C65bd6c037d9", tags:[]},
+    {s:"JNJc",   co:"Johnson & Johnson", a:"0xb20000000000000000000090658e3f9b29E2f5C2", tags:["johnson"]},
+    {s:"MRKc",   co:"Merck",        a:"0xb200000000000000000000241fe94fe97FcBf034", tags:[]},
+    {s:"UNHc",   co:"UnitedHealth", a:"0xb200000000000000000000c367d37d07150182A2", tags:[]},
+    {s:"MNSTc",  co:"Monster",      a:"0xb2000000000000000000005BCdE0a6926919FEF9", tags:[]},
+    {s:"BACc",   co:"Bank of America", a:"0xB200000000000000000000E3e784CDF88Df2959d", tags:["bofa"]},
+    {s:"SOFIc",  co:"SoFi",         a:"0xB2000000000000000000003eF37a7c863DC1482A", tags:[]},
+    {s:"LUVc",   co:"Southwest",    a:"0xb200000000000000000000d5c0393796E92FCAB0", tags:[]},
+    {s:"RKLBc",  co:"Rocket Lab",   a:"0xb200000000000000000000e8E50CBbb9a3861a3C", tags:["rocketlab"]},
+    {s:"VRTc",   co:"Vertiv",       a:"0xB200000000000000000000b2E8dBA585B1ffB158", tags:[]},
+    {s:"MPc",    co:"MP Materials", a:"0xB2000000000000000000003958003d801724F9d3", tags:["mp materials"]},
+    {s:"VSTc",   co:"Vistra",       a:"0xB20000000000000000000079DC24fe2FBD09110f", tags:[]}
   ];
 
   var MIN_POOL_LIQUIDITY = 500;
 
-  /* Well-known US companies that have no Coinbase token on Base yet. Naming
-     one of them must say so out loud, not quietly vanish from the basket. */
+  /* Well-known US companies with no market on Base: Coinbase has no token for
+     them, or it has one that nobody trades (measured 22.12.2026). Naming one of
+     them must say so out loud, not quietly vanish from the basket. */
   var NOT_ON_BASE = {
-    palantir: "Palantir", berkshire: "Berkshire Hathaway", jpmorgan: "JPMorgan", visa: "Visa",
-    mastercard: "Mastercard", walmart: "Walmart", costco: "Costco", coca: "Coca-Cola", cocacola: "Coca-Cola",
-    pepsi: "PepsiCo", pepsico: "PepsiCo", disney: "Disney", nike: "Nike", boeing: "Boeing", intel: "Intel",
-    ibm: "IBM", adobe: "Adobe", uber: "Uber", airbnb: "Airbnb", shopify: "Shopify",
-    coinbase: "Coinbase", robinhood: "Robinhood", exxon: "ExxonMobil", chevron: "Chevron", starbucks: "Starbucks",
-    mcdonalds: "McDonald's", micron: "Micron", tsmc: "TSMC", asml: "ASML",
-    snowflake: "Snowflake", crowdstrike: "CrowdStrike", cloudflare: "Cloudflare",
+    jpmorgan: "JPMorgan", visa: "Visa",
+    mastercard: "Mastercard", walmart: "Walmart", costco: "Costco", 
+    pepsi: "PepsiCo", pepsico: "PepsiCo", disney: "Disney", nike: "Nike", boeing: "Boeing",
+    ibm: "IBM", airbnb: "Airbnb", shopify: "Shopify",
+    coinbase: "Coinbase", exxon: "ExxonMobil", chevron: "Chevron", starbucks: "Starbucks",
+    tsmc: "TSMC", asml: "ASML",
+    crowdstrike: "CrowdStrike", cloudflare: "Cloudflare",
     lucid: "Lucid", alibaba: "Alibaba", baidu: "Baidu", spotify: "Spotify", ford: "Ford",
     goldman: "Goldman Sachs", blackrock: "BlackRock", amgen: "Amgen",
     caterpillar: "Caterpillar", lockheed: "Lockheed Martin", supermicro: "Supermicro",
-    coreweave: "CoreWeave", ionq: "IonQ",
-    pltr: "Palantir", smci: "Supermicro"
+    ionq: "IonQ",
+    smci: "Supermicro"
   };
 
   /* Words that carry no theme: they are never reported as "nothing matched". */
@@ -100,7 +130,7 @@
     "big small names name theme themes sector sectors heavy light mostly mainly little bit lot lots of to in on at " +
     "a an i me no not without except minus skip drop than up just over under kind sort type stuff things thing " +
     "long term short good best top new old play plays world future next one two three ten percent pct weight " +
-    "please give get make build portfolio index").split(" ");
+    "please give get make build portfolio index now").split(" ");
 
   /* "max 25% each", "cap at 30%", "no more than 20% per stock", "25% max":
      the largest share any one company may hold. Null when none is set. */
@@ -159,44 +189,64 @@
     var cap = parseCap(text);
     var t = " " + String(text).toLowerCase().replace(CAP_RE, " ").replace(/[^a-z0-9\s&-]/g, " ").replace(/\s+/g, " ") + " ";
     var score = {}, dropped = {}, why = [], seen = [];
-
-    /* "ai chips and cloud" counts twice for NVIDIA (ai, chips) and once for
-       Amazon (cloud). Crude, but you can read it off your own sentence. */
-    tokens.forEach(function (tk) {
-      /* A ticker root of two letters is an ordinary word: "be" (Bloom Energy)
-         and "pm" (Philip Morris) would fire on "want to be in AI" or "5 pm".
-         Those stocks still answer to their full ticker, name and tags. */
-      var root = tk.s.toLowerCase().replace(/c$/, "");
-      var words = [tk.s.toLowerCase(), root.length >= 3 ? root : "", tk.co.toLowerCase()].concat(tk.tags);
+    var wordsOf = function (tk) {
+      /* The sentence lost its dots and apostrophes above, so the names lose
+         them too: "BRK.Bc" is looked for as "brk bc", "McDonald's" as "mcdonald s".
+         A ticker root of two letters is an ordinary word: "be" (Bloom Energy)
+         and "mu" (Micron) would fire on "want to be in AI", and so would "now"
+         (ServiceNow). Those stocks still answer to their full ticker, name and tags. */
+      var plain = function (x) { return x.toLowerCase().replace(/[^a-z0-9\s&-]/g, " "); };
+      var root = plain(tk.s).replace(/c$/, "");
+      return [plain(tk.s), root.length >= 3 && !/^(now|app)$/.test(root) ? root : "", plain(tk.co)].concat(tk.tags);
+    };
+    var hitsOf = function (tk) {
       var hits = [];
-      words.forEach(function (w) {
+      wordsOf(tk).forEach(function (w) {
         /* two letters is fine because matching is whole-word only: "ai" is a
            real tag, "ev" is a real tag, neither can fire inside another word */
         if (w.length < 2) return;
         if (hits.indexOf(w) > -1) return;
         if (t.indexOf(" " + w + " ") > -1 || t.indexOf(" " + w + "s ") > -1) hits.push(w);
       });
-      if (!hits.length) return;
-      hits.forEach(function (w) { seen.push(w); });
-      /* "no tesla", "without chips", "minus the ev stuff" all remove */
-      var neg = hits.some(function (w) {
+      /* one mention counts once: "brk b" is not also "brk", "coca cola" not also "cola" */
+      return hits.filter(function (w) {
+        return !hits.some(function (x) { return x !== w && (" " + x + " ").indexOf(" " + w + " ") > -1; });
+      });
+    };
+    /* "no tesla", "without chips", "minus the ev stuff" all remove */
+    var refused = function (hits) {
+      return hits.some(function (w) {
         return new RegExp("(no|not|without|except|minus|skip|drop)\\s+(\\w+\\s+){0,2}" + w).test(t);
       });
-      if (neg) { dropped[tk.s] = true; return; }
+    };
+
+    /* "ai chips and cloud" counts twice for NVIDIA (ai, chips) and once for
+       Amazon (cloud). Crude, but you can read it off your own sentence. */
+    tokens.forEach(function (tk) {
+      var hits = hitsOf(tk);
+      if (!hits.length) return;
+      hits.forEach(function (w) { seen.push(w); });
+      if (refused(hits)) { dropped[tk.s] = true; return; }
       score[tk.s] = hits.length;
       hits.forEach(function (w) { if (why.indexOf(w) < 0) why.push(w); });
     });
 
     /* What the sentence asked for that this list cannot give: a company with
-       no token on Base, or a word no stock answers to. Both are shown, never
+       no market on Base, or a word no stock answers to. Both are shown, never
        silently dropped. Words after "no"/"without" are wishes to leave out,
        so they are not reported. */
-    var covered = seen.join(" ").split(/[\s-]+/);
     var notOnBase = [], unmatched = [];
+    RETIRED.forEach(function (tk) {
+      var hits = hitsOf(tk);
+      if (!hits.length) return;
+      hits.forEach(function (w) { seen.push(w); });
+      if (!refused(hits)) notOnBase.push(tk.co);
+    });
+    var covered = seen.join(" ").split(/[\s-]+/);
     t.trim().split(" ").forEach(function (w) {
       if (w.length < 3 || /^\d+$/.test(w) || FILLER.indexOf(w) > -1) return;
       var stem = w.replace(/s$/, "");
-      if (covered.indexOf(w) > -1 || covered.indexOf(stem) > -1) return;
+      if (covered.indexOf(w) > -1 || covered.indexOf(stem) > -1 || seen.indexOf(w) > -1) return;
       if (new RegExp("(no|not|without|except|minus|skip|drop)\\s+(\\w+\\s+){0,2}" + w + "\\b").test(t)) return;
       var name = NOT_ON_BASE[w] || NOT_ON_BASE[stem];
       if (name) { if (notOnBase.indexOf(name) < 0) notOnBase.push(name); }
@@ -302,7 +352,7 @@
   function findLookalikes(pairs, tokens) {
     tokens = tokens || TOKENS;
     var official = {};
-    tokens.forEach(function (t) { official[t.a.toLowerCase()] = t; });
+    TOKENS.concat(RETIRED, tokens).forEach(function (t) { official[t.a.toLowerCase()] = t; });
 
     var found = {};
     (pairs || []).forEach(function (p) {
@@ -323,9 +373,10 @@
              impersonating anyone, so only Coinbase's own ticker shapes count. */
           if (s === t.s.toLowerCase() || s === root || s === "$" + t.s.toLowerCase()) {
             reasons.push({kind: "ticker", mimics: t.s});
-          } else if (name.toLowerCase().indexOf(t.s.toLowerCase()) > -1 ||
+          } else if (new RegExp("(^|[^a-z0-9])" + t.s.toLowerCase().replace(".", "\\.") + "([^a-z0-9]|$)").test(name.toLowerCase()) ||
                      (s.indexOf(root) === 0 && /coinbase/i.test(name))) {
-            /* The name has to borrow Coinbase's own label ("… (NVDAc)", "Coinbase
+            /* As a whole word: "Litecoin" is not wearing LITEc.
+               The name has to borrow Coinbase's own label ("… (NVDAc)", "Coinbase
                Tesla"), not just the company: "Tesla xStock" is someone else's
                product, not a disguise. */
             reasons.push({kind: "name", mimics: t.s});
@@ -467,9 +518,20 @@
     return { total: total, sells: sells, buys: buys, rows: rows, proceeds: proceeds };
   }
 
+  /* The planned buys, cut down to the money the sale really brought: a stock left out of the
+     sale, or sold for less, must not make step 2 reach into the wallet's other USDC. */
+  function fitBuys(buys, proceeds, opts) {
+    var min = (opts && opts.minUsd) || 0, budget = Math.max(0, proceeds || 0) * (1 - ((opts && opts.keep) || 0));
+    var want = buys.reduce(function (a, b) { return a + b.usd; }, 0);
+    var k = want > budget ? budget / want : 1;
+    return buys.map(function (b) { return { s: b.s, usd: b.usd * k }; }).filter(function (b) { return b.usd >= min; });
+  }
+
   var api = {
+    fitBuys: fitBuys,
     planRebalance: planRebalance,
     TOKENS: TOKENS,
+    RETIRED: RETIRED,
     MIN_POOL_LIQUIDITY: MIN_POOL_LIQUIDITY,
     parseThesis: parseThesis,
     parseCap: parseCap,
