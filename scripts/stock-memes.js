@@ -10,7 +10,9 @@
      node scripts/stock-memes.js > stock-memes.json
 
    Run every 30 minutes (.github/workflows/stock-memes.yml); thesis-memes.js reads the file and applies the filters. */
-const { TOKENS } = require('../thesis-core.js');
+// Memes stay paired with a stock whether or not Thesis still offers it.
+const { TOKENS: OFFERED, RETIRED } = require('../thesis-core.js');
+const TOKENS = [...OFFERED, ...RETIRED];
 
 const GT = 'https://api.geckoterminal.com/api/v2/networks/base';
 // The other side of a pool that is money, not a meme. frxUSD (Frax's dollar) sat in the Proven list against MSTRc

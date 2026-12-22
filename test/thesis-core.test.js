@@ -13,15 +13,62 @@ function sum(weights) {
   return Object.values(weights).reduce((a, b) => a + b, 0);
 }
 
-test("the token list is 60 distinct Coinbase addresses", () => {
-  assert.equal(TOKENS.length, 60);
+test("the token list is 42 distinct Coinbase addresses", () => {
+  assert.equal(TOKENS.length, 42);
   const addrs = new Set(TOKENS.map((t) => t.a.toLowerCase()));
-  assert.equal(addrs.size, 60);
-  assert.equal(new Set(TOKENS.map((t) => t.s)).size, 60, "tickers are unique too");
+  assert.equal(addrs.size, 42);
+  assert.equal(new Set(TOKENS.map((t) => t.s)).size, 42, "tickers are unique too");
   for (const t of TOKENS) {
     assert.match(t.a, /^0xb2000000000000000000[0-9a-f]{20}$/i, t.s);
     assert.match(t.s, /c$/, t.s);
   }
+});
+
+test("a retired stock is not offered, yet stays Coinbase's own", () => {
+  const { RETIRED } = core;
+  assert.equal(RETIRED.length, 38);
+  const offered = new Set(TOKENS.flatMap((t) => [t.a.toLowerCase(), t.s]));
+  for (const t of RETIRED) {
+    assert.ok(!offered.has(t.a.toLowerCase()) && !offered.has(t.s), t.s);
+    assert.match(t.a, /^0xb2000000000000000000[0-9a-f]{20}$/i, t.s);
+  }
+  const pfe = RETIRED.find((t) => t.s === "PFEc");
+  const pairs = [{ chainId: "base", baseToken: { address: pfe.a, symbol: "PFEc", name: "Coinbase PFEc NVDAc" }, quoteToken: {}, liquidity: { usd: 5000 } }];
+  assert.deepEqual(findLookalikes(pairs, [nvda]), []);
+  const r = parseThesis("pfizer, amc and nvidia");
+  assert.deepEqual(r.notOnBase.sort(), ["AMC", "Pfizer"]);
+  assert.deepEqual(Object.keys(r.weights), ["NVDAc"]);
+  assert.deepEqual(r.unmatched, []);
+});
+
+test("one mention of Berkshire weighs as much as one of Apple", () => {
+  for (const q of ["BRK.B and AAPL", "BRK.Bc and AAPLc", "berkshire hathaway and apple"]) {
+    assert.deepEqual(parseThesis(q).weights, { AAPLc: 50, "BRK.Bc": 50 }, q);
+  }
+});
+
+test("fitBuys never spends more than the sale brought in", () => {
+  const buys = [{ s: "NVDAc", usd: 300 }, { s: "AAPLc", usd: 46.5 }];
+  const cut = core.fitBuys(buys, 100, { minUsd: 1, keep: 0.01 });
+  assert.ok(Math.abs(cut.reduce((a, b) => a + b.usd, 0) - 99) < 1e-9);
+  assert.deepEqual(core.fitBuys(buys, 400, { minUsd: 1, keep: 0.01 }), buys);
+  assert.deepEqual(core.fitBuys(buys, 0, { minUsd: 1, keep: 0.01 }), []);
+});
+
+test("Litecoin is not wearing LITEc, a token named after the ticker is", () => {
+  const lite = TOKENS.find((t) => t.s === "LITEc");
+  const p = (symbol, name) => ({ chainId: "base", baseToken: { address: "0x" + "1".repeat(40), symbol, name }, quoteToken: {}, liquidity: { usd: 5000 } });
+  assert.deepEqual(findLookalikes([p("cLTC", "Canton Litecoin")], [lite]), []);
+  assert.equal(findLookalikes([p("LMT", "Lumentum (LITEc)")], [lite]).length, 1);
+});
+
+test("parseThesis finds names and tickers with dots, apostrophes and hyphens", () => {
+  for (const [q, s] of [["BRK.Bc", "BRK.Bc"], ["brk.b", "BRK.Bc"], ["McDonald's", "MCDc"], ["coca-cola", "KOc"], ["s&p 500", "IVVc"]]) {
+    const r = parseThesis(q);
+    assert.ok(r.weights && r.weights[s] > 0, q);
+    assert.deepEqual(r.unmatched, [], q);
+  }
+  assert.equal(parseThesis("bananas now").weights, null, "now is not ServiceNow");
 });
 
 test("parseThesis weights a company by how many of your words it answers to", () => {
@@ -63,15 +110,14 @@ test("parseThesis matches whole words and simple plurals only", () => {
 test("parseThesis does not fire on two-letter ticker roots that are plain words", () => {
   const r = parseThesis("I want to be in ai by 5 pm");
   assert.ok(!r.weights.BEc, "be is not Bloom Energy");
-  assert.ok(!r.weights.PMc, "pm is not Philip Morris");
-  assert.ok(parseThesis("BEc and PMc").weights.BEc > 0, "the full ticker still works");
-  assert.ok(parseThesis("philip morris").weights.PMc > 0, "and so does the name");
+  assert.ok(parseThesis("BEc").weights.BEc > 0, "the full ticker still works");
+  assert.ok(parseThesis("bloom energy").weights.BEc > 0, "and so does the name");
 });
 
 test("parseThesis reaches the stocks listed in late September", () => {
   const r = parseThesis("pharma and vaccines");
-  for (const s of ["LLYc", "MRNAc", "NVAXc", "PFEc"]) assert.ok(r.weights[s] > 0, s);
-  assert.ok(parseThesis("netflix and roblox").weights.RBLXc > 0);
+  for (const s of ["LLYc", "MRNAc"]) assert.ok(r.weights[s] > 0, s);
+  assert.ok(parseThesis("netflix and take-two").weights.TTWOc > 0);
 });
 
 test("parseThesis returns null weights when nothing matches", () => {
@@ -406,15 +452,15 @@ test("parseThesis applies a cap written in the sentence", () => {
 });
 
 test("parseThesis names what Base does not have instead of dropping it", () => {
-  const r = parseThesis("ai chips, palantir, robotics, no tesla");
-  assert.deepEqual(r.notOnBase, ["Palantir"]);
+  const r = parseThesis("ai chips, disney, robotics, no tesla");
+  assert.deepEqual(r.notOnBase, ["Disney"]);
   assert.deepEqual(r.unmatched, ["robotics"]);
   assert.ok(r.weights.NVDAc > 0);
-  const none = parseThesis("palantir and visa");
+  const none = parseThesis("disney and visa");
   assert.equal(none.weights, null);
-  assert.deepEqual(none.notOnBase, ["Palantir", "Visa"]);
+  assert.deepEqual(none.notOnBase, ["Disney", "Visa"]);
   // what you say no to is not a wish, so it is not reported
-  assert.deepEqual(parseThesis("big tech, no palantir").notOnBase, []);
+  assert.deepEqual(parseThesis("big tech, no disney").notOnBase, []);
   // filler and matched words never show up as unmatched
   assert.deepEqual(parseThesis("i want some ai and cloud stocks").unmatched, []);
 });
