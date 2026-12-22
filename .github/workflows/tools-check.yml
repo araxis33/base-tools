@@ -4,7 +4,6 @@ on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
-  push: { branches: [cloud-tools-check] }
 permissions:
   contents: read
   issues: write
