@@ -11,7 +11,7 @@ const D = 'https://deftools.xyz/';
 const PAGES = [['Home', D], ['Radar', 'https://aero.deftools.xyz/'], ['Stock Check', D + 'stocks.html'], ['Thesis', D + 'thesis.html'],
   ['Token Check', D + 'check.html'], ['Arc', D + 'arc.html'], ['Navigator', D + 'navigator.html'], ['Directory', D + 'directory.html'],
   ['Liquid 10', D + 'liquid10.html'], ['Shield', D + 'shield.html'], ['Pool Guard', D + 'guard.html'], ['Kit', D + 'kit/'], ['Night Shift', 'https://night.deftools.xyz/']];
-PAGES.splice(0, 99, ['Test page', D + 'no-such-page.html']);
+PAGES.splice(0, 99, ['Test page', D + 'shield.html']);
 const ERR = /[^\n]*(\bNaN\b|\bundefined\b|could not (load|read|check)|did not answer|not available right now|failed to load|is unavailable)[^\n]*/i;
 const OLD_AERO = '940181a94a35a4569e4529a3cdfb74e38fd98631';
 
