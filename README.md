@@ -13,13 +13,11 @@ Live site: **https://deftools.xyz/**
 | **Thesis** | [deftools.xyz/thesis](https://deftools.xyz/thesis.html) | Write one sentence about what you believe and get a basket of tokenized stocks, priced across every pool and routed through the deepest. Stock memes filtered by real money, what you hold, and selling it. | [`thesis.html`](thesis.html), [`thesis-core.js`](thesis-core.js), [`thesis-memes.js`](thesis-memes.js) |
 | **Arc fees** | [deftools.xyz/arc](https://deftools.xyz/arc.html) | Arc prices gas in USDC, so fees are shown in dollars and cents. Live numbers, a pool check, and the 18-vs-6 decimals trap that breaks ported balance checks. | [`arc.html`](arc.html), [`arc-pool.js`](arc-pool.js) |
 | **Live token boards** | [deftools.xyz](https://deftools.xyz/#trending) | Biggest 24h losers and gainers among Base-native tokens, hand-picked blue chips, and the ten most traded stocks. Every row has a Buy button. | [`index.html`](index.html), server: [`check-worker/boards.js`](check-worker/boards.js) |
-| **Scout stats** | [deftools.xyz/scout](https://deftools.xyz/scout.html) | Public statistics of the Meme-Scout scanner, which watched every new pool on Base and Robinhood Chain. | [`scout.html`](scout.html) |
 
 Separate repositories, linked from the site:
 
 - [aero-vote-radar](https://github.com/araxis33/aero-vote-radar) — which Aerodrome pools to vote for with veAERO ([aero.deftools.xyz](https://aero.deftools.xyz))
 - [arc-contract-check](https://github.com/araxis33/arc-contract-check) — who can change a contract on Arc
-- [meme-scout](https://github.com/araxis33/meme-scout) — the Telegram bot whose token checks Token Check is built on
 
 ## Trading
 
