@@ -1,0 +1,40 @@
+name: tools check
+# Opens every tool once a day and reports what is broken in one issue. The issue closes itself when all is well again.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+  push: { branches: [cloud-tools-check] }
+permissions:
+  contents: read
+  issues: write
+concurrency: tools-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: "Tools check: something is broken"
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1
+      - name: Check
+        run: |
+          set +e
+          node scripts/tools-check.mjs > report.txt 2> error.txt
+          code=$?
+          cat report.txt error.txt
+          num=$(gh issue list --state open --author "app/github-actions" --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
+          if [ "$code" = 0 ]; then
+            if [ -n "$num" ]; then gh issue close "$num" --comment "All good again."; fi
+            exit 0
+          fi
+          if ! [ -s report.txt ]; then { echo "The check itself failed:"; tail -5 error.txt; } > report.txt; fi
+          if [ -n "$num" ]; then
+            old=$(gh issue view "$num" --json body --jq .body)
+            if [ "$old" != "$(cat report.txt)" ]; then gh issue edit "$num" --body-file report.txt && gh issue comment "$num" --body "The list changed, see above."; fi
+          else
+            gh issue create --title "$TITLE" --body-file report.txt --assignee araxis33
+          fi
