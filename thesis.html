@@ -1660,15 +1660,18 @@ function refreshHoldingsOf(account){
 
 /* Prices for the stocks this wallet holds that are no longer offered here. The Worker keeps no
    pools for them, so each is asked for on its own; with no honest pool the
-   real share's price stands in, and with neither there is no price and no sale. Either way a sale still needs a live route within QUOTE_LIMIT of it. */
+   real share's price stands in, and with neither there is no price and no sale.
+   Either way a sale still needs a live route within QUOTE_LIMIT of it. */
 function dataOf(sym){ return (state.data && state.data[sym]) || state.held[sym] || null; }
 function isRetired(t){ return ThesisCore.RETIRED.indexOf(t) > -1; }
 function loadHeld(){
   var list = (hold.rows || []).map(function(r){ return r.t; }).filter(isRetired);
   if(!list.length) return Promise.resolve();
-  return Promise.all([loadReal(list), Promise.all(list.map(function(t){ return askPools(t); }))]).then(function(all){
+  var known = list.every(function(t){ return state.mult[t.s] > 0; });
+  return Promise.all([loadReal(list), Promise.all(list.map(function(t){ return askPools(t); })), known ? null : loadMultipliers()]).then(function(all){
     all[1].forEach(function(r){
-      var real = state.real[r.t.s] * (state.mult[r.t.s] || 1), d = ThesisCore.summarisePools(r.pairs, r.t);
+      /* without the shares-per-token read, a split would make the share's price a wrong yardstick */
+      var real = state.real[r.t.s] * state.mult[r.t.s], d = ThesisCore.summarisePools(r.pairs, r.t);
       /* A dead pool quotes anything at all; the share is what the token is worth. */
       if(real > 0 && (!d || Math.abs(d.deep.price / real - 1) * 100 > GAP_CLOSED)) d = noPool(r.t, real, "real share");
       state.held[r.t.s] = d;
