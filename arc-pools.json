@@ -1,85 +1,101 @@
 {
- "at": "2026-12-22T12:49:23.546Z",
- "fromBlock": 37528386,
- "toBlock": 37701186,
+ "at": "2026-12-23T12:28:04.252Z",
+ "fromBlock": 37698626,
+ "toBlock": 37871426,
  "v4": {
-  "pools": 187,
-  "swaps": 5897,
-  "trapPools": 9,
+  "pools": 231,
+  "swaps": 8495,
+  "trapPools": 11,
   "trapSwaps": 13
  },
  "traps": [
   {
-   "pool": "0x80137cca2b41d03bf869f320721cee54df16d881d3286f7b78bd2ca282b6d3f3",
-   "swaps": 4,
-   "feePct": 78.4374,
-   "pair": "ASTOCK/USDC",
-   "token": "0x4C9b47Dbd5933aa4574B2c27F82419E4DBBD0222",
-   "url": "https://dexscreener.com/arc/0x80137cca2b41d03bf869f320721cee54df16d881d3286f7b78bd2ca282b6d3f3"
-  },
-  {
-   "pool": "0xa22869a76e3280d90815f86109cf2cb6ca9a759507475c844cd7e05be02536ba",
-   "swaps": 2,
-   "feePct": 70.03,
-   "pair": "ASTOCK/USDC",
-   "token": "0x4C9b47Dbd5933aa4574B2c27F82419E4DBBD0222",
-   "url": "https://dexscreener.com/arc/0xa22869a76e3280d90815f86109cf2cb6ca9a759507475c844cd7e05be02536ba"
-  },
-  {
-   "pool": "0x89eb43b1cd342c8c357eb5de6f524167d5711dd2161b16ac61893600de6a64a8",
-   "swaps": 1,
-   "feePct": 95.005,
-   "pair": "TOLLY/USDC",
-   "token": "0xAD00F34872d1E184f96f38551ea322d7e49336F3",
-   "url": "https://dexscreener.com/arc/0x89eb43b1cd342c8c357eb5de6f524167d5711dd2161b16ac61893600de6a64a8"
-  },
-  {
-   "pool": "0x84f201bf4f475f00417e7eca501a0d462506e13de8eb8b757af11d84431e59c1",
-   "swaps": 1,
-   "feePct": 68.032,
-   "pair": "BOA/USDC",
-   "token": "0x081ECc06aA4b0cF351455109269efff044764E94",
-   "url": "https://dexscreener.com/arc/0x84f201bf4f475f00417e7eca501a0d462506e13de8eb8b757af11d84431e59c1"
-  },
-  {
-   "pool": "0xa28eb4350b55caed5029fe9d0c8c9fad9f650d6458f9833fc649786747490ab2",
-   "swaps": 1,
-   "feePct": 66.034,
-   "pair": "BTC/USDC",
-   "token": "0x30ed6a37665c50f799125923185B0FC171d36F0C",
-   "url": "https://dexscreener.com/arc/0xa28eb4350b55caed5029fe9d0c8c9fad9f650d6458f9833fc649786747490ab2"
-  },
-  {
    "pool": "0x84a1392d8a022550f07bcf6104bd255707fcf5290090b7ba4ae47407154f60a5",
-   "swaps": 1,
+   "swaps": 2,
    "feePct": 90.2098,
    "pair": "ARCBAT/USDC",
    "token": "0xbE0CaD585Ea2D13DE2f4E36376be755C0AfD8B97",
    "url": "https://dexscreener.com/arc/0x84a1392d8a022550f07bcf6104bd255707fcf5290090b7ba4ae47407154f60a5"
   },
   {
-   "pool": "0x8175a74a69faa2b2ba90527a686bfa4e8ebb5e14b100b866ea117f2230fc9125",
-   "swaps": 1,
-   "feePct": 90.01,
-   "pair": "ACAT/USDC",
-   "token": "0xf80457274Fa646C7A8E0942d48Be703864ef3D01",
-   "url": "https://dexscreener.com/arc/0x8175a74a69faa2b2ba90527a686bfa4e8ebb5e14b100b866ea117f2230fc9125"
+   "pool": "0x270c41214b8d9233ed964e05d649305a53d327e22bca9087a331dd136fedf0a7",
+   "swaps": 2,
+   "feePct": 85.015,
+   "pair": "ARCBAT/USDC",
+   "token": "0xbE0CaD585Ea2D13DE2f4E36376be755C0AfD8B97",
+   "url": "https://dexscreener.com/arc/0x270c41214b8d9233ed964e05d649305a53d327e22bca9087a331dd136fedf0a7"
   },
   {
-   "pool": "0xb862ff2220bc2b9d92356a21b682517930d42c5373ae7481c991474dfcad0298",
+   "pool": "0x2ba6fe4bbeda33035932e71401229423a33f134c9964fa13e3beaebf49e45a44",
    "swaps": 1,
-   "feePct": 90.01,
-   "pair": "ATC/USDC",
-   "token": "0xD794cE63002C4Ae9DA4f373f1ecb856187b7A375",
-   "url": "https://dexscreener.com/arc/0xb862ff2220bc2b9d92356a21b682517930d42c5373ae7481c991474dfcad0298"
+   "feePct": 50.05,
+   "pair": "JERK/USDC",
+   "token": "0x1AdE5e4A5b6a6863994fEe844ACAc1f5a59769d2",
+   "url": "https://dexscreener.com/arc/0x2ba6fe4bbeda33035932e71401229423a33f134c9964fa13e3beaebf49e45a44"
   },
   {
-   "pool": "0x6f9b675e5a57f9099c0f5d86b04c46bb2a2bb602f7c6127fec8c5aaef08e44ed",
+   "pool": "0x7192b3ab3e13831dc70941da2a0d99145f7657b0083302715bf9303b5d812fa5",
    "swaps": 1,
-   "feePct": 80.0176,
-   "pair": "GVC/USDC",
-   "token": "0x7d349BB801E1CF9543A587D2274De2E174429fC0",
-   "url": "https://dexscreener.com/arc/0x6f9b675e5a57f9099c0f5d86b04c46bb2a2bb602f7c6127fec8c5aaef08e44ed"
+   "feePct": 79.021,
+   "pair": "ARCBAT/USDC",
+   "token": "0xbE0CaD585Ea2D13DE2f4E36376be755C0AfD8B97",
+   "url": "https://dexscreener.com/arc/0x7192b3ab3e13831dc70941da2a0d99145f7657b0083302715bf9303b5d812fa5"
+  },
+  {
+   "pool": "0x59fcb4a5a47736e801eb1e57b6392fafd82d27bd9b7abdcf967c1293c3abdd43",
+   "swaps": 1,
+   "feePct": 60.04,
+   "pair": "ARCBAT/USDC",
+   "token": "0xbE0CaD585Ea2D13DE2f4E36376be755C0AfD8B97",
+   "url": "https://dexscreener.com/arc/0x59fcb4a5a47736e801eb1e57b6392fafd82d27bd9b7abdcf967c1293c3abdd43"
+  },
+  {
+   "pool": "0xb163716063ed8c2eb8e59801c433ed0854b3f1bc453ae4ddf131cb64dae09fb7",
+   "swaps": 1,
+   "feePct": 79.021,
+   "pair": "ARCX10/USDC",
+   "token": "0x12cE1F970722ca6e08364b60099b3d25c09b5434",
+   "url": "https://dexscreener.com/arc/0xb163716063ed8c2eb8e59801c433ed0854b3f1bc453ae4ddf131cb64dae09fb7"
+  },
+  {
+   "pool": "0xa639b448e66460f7bc871e37c4f4b5cdce689c35ad19a690b14b8ac081609009",
+   "swaps": 1,
+   "feePct": 90.01,
+   "pair": "ELLIPSE/USDC",
+   "token": "0x86F7424C3e1EBb3F42e1E687468e36D5f2A1222E",
+   "url": "https://dexscreener.com/arc/0xa639b448e66460f7bc871e37c4f4b5cdce689c35ad19a690b14b8ac081609009"
+  },
+  {
+   "pool": "0x34277782067874f56c0dff2c02ac780b49020f1c4f652b182bab223d2a6c3733",
+   "swaps": 1,
+   "feePct": 79.021,
+   "pair": "bCRCL/USDC",
+   "token": "0x8F2c1979b852043f6fe5ae7Eb4eC6b896aE7E30B",
+   "url": "https://dexscreener.com/arc/0x34277782067874f56c0dff2c02ac780b49020f1c4f652b182bab223d2a6c3733"
+  },
+  {
+   "pool": "0x24c749d9f6558b3c2fec1b6366340425ff8d4310fbe8c4e932daf95e1ce3540e",
+   "swaps": 1,
+   "feePct": 79.021,
+   "pair": "ELLIPSE/USDC",
+   "token": "0x86F7424C3e1EBb3F42e1E687468e36D5f2A1222E",
+   "url": "https://dexscreener.com/arc/0x24c749d9f6558b3c2fec1b6366340425ff8d4310fbe8c4e932daf95e1ce3540e"
+  },
+  {
+   "pool": "0x6cc255dc66e2fb6340e69e53382e5d7cb6b98459a0e4da1b2f3f05dbfb5b8d5d",
+   "swaps": 1,
+   "feePct": 75.025,
+   "pair": "ELLIPSE/USDC",
+   "token": "0x86F7424C3e1EBb3F42e1E687468e36D5f2A1222E",
+   "url": "https://dexscreener.com/arc/0x6cc255dc66e2fb6340e69e53382e5d7cb6b98459a0e4da1b2f3f05dbfb5b8d5d"
+  },
+  {
+   "pool": "0x3195a9890d212e8449efb2728e9ef4942b16521f40cc11337d6bf6385400d388",
+   "swaps": 1,
+   "feePct": 95.9631,
+   "pair": "bCRCL/EURC",
+   "token": "0x8F2c1979b852043f6fe5ae7Eb4eC6b896aE7E30B",
+   "url": "https://dexscreener.com/arc/0x3195a9890d212e8449efb2728e9ef4942b16521f40cc11337d6bf6385400d388"
   }
  ],
  "copies": [
@@ -89,9 +105,9 @@
    "name": "UpSideDownCat",
    "copyOf": "USDC",
    "real": "0x3600000000000000000000000000000000000000",
-   "shownUsd": 29949,
-   "realUsd": 13696,
-   "trades24h": 25
+   "shownUsd": 33498,
+   "realUsd": 15468,
+   "trades24h": 121
   }
  ]
 }
