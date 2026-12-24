@@ -1,10 +1,10 @@
 # Coinbase stock tokens on Base: which have a real market
 
-This snapshot compares $1,000 round trips for Coinbase stock tokens on Base and is refreshed about every 15 minutes. Run time: 2026-12-24T07:16:51.332Z. US regular market at feed generation: closed. A $1,000 buy-then-sell round trip losing 5% or more means no real market. Do not buy those tokens.
+This snapshot compares $1,000 round trips for Coinbase stock tokens on Base and is refreshed about every 15 minutes. Run time: 2026-12-24T07:31:51.443Z. US regular market at feed generation: closed. A $1,000 buy-then-sell round trip losing 5% or more means no real market. Do not buy those tokens.
 
-## No market right now (175)
+## No market right now (180)
 AALc — American Airlines Group Inc. — round trip loss 100.00% — 0xb2000000000000000000004feb8d277dd14b08bb
-ACHRc — Archer Aviation Inc. — round trip loss 99.99% — 0xb2000000000000000000008a494d531d88cf55d6
+ACHRc — Archer Aviation Inc. — round trip loss 13.99% — 0xb2000000000000000000008a494d531d88cf55d6
 ADIc — Analog Devices, Inc. — round trip loss 99.99% — 0xb200000000000000000000c33e458d1f892a7917
 AEOc — American Eagle Outfitters, Inc. — round trip loss 99.99% — 0xb2000000000000000000006064f8ec027f042294
 AFRMc — Affirm Holdings, Inc. — round trip loss 99.99% — 0xb200000000000000000000896d4cf2f1866d9bce
@@ -16,9 +16,10 @@ AMGNc — Amgen Inc. — round trip loss 99.99% — 0xb20000000000000000000049d3
 AMKRc — Amkor Technology, Inc. — round trip loss 100.00% — 0xb2000000000000000000002c8b0e3d7ff26f81a0
 ANETc — Arista Networks, Inc. — round trip loss 100.00% — 0xb200000000000000000000e71d4e45d1421251cb
 ANFc — Abercrombie & Fitch Co. — round trip loss 99.99% — 0xb20000000000000000000019641b253b3e2c8a24
-APLDc — Applied Digital Corporation — round trip loss 13.99% — 0xb2000000000000000000007cbdf8fa3861e51721
+APLDc — Applied Digital Corporation — round trip loss 100.00% — 0xb2000000000000000000007cbdf8fa3861e51721
 APPc — AppLovin Corporation — round trip loss 99.93% — 0xb20000000000000000000006f910a0e7bbd3c168
 ARMc — Arm Holdings plc — round trip loss 53.79% — 0xb20000000000000000000026215d755356e5043f
+ASTSc — AST SpaceMobile, Inc. — round trip loss 95.45% — 0xb200000000000000000000b1a29cf17a1819288a
 AXONc — Axon Enterprise, Inc. — round trip loss 99.99% — 0xb2000000000000000000004cc3e96ceb78541d33
 BAc — The Boeing Company — round trip loss 99.99% — 0xb200000000000000000000fd10d35a781efb5c2f
 BALLc — Ball Corporation — round trip loss 99.99% — 0xb200000000000000000000747bffa52fe2c2510b
@@ -61,7 +62,7 @@ Fc — Ford Motor Company — round trip loss 100.00% — 0xb2000000000000000000
 FIGc — Figma, Inc. — round trip loss 99.99% — 0xb2000000000000000000003fa80315bfd87efed8
 FIGRc — Figure Technology Solutions, Inc. — round trip loss 99.99% — 0xb2000000000000000000005a41bef59807119850
 FIZZc — National Beverage Corp. — round trip loss 100.00% — 0xb200000000000000000000ee6fd7de967ea1a0dc
-FLNCc — Fluence Energy, Inc. — round trip loss 13.96% — 0xb200000000000000000000695b10dd3e1b0ea070
+FLNCc — Fluence Energy, Inc. — round trip loss 100.00% — 0xb200000000000000000000695b10dd3e1b0ea070
 FLYc — Firefly Aerospace Inc. — round trip loss 99.99% — 0xb2000000000000000000004fc7a0c25178a0d633
 FSLRc — First Solar, Inc. — round trip loss 99.99% — 0xb200000000000000000000b096f2f6021ac39617
 FUNc — Six Flags Entertainment Corporation — round trip loss 100.00% — 0xb2000000000000000000000199ae48796c61909e
@@ -100,7 +101,7 @@ MPc — MP Materials Corp. — round trip loss 100.00% — 0xb200000000000000000
 MRKc — Merck & Co., Inc. — round trip loss 99.99% — 0xb200000000000000000000241fe94fe97fcbf034
 NDSNc — Nordson Corporation — round trip loss 100.00% — 0xb2000000000000000000005b1e5ad3c6aeabeddd
 NEMc — Newmont Corporation — round trip loss 100.00% — 0xb2000000000000000000003aa0410688baf4da88
-NIOc — NIO Inc. — round trip loss 48.36% — 0xb2000000000000000000002d2b5dc53c61f1ba06
+NIOc — NIO Inc. — round trip loss 47.36% — 0xb2000000000000000000002d2b5dc53c61f1ba06
 NOKc — Nokia Corporation — round trip loss 44.86% — 0xb2000000000000000000005ac674f707e357409c
 NTLAc — Intellia Therapeutics, Inc. — round trip loss 100.00% — 0xb20000000000000000000054a4a3659b55272125
 NVAXc — Novavax Inc — round trip loss 99.29% — 0xb200000000000000000000c597c476fcf9aed3a8
@@ -113,6 +114,7 @@ OUSTc — Ouster, Inc. — round trip loss 100.00% — 0xb2000000000000000000003
 PATHc — UiPath, Inc. — round trip loss 100.00% — 0xb2000000000000000000006d02167c4864e72bd2
 PDDc — PDD Holdings Inc. — round trip loss 76.19% — 0xb200000000000000000000c8a7223510467d8563
 PFEc — Pfizer Inc — round trip loss 95.89% — 0xb20000000000000000000018fe7ec7d6dfeeb528
+PLc — Planet Labs PBC — round trip loss 100.00% — 0xb200000000000000000000cb6b2f4e33f0471556
 PLNTc — Planet Fitness, Inc. — round trip loss 99.99% — 0xb20000000000000000000011b20aebe0bd567f1c
 PLUGc — Plug Power Inc. — round trip loss 99.99% — 0xb200000000000000000000c6dbae193c95c4e056
 PMc — Philip Morris International Inc. — round trip loss 98.06% — 0xb2000000000000000000008fc2a8c23cf5937b66
@@ -129,12 +131,14 @@ QSc — QuantumScape Corporation — round trip loss 100.00% — 0xb200000000000
 QUBTc — Quantum Computing Inc. — round trip loss 77.66% — 0xb200000000000000000000ca425ab42e07c35bc3
 QXOc — QXO, Inc. — round trip loss 100.00% — 0xb2000000000000000000000cd31253817b36f88a
 RBLXc — Roblox Corporation — round trip loss 68.17% — 0xb2000000000000000000005bd7ae89b9e6189bb5
+RDDTc — Reddit, Inc. — round trip loss 55.39% — 0xb20000000000000000000066242d4067724cb7a1
 REGNc — Regeneron Pharmaceuticals, Inc. — round trip loss 99.99% — 0xb2000000000000000000006377b3c06a3e3e9ae5
 RIOTc — Riot Platforms, Inc. — round trip loss 99.99% — 0xb200000000000000000000bd0c7627b663c581a6
 RKTc — Rocket Companies, Inc. — round trip loss 100.00% — 0xb200000000000000000000000d3176ee4af1102d
 ROKc — Rockwell Automation, Inc. — round trip loss 99.99% — 0xb200000000000000000000252c42b75f49dacf59
 RTXc — RTX Corporation — round trip loss 100.00% — 0xb200000000000000000000e6eb8a05d09d73dad5
 RUMc — RUM Group Inc. — round trip loss 100.00% — 0xb2000000000000000000000f28146eb28ea2835b
+RUNc — Sunrun Inc. — round trip loss 99.99% — 0xb200000000000000000000b1b9200405fb52a8cf
 RXRXc — Recursion Pharmaceuticals, Inc. — round trip loss 99.99% — 0xb200000000000000000000501ef81f911eb57656
 SANc — Banco Santander, S.A. — round trip loss 89.49% — 0xb20000000000000000000017bb66e9301e913a99
 SAPc — SAP SE — round trip loss 89.85% — 0xb200000000000000000000da6f64c306234127e0
@@ -146,6 +150,7 @@ SMCIc — Super Micro Computer, Inc. — round trip loss 13.97% — 0xb200000000
 SMPLc — The Simply Good Foods Company — round trip loss 100.00% — 0xb2000000000000000000001409f816682b7772b7
 SNAPc — Snap Inc. — round trip loss 100.00% — 0xb2000000000000000000003f265ab1f74dd89ac0
 SONYc — Sony Group Corporation — round trip loss 5.44% — 0xb200000000000000000000a26326a922ffa87f6c
+SOUNc — SoundHound AI, Inc. — round trip loss 99.15% — 0xb2000000000000000000002137743d4a01fe4e88
 SRPTc — Sarepta Therapeutics, Inc. — round trip loss 100.00% — 0xb200000000000000000000964b7f3f335d7e70b5
 STZc — Constellation Brands, Inc. — round trip loss 100.00% — 0xb2000000000000000000001ac12227a8ae0ef3ac
 SWBIc — Smith & Wesson Brands, Inc. — round trip loss 100.00% — 0xb2000000000000000000003fe90a64263b7f9e74
@@ -190,70 +195,65 @@ SGOVc — iShares 0-3 Month Treasury Bond ETF — no buy route — 0xb2000000000
 SLVc — iShares Silver Trust — no buy route — 0xb2000000000000000000007a1715f7c6cba6a3d9
 WWc — WW International, Inc. — no buy route — 0xb20000000000000000000089221e238277d52515
 
-## Tradable (63), cheapest round trip first
-SPCXc — Space Exploration Technologies Corp. — round trip loss 0.01% — price on Base vs real share gap +0.74% — 0xb2000000000000000000007b9fcbd005511acbd5
-NVDAc — NVIDIA Corporation — round trip loss 0.01% — price on Base vs real share gap -0.36% — 0xb20000000000000000000078ee7ce2fe4908108c
-METAc — Meta Platforms Inc. — round trip loss 0.02% — price on Base vs real share gap +0.26% — 0xb2000000000000000000008bc8786b856e61707c
+## Tradable (58), cheapest round trip first
 AMZNc — Amazon.com Inc. — round trip loss 0.02% — price on Base vs real share gap +0.32% — 0xb200000000000000000000d9192b6b456483c2e8
-GOOGLc — Alphabet Inc. — round trip loss 0.02% — price on Base vs real share gap +0.02% — 0xb2000000000000000000002d0ba3164cc74f58b7
-TSLAc — Tesla Inc. — round trip loss 0.02% — price on Base vs real share gap +0.22% — 0xb2000000000000000000001e800a7f5189430cd0
-MSFTc — Microsoft Corporation — round trip loss 0.02% — price on Base vs real share gap +0.58% — 0xb200000000000000000000ab99cfa739e253872b
-MUc — Micron Technology Inc. — round trip loss 0.03% — price on Base vs real share gap -0.68% — 0xb200000000000000000000fd2f87532b90095211
-AAPLc — Apple Inc. — round trip loss 0.03% — price on Base vs real share gap +0.22% — 0xb200000000000000000000c2e324d24d7eecd1fb
+GOOGLc — Alphabet Inc. — round trip loss 0.02% — price on Base vs real share gap +0.03% — 0xb2000000000000000000002d0ba3164cc74f58b7
+SPCXc — Space Exploration Technologies Corp. — round trip loss 0.03% — price on Base vs real share gap +0.78% — 0xb2000000000000000000007b9fcbd005511acbd5
+METAc — Meta Platforms Inc. — round trip loss 0.03% — price on Base vs real share gap +0.27% — 0xb2000000000000000000008bc8786b856e61707c
 IVVc — iShares Core S&P 500 ETF — round trip loss 0.04% — price on Base vs real share gap +0.23% — 0xb200000000000000000000edd89a22daa6fc7810
 TTWOc — Take-Two Interactive Software, Inc. — round trip loss 0.04% — price on Base vs real share gap +0.19% — 0xb200000000000000000000f720c26062bc3067da
-SNDKc — Sandisk Corporation — round trip loss 0.04% — price on Base vs real share gap -1.30% (price off the real share) — x8 shares — 0xb200000000000000000000397293cb8cda9a10c5
+MUc — Micron Technology Inc. — round trip loss 0.04% — price on Base vs real share gap -0.62% — 0xb200000000000000000000fd2f87532b90095211
+AAPLc — Apple Inc. — round trip loss 0.04% — price on Base vs real share gap +0.25% — 0xb200000000000000000000c2e324d24d7eecd1fb
 PLTRc — Palantir Technologies Inc. — round trip loss 0.04% — price on Base vs real share gap -0.33% — 0xb2000000000000000000007d16372840df4dabbe
-NFLXc — Netflix Inc — round trip loss 0.05% — price on Base vs real share gap +0.41% — 0xb20000000000000000000058b8c947e44011dfe6
-ORCLc — Oracle Corporation — round trip loss 0.06% — price on Base vs real share gap +0.77% — 0xb200000000000000000000347afba223d7b6b63c
-MSTRc — Strategy Inc. — round trip loss 0.07% — price on Base vs real share gap +1.62% (price off the real share) — 0xb2000000000000000000004884b426556b92883d
-SOXXc — iShares Semiconductor ETF — round trip loss 0.07% — price on Base vs real share gap -0.29% — 0xb200000000000000000000efd976d1442314ec82
+NFLXc — Netflix Inc — round trip loss 0.05% — price on Base vs real share gap +0.42% — 0xb20000000000000000000058b8c947e44011dfe6
+SNDKc — Sandisk Corporation — round trip loss 0.05% — price on Base vs real share gap -1.21% (price off the real share) — x8 shares — 0xb200000000000000000000397293cb8cda9a10c5
+MSFTc — Microsoft Corporation — round trip loss 0.06% — price on Base vs real share gap +0.64% — 0xb200000000000000000000ab99cfa739e253872b
+ANTc — Anthropic, PBC — round trip loss 0.07% — price on Base vs real share gap +1.09% (price off the real share) — 0xb20000000000000000000016e38fd364d271ba28
+AMDc — Advanced Micro Devices, Inc. — round trip loss 0.07% — price on Base vs real share gap -0.33% — 0xb2000000000000000000000d8ce462e99ee7a47b
+ORCLc — Oracle Corporation — round trip loss 0.07% — price on Base vs real share gap +0.82% — 0xb200000000000000000000347afba223d7b6b63c
+TSLAc — Tesla Inc. — round trip loss 0.08% — price on Base vs real share gap +0.18% — 0xb2000000000000000000001e800a7f5189430cd0
 IQQc — iShares Nasdaq 100 ETF — round trip loss 0.08% — price on Base vs real share gap -0.05% — 0xb20000000000000000000054e32549296d805cb2
-AMDc — Advanced Micro Devices, Inc. — round trip loss 0.08% — price on Base vs real share gap -0.41% — 0xb2000000000000000000000d8ce462e99ee7a47b
-ANTc — Anthropic, PBC — round trip loss 0.08% — price on Base vs real share gap +1.23% (price off the real share) — 0xb20000000000000000000016e38fd364d271ba28
-HOODc — Robinhood Markets, Inc. — round trip loss 0.08% — price on Base vs real share gap +1.09% (price off the real share) — 0xb2000000000000000000006f944897540579d3f2
 HIMSc — Hims & Hers Health, Inc. — round trip loss 0.08% — price on Base vs real share gap -0.20% — 0xb20000000000000000000043a599976181bcf336
-MRNAc — Moderna, Inc. — round trip loss 0.12% — price on Base vs real share gap -0.21% — 0xb200000000000000000000e215e9b76ecba02468
-INTCc — Intel Corporation — round trip loss 0.13% — price on Base vs real share gap -0.71% — 0xb2000000000000000000004aff16039ba04bdfbc
-AVGOc — Broadcom Inc. — round trip loss 0.14% — price on Base vs real share gap -0.17% — 0xb200000000000000000000fc737aea6196ab5a4c
-BEc — Bloom Energy Corporation — round trip loss 0.15% — price on Base vs real share gap -0.54% — 0xb20000000000000000000016f9dfe862feba122b
-MRVLc — Marvell Technology, Inc. — round trip loss 0.16% — price on Base vs real share gap -0.49% — 0xb200000000000000000000ec3c4c7395cc609813
-CRCLc — Circle Internet Group Inc. — round trip loss 0.17% — price on Base vs real share gap +1.39% (price off the real share) — 0xb20000000000000000000019f6e7c675b73c2e4d
+MSTRc — Strategy Inc. — round trip loss 0.09% — price on Base vs real share gap +1.84% (price off the real share) — 0xb2000000000000000000004884b426556b92883d
+SOXXc — iShares Semiconductor ETF — round trip loss 0.09% — price on Base vs real share gap -0.29% — 0xb200000000000000000000efd976d1442314ec82
+HOODc — Robinhood Markets, Inc. — round trip loss 0.11% — price on Base vs real share gap +1.23% (price off the real share) — 0xb2000000000000000000006f944897540579d3f2
+INTCc — Intel Corporation — round trip loss 0.13% — price on Base vs real share gap -0.59% — 0xb2000000000000000000004aff16039ba04bdfbc
+CRCLc — Circle Internet Group Inc. — round trip loss 0.13% — price on Base vs real share gap +1.59% (price off the real share) — 0xb20000000000000000000019f6e7c675b73c2e4d
+BEc — Bloom Energy Corporation — round trip loss 0.13% — price on Base vs real share gap -0.49% — 0xb20000000000000000000016f9dfe862feba122b
+AVGOc — Broadcom Inc. — round trip loss 0.14% — price on Base vs real share gap -0.10% — 0xb200000000000000000000fc737aea6196ab5a4c
+NVDAc — NVIDIA Corporation — round trip loss 0.14% — price on Base vs real share gap -0.08% — 0xb20000000000000000000078ee7ce2fe4908108c
+MRNAc — Moderna, Inc. — round trip loss 0.14% — price on Base vs real share gap -0.20% — 0xb200000000000000000000e215e9b76ecba02468
+MRVLc — Marvell Technology, Inc. — round trip loss 0.17% — price on Base vs real share gap -0.47% — 0xb200000000000000000000ec3c4c7395cc609813
 BRK.Bc — Berkshire Hathaway Inc. Class B — round trip loss 0.19% — price on Base vs real share gap +0.37% — 0xb20000000000000000000024170488e788cbbcb4
-LITEc — Lumentum Holdings Inc — round trip loss 0.20% — price on Base vs real share gap -0.19% — 0xb200000000000000000000eda6c2c6f11e0f838f
+GMEc — GameStop Corp. — round trip loss 0.19% — price on Base vs real share gap +0.17% — 0xb2000000000000000000007790ed6e48e06ed935
 KOc — The Coca-Cola Company — round trip loss 0.20% — price on Base vs real share gap +0.40% — 0xb200000000000000000000ffef181db6dc5ed6a3
 ADBEc — Adobe Inc. — round trip loss 0.20% — price on Base vs real share gap +0.24% — 0xb20000000000000000000034533ed3961f222cd4
-SNOWc — Snowflake Inc. — round trip loss 0.20% — price on Base vs real share gap +0.34% — 0xb2000000000000000000004acdc9a922fcfbcc7f
-GMEc — GameStop Corp. — round trip loss 0.20% — price on Base vs real share gap +0.43% — 0xb2000000000000000000007790ed6e48e06ed935
+LITEc — Lumentum Holdings Inc — round trip loss 0.20% — price on Base vs real share gap -0.00% — 0xb200000000000000000000eda6c2c6f11e0f838f
 NOWc — ServiceNow, Inc. — round trip loss 0.20% — price on Base vs real share gap +0.58% — 0xb20000000000000000000082cd2c7801305808df
 LLYc — Eli Lilly & Co — round trip loss 0.22% — price on Base vs real share gap +0.68% — 0xb200000000000000000000f1a0f91e34892e4718
-CRWVc — CoreWeave, Inc. — round trip loss 0.26% — price on Base vs real share gap -0.29% — 0xb200000000000000000000f111184a74720787e6
-SKHYc — SK hynix Inc. — round trip loss 0.30% — price on Base vs real share gap -1.21% (price off the real share) — 0xb200000000000000000000187f7071d6e321a7d2
+CRWVc — CoreWeave, Inc. — round trip loss 0.26% — price on Base vs real share gap +0.03% — 0xb200000000000000000000f111184a74720787e6
+SKHYc — SK hynix Inc. — round trip loss 0.29% — price on Base vs real share gap -1.15% (price off the real share) — 0xb200000000000000000000187f7071d6e321a7d2
 MCDc — McDonald's Corporation — round trip loss 0.38% — price on Base vs real share gap +0.49% — 0xb200000000000000000000d2f4cf2f7debb244bb
+SNOWc — Snowflake Inc. — round trip loss 0.58% — price on Base vs real share gap +0.61% — 0xb2000000000000000000004acdc9a922fcfbcc7f
 UBERc — Uber Technologies, Inc. — round trip loss 0.60% — price on Base vs real share gap +0.58% — 0xb200000000000000000000cae20cb1446462e24c
 WDCc — Western Digital Corporation — round trip loss 0.69% — price on Base vs real share gap -0.20% — 0xb2000000000000000000008fde21a1f5c69fec0b
 AAOIc — Applied Optoelectronics Inc — round trip loss 0.71% — price on Base vs real share gap -0.71% — 0xb200000000000000000000cf36d05963a3e2205c
 RDWc — Redwire Corporation — round trip loss 1.96% — price on Base vs real share gap +1.32% (price off the real share) — 0xb200000000000000000000cd7dfaef0423f1f103
 CIFRc — Cipher Digital Inc. — round trip loss 1.99% — price on Base vs real share gap +0.50% — 0xb200000000000000000000690275843b6e246286
 LUNRc — Intuitive Machines, Inc. — round trip loss 2.01% — price on Base vs real share gap +1.22% (price off the real share) — 0xb200000000000000000000674e1325dbdf06b309
-RUNc — Sunrun Inc. — round trip loss 2.02% — price on Base vs real share gap +1.20% (price off the real share) — 0xb200000000000000000000b1b9200405fb52a8cf
-OKLOc — Oklo Inc. — round trip loss 2.02% — price on Base vs real share gap +0.80% — 0xb2000000000000000000009188edfd2fcc8cc81e
-SMRc — NuScale Power Corporation — round trip loss 2.02% — price on Base vs real share gap +1.09% (price off the real share) — 0xb200000000000000000000978546fe604b8dcbc6
-PLc — Planet Labs PBC — round trip loss 2.04% — price on Base vs real share gap +1.22% (price off the real share) — 0xb200000000000000000000cb6b2f4e33f0471556
+OKLOc — Oklo Inc. — round trip loss 2.02% — price on Base vs real share gap +0.79% — 0xb2000000000000000000009188edfd2fcc8cc81e
+SMRc — NuScale Power Corporation — round trip loss 2.02% — price on Base vs real share gap +1.08% (price off the real share) — 0xb200000000000000000000978546fe604b8dcbc6
 RGTIc — Rigetti Computing, Inc. — round trip loss 2.04% — price on Base vs real share gap +1.46% (price off the real share) — 0xb200000000000000000000c22fff2785bb27b39a
 IONQc — IonQ, Inc. — round trip loss 2.04% — price on Base vs real share gap +1.28% (price off the real share) — 0xb20000000000000000000058f143099d5f79b0ec
-RIVNc — Rivian Automotive, Inc. — round trip loss 2.04% — price on Base vs real share gap +1.64% (price off the real share) — 0xb2000000000000000000003e4249c65bd6c037d9
-CVNAc — Carvana Co. — round trip loss 2.04% — price on Base vs real share gap +1.27% (price off the real share) — 0xb200000000000000000000ffb10718f880a48274
-LRCXc — Lam Research Corporation — round trip loss 2.04% — price on Base vs real share gap +0.63% — 0xb20000000000000000000034975347ff1848aab9
-BACc — Bank of America Corporation — round trip loss 2.06% — price on Base vs real share gap +1.02% (price off the real share) — 0xb200000000000000000000e3e784cdf88df2959d
-Uc — Unity Software Inc. — round trip loss 2.10% — price on Base vs real share gap +0.86% — 0xb200000000000000000000902f48cba1f39149f7
-ASTSc — AST SpaceMobile, Inc. — round trip loss 2.10% — price on Base vs real share gap +1.19% (price off the real share) — 0xb200000000000000000000b1a29cf17a1819288a
-AURc — Aurora Innovation, Inc. — round trip loss 2.11% — price on Base vs real share gap +1.06% (price off the real share) — 0xb200000000000000000000cf62d7125cc77d2f96
-SOFIc — SoFi Technologies, Inc. — round trip loss 2.11% — price on Base vs real share gap +0.87% — 0xb2000000000000000000003ef37a7c863dc1482a
-SOUNc — SoundHound AI, Inc. — round trip loss 2.13% — price on Base vs real share gap +1.65% (price off the real share) — 0xb2000000000000000000002137743d4a01fe4e88
-RDDTc — Reddit, Inc. — round trip loss 2.14% — price on Base vs real share gap +0.46% — 0xb20000000000000000000066242d4067724cb7a1
+RIVNc — Rivian Automotive, Inc. — round trip loss 2.04% — price on Base vs real share gap +1.63% (price off the real share) — 0xb2000000000000000000003e4249c65bd6c037d9
+CVNAc — Carvana Co. — round trip loss 2.04% — price on Base vs real share gap +1.26% (price off the real share) — 0xb200000000000000000000ffb10718f880a48274
+LRCXc — Lam Research Corporation — round trip loss 2.04% — price on Base vs real share gap +0.66% — 0xb20000000000000000000034975347ff1848aab9
+BACc — Bank of America Corporation — round trip loss 2.06% — price on Base vs real share gap +1.01% (price off the real share) — 0xb200000000000000000000e3e784cdf88df2959d
+Uc — Unity Software Inc. — round trip loss 2.10% — price on Base vs real share gap +0.88% — 0xb200000000000000000000902f48cba1f39149f7
+AURc — Aurora Innovation, Inc. — round trip loss 2.11% — price on Base vs real share gap +1.05% (price off the real share) — 0xb200000000000000000000cf62d7125cc77d2f96
+SOFIc — SoFi Technologies, Inc. — round trip loss 2.11% — price on Base vs real share gap +0.86% — 0xb2000000000000000000003ef37a7c863dc1482a
 TTDc — The Trade Desk, Inc. — round trip loss 2.17% — price on Base vs real share gap +1.01% (price off the real share) — 0xb2000000000000000000008baf7bb82e4c37743f
-RKLBc — Rocket Lab Corporation — round trip loss 2.26% — price on Base vs real share gap +0.80% — 0xb200000000000000000000e8e50cbbb9a3861a3c
+RKLBc — Rocket Lab Corporation — round trip loss 2.26% — price on Base vs real share gap +0.81% — 0xb200000000000000000000e8e50cbbb9a3861a3c
 
 Sources: KyberSwap quotes (excluding network gas), Coinbase token list, and Yahoo Finance share prices via the public stock feed.
 Live page: https://deftools.xyz/stocks.html
