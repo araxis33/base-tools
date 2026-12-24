@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-23T23:28:15.918Z",
- "block": 74390525,
+ "generatedAt": "2026-12-24T00:21:26.326Z",
+ "block": 74406478,
  "metrics": [
   {
    "id": "usdc",
@@ -8,22 +8,22 @@
     "usdc-ops"
    ],
    "unit": "usd",
-   "value": 4216961821.297112,
-   "change": 1.99,
-   "asOf": "2026-12-23T23:28:15.565Z",
+   "value": 4216805004.603883,
+   "change": 2.19,
+   "asOf": "2026-12-24T00:21:26.125Z",
    "en": "USDC on Base",
    "ru": "USDC на Base",
    "sources": [
     {
      "name": "USDC contract",
-     "value": 4216961821.297112
+     "value": 4216805004.603883
     },
     {
      "name": "DefiLlama",
-     "value": 4218164718.7974014
+     "value": 4220866954.6118135
     }
    ],
-   "gap": 0.03
+   "gap": 0.1
   },
   {
    "id": "eurc",
@@ -33,7 +33,7 @@
    "unit": "eur",
    "value": 46431583.802007,
    "change": 1.9,
-   "asOf": "2026-12-23T23:28:15.633Z",
+   "asOf": "2026-12-24T00:21:26.212Z",
    "en": "EURC on Base",
    "ru": "EURC на Base",
    "sources": [
@@ -56,7 +56,7 @@
    "unit": "usd",
    "value": 6963484326.93,
    "change": 15.91,
-   "asOf": "2026-12-23T23:28:15.638Z",
+   "asOf": "2026-12-24T00:21:26.216Z",
    "window": "7d",
    "en": "DEX volume on Base, 7 days",
    "ru": "Оборот обменников Base за 7 дней",
@@ -76,7 +76,7 @@
    "unit": "usd",
    "value": 4131040236,
    "change": 10.36,
-   "asOf": "2026-12-23T23:28:15.639Z",
+   "asOf": "2026-12-24T00:21:26.216Z",
    "window": "7d",
    "en": "Aero volume, 7 days",
    "ru": "Оборот Aero за 7 дней",
@@ -106,16 +106,16 @@
     "lp-tools"
    ],
    "unit": "usd",
-   "value": 215299.3652028125,
-   "change": 4.14,
-   "asOf": "2026-12-23T22:47:26.072Z",
+   "value": 216251.58180623697,
+   "change": -10.86,
+   "asOf": "2026-12-23T23:47:46.296Z",
    "window": "day",
    "en": "Fees paid to sAERO holders a day (last 96 h)",
    "ru": "Комиссии держателям sAERO в сутки (за 96 ч)",
    "sources": [
     {
      "name": "deftools radar, from the chain",
-     "value": 215299.3652028125
+     "value": 216251.58180623697
     }
    ],
    "own": true
@@ -124,7 +124,7 @@
  "held": [
   {
    "id": "stables",
-   "reason": "growthepie 4671301063.526048 vs DefiLlama 5093204235.951279"
+   "reason": "growthepie data is from 2026-12-22"
   },
   {
    "id": "tx",
