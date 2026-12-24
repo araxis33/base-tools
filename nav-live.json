@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-24T06:21:29.554Z",
- "block": 74514490,
+ "generatedAt": "2026-12-24T06:39:10.618Z",
+ "block": 74519793,
  "metrics": [
   {
    "id": "usdc",
@@ -8,22 +8,22 @@
     "usdc-ops"
    ],
    "unit": "usd",
-   "value": 4229703598.282684,
+   "value": 4229564471.781501,
    "change": 2.45,
-   "asOf": "2026-12-24T06:21:29.375Z",
+   "asOf": "2026-12-24T06:39:10.250Z",
    "en": "USDC on Base",
    "ru": "USDC на Base",
    "sources": [
     {
      "name": "USDC contract",
-     "value": 4229703598.282684
+     "value": 4229564471.781501
     },
     {
      "name": "DefiLlama",
      "value": 4233666942.6841946
     }
    ],
-   "gap": 0.09
+   "gap": 0.1
   },
   {
    "id": "eurc",
@@ -33,7 +33,7 @@
    "unit": "eur",
    "value": 46694047.3071,
    "change": 2.71,
-   "asOf": "2026-12-24T06:21:29.411Z",
+   "asOf": "2026-12-24T06:39:10.424Z",
    "en": "EURC on Base",
    "ru": "EURC на Base",
    "sources": [
@@ -56,7 +56,7 @@
    "unit": "usd",
    "value": 6852671215.489999,
    "change": 13.56,
-   "asOf": "2026-12-24T06:21:29.416Z",
+   "asOf": "2026-12-24T06:39:10.428Z",
    "window": "7d",
    "en": "DEX volume on Base, 7 days",
    "ru": "Оборот обменников Base за 7 дней",
@@ -76,7 +76,7 @@
    "unit": "usd",
    "value": 4139313072,
    "change": 11.47,
-   "asOf": "2026-12-24T06:21:29.417Z",
+   "asOf": "2026-12-24T06:39:10.428Z",
    "window": "7d",
    "en": "Aero volume, 7 days",
    "ru": "Оборот Aero за 7 дней",
