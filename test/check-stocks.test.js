@@ -54,3 +54,9 @@ test("the same failed sale is still a trap for any other token", () => {
 test("GoPlus calling an official stock a trap still counts", () => {
   assert.ok(keys(CK.assess(token({ gp: { is_honeypot: "1" }, stock: { official: "NVDAc" } })).hard).includes("honeypot"));
 });
+test("source found by one scanner is not called unpublished", () => {
+  const all = (gp) => { const a = CK.assess(token({ address: FAKE, verified: false, gp })); return JSON.stringify(a).includes('"unverified"'); };
+  assert.equal(all({ is_open_source: "1" }), false);
+  assert.equal(all({ is_open_source: "0" }), true);
+  assert.equal(all({}), true);
+});

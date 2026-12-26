@@ -592,7 +592,8 @@ const CK = (() => {
     if (flag('slippage_modifiable') && ownerLive) add(['taxChange'], 2.5);
     if (flag('cannot_sell_all')) hard.push([['cannotSellAll'], 9]);
     if (flag('is_proxy')) add(['proxy'], 0.5);
-    if (d.verified === false) add(['unverified'], 1);
+    // Blockscout misses code that Basescan and GoPlus have (a fake NVDAc, 26.12.2026): one "no" is not hidden code.
+    if (d.verified === false && String(gp.is_open_source) !== '1') add(['unverified'], 1);
     if (flag('transfer_pausable') && ownerLive) add(['pause'], 2.5);
     if (flag('personal_slippage_modifiable')) hard.push([['personalTax'], 9]);
     if (flag('trading_cooldown')) add(['cooldown'], 0.5);
