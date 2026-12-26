@@ -24,7 +24,8 @@ async function look(b, url, phone) {
     if (!r || r.status() !== 200) out.push('answered ' + (r && r.status()));
     const i = await p.evaluate((old) => ({ text: document.body.innerText, h1: !!document.querySelector('h1'), over: document.documentElement.scrollWidth - innerWidth,
       old: [...document.querySelectorAll('a')].filter((a) => a.href.toLowerCase().includes(old)).length,
-      pick: document.getElementById('arAnswerText')?.innerText || '' }), OLD_AERO);
+      pick: document.getElementById('arAnswerText')?.innerText || '', pace: document.getElementById('arPace47')?.innerText || '',
+      stocks: [...document.querySelectorAll('#tbl tbody tr')].map((t) => t.innerText) }), OLD_AERO);
     if (!i.h1 || i.text.length < 300) out.push('the page is almost empty');
     const m = i.text.match(ERR); if (m) out.push('on screen: "' + m[0].trim().slice(0, 140) + '"');
     if (i.over > 2) out.push('wider than the screen by ' + i.over + ' px');
@@ -34,6 +35,22 @@ async function look(b, url, phone) {
       const names = i.pick.split(/\s+on\s+\w+/)[0].split(/\d+% in /).slice(1).map((s) => s.replace(/(,| and)\s*$/, '').trim());
       if (!names.length) out.push('no suggestion in the headline');
       if (new Set(names).size < names.length) out.push('two pools with the same name in the suggestion');
+    }
+    // What a page claims must match what it shows: a page can open fine and still say something that stopped being true.
+    if (url.includes('aero.')) {
+      const live = JSON.parse(await get('https://aero.deftools.xyz/data/v3.json')).pace?.vsWeekly?.['47'];
+      if (!live) out.push('the scan has no figure for how often moving pays');
+      else if (Math.abs(parseFloat(i.pace) - live) > 0.03) out.push(`says moving every 47 h earns "${i.pace}", the scan counts ${live}`);
+    }
+    if (url.includes('stocks.html')) {
+      const said = i.text.match(/The (\d+) you can buy and sell without losing more than about ([\d.]+)%/);
+      if (!said) out.push('the sentence with the number of stocks is gone, update this check');
+      else {
+        if (+said[1] !== i.stocks.length) out.push(`says ${said[1]} stocks, the table has ${i.stocks.length}`);
+        // Round trip is the only percentage without a sign; borrowing reads "up to 65% · 3.7%".
+        const over = i.stocks.filter((s) => { const m = s.replace(/up to.*/s, '').match(/[+−-]?[\d.]+%/g)?.filter((x) => /^\d/.test(x)) || []; return m.length && parseFloat(m[m.length - 1]) > +said[2]; });
+        if (over.length) out.push(`a $1,000 round trip now costs more than the promised ${said[2]}%: ${over.map((s) => s.trim().split(/\s/)[0]).join(', ')}`);
+      }
     }
   } catch (e) { out.push('did not open: ' + e.message.split('\n')[0].slice(0, 120)); }
   await c.close();
