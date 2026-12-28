@@ -8,4 +8,6 @@
   <url><loc>https://deftools.xyz/navigator.html</loc><changefreq>monthly</changefreq></url>
   <url><loc>https://deftools.xyz/kit/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://deftools.xyz/llms.txt</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://deftools.xyz/markets.html</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://deftools.xyz/directory.html</loc><changefreq>daily</changefreq></url>
 </urlset>

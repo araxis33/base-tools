@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
 <meta charset="UTF-8">
-<script src="/theme.js"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Thesis · personal stock baskets on Base</title>
 <meta name="description" content="Write a one-line investment thesis, get a basket of Coinbase Tokenized Stocks on Base, and buy the whole thing in one transaction through the pool that isn't overcharging you.">
@@ -23,7 +25,7 @@
 <meta name="twitter:description" content="Type what you believe. Get a basket of Coinbase Tokenized Stocks on Base, priced live across every pool, routed to the one that isn't overcharging you.">
 <meta name="twitter:image" content="https://deftools.xyz/og-thesis-v5.png">
 
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+
 <meta name="theme-color" content="#0a0e1c">
 <style>
 :root{
@@ -269,10 +271,14 @@ tr.other td{opacity:.85}
   .savings .big{font-size:22px}
 }
 </style>
-<link rel="stylesheet" href="/wayfind.css">
+
 <link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="thesis">
 
 <header>
   <div class="wrap head-in">
@@ -286,11 +292,56 @@ tr.other td{opacity:.85}
 
 <div class="wrap">
 
-  <div class="hero">
-    <h1>Own the idea, not the index.</h1>
-    <p class="sub">Write one line about what you believe. Get a basket of Coinbase Tokenized Stocks on Base &mdash; priced live across every pool on the chain, and routed to the one that isn&rsquo;t quietly charging you <b id="hero-gap">more</b> for the same share.</p>
-    <p class="stamp" id="stamp"><span class="dot stale"></span>Loading pools&hellip;</p>
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M2 7l10-5 10 5-10 5-10-5m0 5 10 5 10-5M2 17l10 5 10-5"></path></svg>Base · Stock basket</div>
+    <h1 ><span>Thesis</span></h1>
+    <div class="dt-description">Write one sentence about what you believe. See the stocks and weights in your basket before reviewing routes.</div>
+    <div class="tab-basket">      <div class="thesis-row">
+        <input aria-label="Investment thesis" id="thesis" type="text" autocomplete="off" spellcheck="false"
+               placeholder="ai chips and cloud, no tesla">
+        <button class="btn" id="go">Build basket</button>
+      </div>
+      <div class="chips" id="chips"></div>
+</div>    <p class="stamp" id="stamp"><span class="dot stale"></span>Loading pools&hellip;</p>
+
   </div>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
 
   <div class="tabs" role="tablist" aria-label="Thesis">
     <button type="button" role="tab" data-tab="basket" aria-selected="true">Basket of stocks</button>
@@ -301,13 +352,7 @@ tr.other td{opacity:.85}
 
   <section class="tab-basket">
     <div class="panel">
-      <div class="thesis-row">
-        <input id="thesis" type="text" autocomplete="off" spellcheck="false"
-               placeholder="ai chips and cloud, no tesla">
-        <button class="btn" id="go">Build basket</button>
-      </div>
-      <div class="chips" id="chips"></div>
-      <p class="parsed" id="parsed"></p>
+<span hidden id="hero-gap"></span>      <p class="parsed" id="parsed"></p>
       <div class="amount-row">
         <label for="amount">I want to put in</label>
         <span class="money"><span>$</span><input id="amount" type="text" inputmode="decimal" value="1,000"></span>
@@ -2237,6 +2282,13 @@ function usMarketOpen(){
 }
 
 function render(debounced){
+  const total=totalWeight();
+  const positive=Object.entries(state.weights).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const rows=positive.slice(0,5).map(([sym,w])=>[sym,(w/total*100).toFixed(1)+'%']);
+  if(positive.length>5)rows.push(['Other stocks',positive.length-5]);
+  if(!positive.length)rows.push(['Weights','Build a basket first']);
+  window.dtSlip?.('Stock basket','Base',[['Budget',state.amount>0?'$'+Number(state.amount).toLocaleString('en-US'):'—'],['Stocks',positive.length]],rows,
+   'View weights ↓','#weights','Target weights · before trading costs');
   renderStamp();
   renderWeights();
   if(debounced){

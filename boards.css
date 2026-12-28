@@ -1,0 +1,667 @@
+:root{
+    --bg:#0a0e1c;
+    --bg2:#0d1226;
+    --card:#111730;
+    --card-hover:#151c3a;
+    /* Top of the X card's gradient. Was written as a literal #14192f in one
+       rule, the only colour on the page that wasn't a token. */
+    --card-lift:#14192f;
+    --border:#232c4d;
+    --border-hover:#33406b;
+    --blue:#3b6eff;
+    --blue-soft:#182252;
+    --blue-text:#7ea0ff;
+    /* --blue is a fill, not a text colour: on --bg it only reaches 4.45:1, just
+       under AA. Links that need to get brighter on hover use this instead. */
+    --blue-bright:#9db8ff;
+    --yellow:#ffcf40;
+    --text:#eef1fb;
+    --muted:#a0a9c8;
+    /* Was #5c6690, which scored 3.16:1 on --card and is used at 11-12.5px for
+       addresses, footer text and column subtitles. This is the dimmest value
+       that still clears AA (4.79:1) so the step down from --muted survives. */
+    --muted2:#7a84a8;
+    /* Ink on a filled accent, and the brightest surface. Both were written as
+       a literal #fff in six rules; #0a0e1c appeared twice where --bg was meant. */
+    --white:#fff;
+    --green:#3ddc84;
+    --red:#ff5d5d;
+    /* Radius scale, on the same 4px grid as spacing. There were nine values
+       before (3 / 5 / 8 / 10 / 11 / 14 / 18 / 999 / 50%), four of them one-offs
+       that no other element shared. */
+    --r-xs:4px;      /* swatches, inline badges, the logo image inside a tile */
+    --r-sm:8px;      /* buttons, chips, small icon tiles */
+    --r-md:12px;     /* icon tiles nested inside a card */
+    --r-lg:16px;     /* cards, boards */
+    --r-xl:20px;     /* the panel that wraps the project cards */
+    --r-pill:999px;
+    /* One transition timing for the whole page. `transition:.15s` used to be
+       written out nine times with no property named, which meant every
+       animatable property was watched, easing was the browser default, and
+       changing the feel meant editing nine rules. */
+    --ease:cubic-bezier(.4, 0, .2, 1);
+    --t:150ms var(--ease);
+    /* Type scale. There were 17 distinct sizes before, six of them half-pixel
+       values (10.5 / 11.5 / 12.5 / 13.5 / 14.5 / 16.5) that existed only
+       because a number got nudged until it looked right in one spot. Eight
+       steps, whole pixels, and every rule now picks one of them. */
+    --fs-xxs:11px;         /* tags, addresses, badges */
+    --fs-xs:12px;          /* chips, buttons, meta lines */
+    --fs-sm:14px;          /* descriptions, table rows, nav */
+    --fs-md:16px;          /* card and project titles, lead paragraphs */
+    --fs-lg:18px;          /* wordmark */
+    --fs-xl:22px;          /* section titles */
+    --fs-display-sm:32px;  /* h1 under 900px */
+    --fs-display:48px;     /* h1 */
+  }
+  /* Spacing sits on a 4px grid. Every padding, margin and gap below is a
+     multiple of 4; the single exception is the 2px vertical padding on
+     .ref-note, which is commented where it happens. Before this there were
+     7px, 9px, 10px, 11px, 13px, 14px, 15px, 18px, 22px and 26px values in the
+     mix, so nothing lined up with anything else by construction. */
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height:1.5;
+  }
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 24px;}
+
+  /* One icon set for the whole page: a 24-unit grid, stroked in currentColor at
+     a single weight. These slots used to hold emoji, which draw a different
+     picture on every platform, ignore the surrounding colour, and sat next to
+     ✓/⧉/★/↗ glyphs from three other families. */
+  .ic{
+    width:1em; height:1em; flex-shrink:0;
+    fill:none; stroke:currentColor;
+    stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+    vertical-align:-0.14em;
+  }
+  .ic-solid{fill:currentColor; stroke:none;}
+  .sprite{display:none;}
+  .trend-col-icon .ic{width:16px; height:16px;}
+
+  header{
+    border-bottom:1px solid var(--border);
+    background:rgba(10,14,28,0.9);
+    backdrop-filter:blur(8px);
+    position:sticky; top:0; z-index:50;
+  }
+  header .wrap{display:flex; align-items:center; justify-content:space-between; height:64px;}
+  .logo{display:flex; align-items:center; gap:8px; font-weight:800; font-size:var(--fs-lg); color:var(--text);}
+  .logo-mark{
+    width:32px; height:32px; border-radius:var(--r-sm);
+    background:var(--blue); color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:var(--fs-md);
+  }
+  nav{display:flex; gap:16px; font-size:var(--fs-sm); font-weight:700; color:var(--blue-text);}
+  nav a{padding:8px 0; border-bottom:2px solid transparent;}
+  nav a:hover{border-color:var(--blue);}
+  /* The tools now sit above my own projects, so the one link people arrive
+     looking for is two long sections down the page. This makes it a button
+     rather than the fourth identical word in a row. */
+  nav a.nav-cta{
+    padding:8px 16px; border-radius:var(--r-pill);
+    background:var(--blue-soft); border:1px solid var(--blue); color:var(--blue-text);
+    display:inline-flex; align-items:center; gap:8px;
+    transition:background-color var(--t), border-color var(--t), color var(--t);
+  }
+  nav a.nav-cta:hover{background:var(--blue); color:var(--white); border-color:var(--blue);}
+  nav a.nav-cta .spark{width:8px; height:8px; border-radius:50%; background:var(--yellow); flex-shrink:0;}
+
+  .hero{
+    /* Top and bottom only: a shorthand here zeroed .wrap's side padding, and on a
+       phone the headline and the token check touched the screen edge. */
+    padding-top:68px; padding-bottom:8px;
+    background:
+      radial-gradient(650px 320px at 90% -10%, rgba(59,110,255,0.16), transparent),
+      radial-gradient(500px 260px at 0% 0%, rgba(255,207,64,0.07), transparent);
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--blue-soft); border:1px solid var(--border); border-radius:var(--r-pill);
+    padding:8px 16px; font-size:var(--fs-xs); font-weight:800; color:var(--blue-text);
+    margin-bottom:24px; letter-spacing:.02em;
+  }
+  .pill .dot{width:8px; height:8px; border-radius:50%; background:var(--blue);}
+  h1{font-size:var(--fs-display); font-weight:800; line-height:1.1; letter-spacing:-0.02em; max-width:760px; color:var(--text);}
+  /* Both highlighted words in the headline share the accent. `.mark` used to be
+     yellow here, which was the one purely decorative use of that colour —
+     everywhere else yellow means "mine" (the My stack chip, the favourite
+     marker, the projects panel), so a yellow word in the headline made it read
+     as a second accent rather than as a meaning. */
+  h1 .accent{color:var(--blue-text);}
+  .sub{color:var(--muted); font-size:var(--fs-md); max-width:600px; margin-top:20px;}
+  /* 10.10.2026: the tools follow the headline directly; the token check lives in
+     its own card, so it is still one paste away without a second copy up here. */
+  .hc-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .hc-row input{flex:1 1 300px; min-width:0; background:var(--bg2); border:1px solid var(--border); color:var(--text);
+    border-radius:12px; padding:13px 14px; font-size:15px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .hc-row input:focus{outline:none; border-color:var(--blue);}
+  .hc-row button{background:var(--blue); color:#fff; border:0; border-radius:12px; padding:0 24px; min-height:48px;
+    font-family:inherit; font-size:var(--fs-md); font-weight:800; cursor:pointer;}
+  .hc-row button:hover{background:#2f5de0;}
+  @media (max-width:640px){ .hc-row button{flex:1 1 100%;} }
+  .pc-check{margin:0;}
+  .pc-check .hc-row input{flex-basis:200px;}
+
+  section{padding:32px 0;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:8px;}
+  .section-title{font-size:var(--fs-xl); font-weight:800; color:var(--text);}
+  .section-sub{color:var(--muted); font-size:var(--fs-sm); margin-top:4px;}
+  .updated{font-size:var(--fs-xs); color:var(--muted2); font-weight:600;}
+  /* The boards sell you someone else's token; this opens the one board that is
+     yours. It sits with them rather than in the header because everything it
+     does — price, sell — is the boards' own machinery pointed at your wallet. */
+  .head-side{display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .wal-open{
+    border:1px solid var(--border); background:var(--card); color:var(--blue-text);
+    border-radius:var(--r-pill); padding:7px 14px; font-family:inherit;
+    font-size:var(--fs-xs); font-weight:800; cursor:pointer; white-space:nowrap;
+    display:flex; align-items:center; gap:6px;
+    transition:background var(--t), border-color var(--t), color var(--t);
+  }
+  .wal-open:hover{border-color:var(--blue); color:var(--blue-bright);}
+  .wal-open .ic{width:13px; height:13px;}
+
+  /* trending: four boards across */
+  .trend-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:12px;}
+  /* The boards are the one part of the page that wants more width than the
+     1180px column the rest of the site reads at: at 1180 the names get cut
+     (STON…, BLUEC…). Checked 10.10.2026. */
+  .wrap-boards{max-width:1280px;}
+  .trend-col{
+    border:1px solid var(--border); border-radius:var(--r-lg); background:var(--card);
+    overflow:hidden;
+  }
+  .trend-col-head{
+    display:flex; align-items:center; gap:12px;
+    padding:16px; border-bottom:1px solid var(--border);
+  }
+  .trend-col-icon{
+    width:32px; height:32px; border-radius:var(--r-sm); display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .trend-col-icon.stock{background:rgba(59,110,255,0.15); color:var(--blue-text);}
+  .trend-col-icon.gem{background:rgba(255,207,64,0.14); color:var(--yellow);}
+  .trend-col-icon.gain{background:rgba(61,220,132,0.14); color:var(--green);}
+  .trend-col-icon.loss{background:rgba(255,93,93,0.14); color:var(--red);}
+  .trend-col-title{font-weight:800; font-size:var(--fs-sm);}
+  .trend-col-desc{font-size:var(--fs-xxs); color:var(--muted2); font-weight:600;}
+  .trend-row{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.03); font-size:var(--fs-sm);
+  }
+  .trend-row:last-child{border-bottom:none;}
+  .trend-row:hover{background:var(--card-hover);}
+  .trend-left{display:flex; align-items:center; gap:10px; min-width:0;}
+  .trend-rank{color:var(--muted2); font-weight:700; font-size:var(--fs-xs); width:16px; flex-shrink:0;}
+  .trend-logo{width:24px; height:24px; border-radius:50%; flex-shrink:0; background:var(--blue-soft); object-fit:cover;}
+  .trend-sym{font-weight:800; color:var(--text); transition:color var(--t); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .trend-sym:hover{color:var(--blue-text);}
+  .trend-addr{font-size:var(--fs-xxs); color:var(--muted2); display:flex; align-items:center; gap:4px;}
+  .trend-addr a{color:var(--muted2);}
+  .trend-addr a:hover{color:var(--blue-text);}
+  /* The icon is 12px square and the button used to be exactly that big, which
+     is an impossible target for a thumb. The padding grows the hit area to
+     28px; the matching negative margin cancels it again in the flex row, so
+     the icon does not move by a pixel. */
+  .copy-btn{
+    background:none; border:none; color:var(--muted2); cursor:pointer;
+    font-size:var(--fs-xxs); line-height:0;
+    padding:8px; margin:-8px;
+  }
+  .copy-btn .ic{width:12px; height:12px; vertical-align:middle;}
+  .copy-btn:hover{color:var(--blue-text);}
+  .copy-btn.copy-fail{color:var(--red);}
+  .trend-right{text-align:right; flex-shrink:0; display:block;}
+  .trend-right:hover .trend-price{color:var(--blue-text);}
+  /* Price and symbol are the two things a row exists to show, so they share a
+     size; the change % and the address sit a step below. */
+  .trend-price{font-weight:700; font-size:var(--fs-sm); transition:color var(--t);}
+  .trend-chg{font-size:var(--fs-xs); font-weight:800;}
+  .trend-chg.pos{color:var(--green);}
+  .trend-chg.neg{color:var(--red);}
+  /* Quiet until the row is hovered: a board is a list of prices, not a row of
+     sales pitches. On touch there is no hover, so it stays visible but muted. */
+  .buy-btn{
+    flex-shrink:0; border:1px solid var(--border); background:transparent;
+    color:var(--muted); font-size:var(--fs-xxs); font-weight:800; letter-spacing:0.02em;
+    padding:7px 10px; border-radius:999px; cursor:pointer;
+    transition:background var(--t), color var(--t), border-color var(--t);
+  }
+  .trend-row:hover .buy-btn{border-color:var(--blue); color:var(--blue-text);}
+  .buy-btn:hover, .buy-btn:focus-visible{background:var(--blue); color:var(--white); border-color:var(--blue);}
+
+  /* buy / sell dialog. The ids and classes still read `buy-`: the dialog was
+     one-way first, and renaming every selector would churn CSS that has
+     already been measured on a phone. */
+  /* display:flex on a class beats the browser's own [hidden]{display:none},
+     which left this dialog open on every page load and made its close button
+     look broken. Anything hidden stays hidden, whatever else says otherwise. */
+  [hidden]{display:none !important;}
+  .modal-back{
+    position:fixed; inset:0; z-index:100; padding:16px;
+    background:rgba(4,8,22,0.74); display:flex; align-items:center; justify-content:center;
+  }
+  .modal{
+    width:100%; max-width:400px; max-height:92vh; overflow:auto;
+    background:var(--card); border:1px solid var(--border-hover); border-radius:var(--r-lg);
+    padding:20px; display:flex; flex-direction:column; gap:14px;
+  }
+  /* A dialog arrives instead of popping in: the dim fades, the card rises a few pixels. */
+  @media(prefers-reduced-motion:no-preference){
+    .modal-back{animation:modal-fade .2s ease-out;}
+    .modal{animation:modal-rise .2s cubic-bezier(.2,0,0,1);}
+  }
+  @keyframes modal-fade{from{opacity:0;}}
+  @keyframes modal-rise{from{opacity:0; transform:translateY(8px) scale(.98);}}
+  .modal-head{display:flex; align-items:center; gap:12px;}
+  .modal-title{font-weight:800; font-size:var(--fs-md);}
+  .modal-sub{font-size:var(--fs-xxs); color:var(--muted2); font-weight:600;}
+  .modal-x{
+    margin-left:auto; background:none; border:none; color:var(--muted2);
+    font-size:var(--fs-md); cursor:pointer; padding:8px; margin-right:-8px; line-height:1;
+  }
+  .modal-x:hover{color:var(--text);}
+  /* wallet panel. Wider than the trade dialog because every row carries an
+     amount, a dollar value and a button, and narrower than the boards because
+     it is still a dialog. */
+  .modal.modal-wide{max-width:460px;}
+  .wal-chains{display:flex; gap:6px; flex-wrap:wrap;}
+  .wal-chain{
+    border:1px solid var(--border); background:transparent; color:var(--muted);
+    border-radius:var(--r-pill); padding:6px 13px; font-family:inherit;
+    font-size:var(--fs-xxs); font-weight:800; cursor:pointer;
+    transition:background var(--t), border-color var(--t), color var(--t);
+  }
+  .wal-chain:hover{border-color:var(--blue); color:var(--blue-text);}
+  .wal-chain.on{background:var(--blue); color:var(--white); border-color:var(--blue);}
+  .wal-total{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    padding:14px 16px; background:var(--bg); border:1px solid var(--border);
+    border-radius:var(--r-md);
+  }
+  .wal-total-sum{font-size:var(--fs-xl); font-weight:800; letter-spacing:-0.02em;}
+  .wal-total-label{font-size:var(--fs-xxs); color:var(--muted2); font-weight:700;}
+  .wal-list{display:flex; flex-direction:column;}
+  .wal-row{
+    display:flex; align-items:center; gap:10px; padding:10px 2px;
+    border-bottom:1px solid var(--border);
+  }
+  .wal-row:last-child{border-bottom:none;}
+  .wal-logo{width:26px; height:26px; border-radius:50%; background:var(--bg2); flex-shrink:0;}
+  .wal-id{min-width:0; flex:1;}
+  .wal-sym{font-weight:800; font-size:var(--fs-sm); display:block;}
+  /* Two tokens in this list can carry the same ticker and only one of them is
+     the real one, so the address is part of the name, not a detail. */
+  .wal-addr{font-size:var(--fs-xxs); color:var(--muted2); font-weight:600;}
+  .wal-amt{text-align:right; flex-shrink:0;}
+  .wal-usd{font-weight:800; font-size:var(--fs-sm);}
+  .wal-qty{font-size:var(--fs-xxs); color:var(--muted2); font-weight:600;}
+  .wal-sell{
+    border:1px solid var(--border); background:transparent; color:var(--red);
+    border-radius:var(--r-pill); padding:6px 14px; font-family:inherit;
+    font-size:var(--fs-xxs); font-weight:800; cursor:pointer; flex-shrink:0;
+    transition:background var(--t), border-color var(--t), color var(--t);
+  }
+  .wal-sell:hover{border-color:var(--red); background:rgba(255,93,93,0.1);}
+  .wal-gas{
+    font-size:var(--fs-xxs); color:var(--muted2); font-weight:700; flex-shrink:0;
+    padding:6px 0;
+  }
+  .wal-more{
+    border:1px dashed var(--border); background:transparent; color:var(--muted);
+    border-radius:var(--r-sm); padding:9px 0; width:100%; font-family:inherit;
+    font-size:var(--fs-xxs); font-weight:700; cursor:pointer;
+  }
+  .wal-more:hover{border-color:var(--blue); color:var(--blue-text);}
+  .wal-note{font-size:var(--fs-xxs); color:var(--muted2); line-height:1.5; margin:0;}
+  .wal-status{font-size:var(--fs-xs); color:var(--muted); font-weight:600;}
+  .wal-status.bad{color:var(--red);}
+  /* Selling is not a second dialog: same token, same router, reversed
+     direction. So it is a switch at the top of the one that already exists. */
+  .buy-tabs{
+    display:flex; gap:4px; padding:4px; background:var(--bg);
+    border:1px solid var(--border); border-radius:var(--r-pill);
+  }
+  .buy-tab{
+    flex:1; border:none; background:transparent; color:var(--muted); cursor:pointer;
+    font-family:inherit; font-size:var(--fs-xs); font-weight:800; padding:9px 0;
+    border-radius:var(--r-pill); transition:background var(--t), color var(--t);
+  }
+  .buy-tab:hover{color:var(--text);}
+  .buy-tab.on{background:var(--blue); color:var(--white);}
+  .buy-tab.on[data-mode="sell"]{background:var(--red);}
+  /* The currency is a property of the trade, not of its direction, so it sits
+     under the Buy/Sell switch and survives flipping between them. */
+  .buy-pay{display:flex; align-items:center; gap:6px;}
+  .buy-pay-label{font-size:var(--fs-xxs); color:var(--muted2); font-weight:700; margin-right:2px;}
+  .buy-pay-opt{
+    border:1px solid var(--border); background:transparent; color:var(--muted);
+    border-radius:var(--r-pill); padding:5px 12px; font-family:inherit;
+    font-size:var(--fs-xxs); font-weight:800; cursor:pointer;
+    transition:background var(--t), border-color var(--t), color var(--t);
+  }
+  .buy-pay-opt:hover:not(:disabled){border-color:var(--blue); color:var(--blue-text);}
+  .buy-pay-opt:disabled{opacity:0.35; cursor:not-allowed;}
+  .buy-pay-opt.on{background:var(--blue); border-color:var(--blue); color:var(--white);}
+  .buy-pay.sell .buy-pay-opt:hover{border-color:var(--red); color:var(--red);}
+  .buy-pay.sell .buy-pay-opt.on{background:var(--red); border-color:var(--red); color:var(--white);}
+  .buy-presets{display:flex; gap:8px;}
+  .buy-preset{
+    flex:1; border:1px solid var(--border); background:transparent; color:var(--muted);
+    border-radius:var(--r-sm); padding:8px 0; font-size:var(--fs-xs); font-weight:700; cursor:pointer;
+  }
+  .buy-preset:hover{border-color:var(--blue); color:var(--blue-text);}
+  .buy-preset.on{background:var(--blue); border-color:var(--blue); color:var(--white);}
+  .buy-presets.sell .buy-preset:hover{border-color:var(--red); color:var(--red);}
+  .buy-presets.sell .buy-preset.on{background:var(--red); border-color:var(--red); color:var(--white);}
+  /* What you actually hold, which is the number a sell dialog is really about. */
+  .buy-bal{
+    display:flex; align-items:baseline; gap:6px;
+    font-size:var(--fs-xxs); color:var(--muted2); font-weight:700;
+  }
+  .buy-bal b{color:var(--text); font-weight:800;}
+  .buy-field{
+    display:flex; align-items:center; gap:10px; border:1px solid var(--border);
+    border-radius:var(--r-md); padding:12px 14px; background:var(--bg);
+  }
+  .buy-field input{
+    flex:1; min-width:0; background:none; border:none; outline:none;
+    color:var(--text); font-size:var(--fs-md); font-weight:800; font-family:inherit;
+  }
+  .buy-unit{font-size:var(--fs-xs); font-weight:800; color:var(--muted2);}
+  .buy-quote{font-size:var(--fs-sm); color:var(--text); font-weight:700; min-height:38px;}
+  .buy-quote .dim{display:block; font-size:var(--fs-xxs); color:var(--muted2); font-weight:600; margin-top:4px;}
+  .buy-fee{font-size:var(--fs-xxs); color:var(--green); font-weight:700;}
+  .buy-cta{
+    background:var(--blue); color:var(--white); border:none; border-radius:var(--r-md);
+    padding:14px; font-size:var(--fs-sm); font-weight:800; cursor:pointer; font-family:inherit;
+  }
+  .buy-cta:disabled{opacity:0.5; cursor:default;}
+  .buy-cta.sell{background:var(--red);}
+  .buy-link{
+    display:block; text-align:center; border:1px solid var(--border);
+    border-radius:var(--r-md); padding:12px; font-size:var(--fs-xs); font-weight:800;
+    color:var(--muted); transition:border-color var(--t), color var(--t);
+  }
+  .buy-link:hover{border-color:var(--blue); color:var(--blue-text);}
+  .buy-status{font-size:var(--fs-xs); color:var(--muted); font-weight:600;}
+  .buy-status.good{color:var(--green);}
+  .buy-status.bad{color:var(--red);}
+  .buy-status a{color:var(--blue-text); text-decoration:underline;}
+  .buy-note{font-size:var(--fs-xxs); color:var(--muted2); line-height:1.5;}
+  .trend-empty{padding:24px 16px; color:var(--muted); font-size:var(--fs-sm); text-align:center;}
+  /* A dead end told people to "refresh the page later" and left them to do it
+     by hand. The board can reload on its own, so it offers to. */
+  .trend-retry{
+    margin-top:12px; display:inline-flex; align-items:center; gap:8px;
+    background:var(--blue-soft); color:var(--blue-text); cursor:pointer;
+    border:1px solid var(--blue); border-radius:var(--r-sm);
+    padding:8px 16px; font-size:var(--fs-xs); font-weight:800;
+    font-family:inherit;
+    transition:background-color var(--t), color var(--t);
+  }
+  .trend-retry:hover{background:var(--blue); color:var(--white);}
+  .trend-retry[disabled]{opacity:.6; cursor:default;}
+
+  /* filters */
+  .filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px;}
+  .chip{
+    border:1px solid var(--border); border-radius:var(--r-sm); padding:8px 16px;
+    /* font-family is set because these are <button>s, which take the UA font
+       rather than the page's unless told otherwise. */
+    font-family:inherit; line-height:1.4;
+    font-size:var(--fs-xs); font-weight:700; color:var(--blue-text); cursor:pointer; background:var(--card);
+    transition:background-color var(--t), border-color var(--t), color var(--t);
+  }
+  .chip:hover{border-color:var(--blue);}
+  .chip.active{background:var(--blue); color:var(--white); border-color:var(--blue);}
+  .chip.mine-chip{color:var(--yellow); border-color:rgba(255,207,64,0.4);}
+  .chip.mine-chip:hover{border-color:var(--yellow);}
+  .chip.mine-chip.active{background:var(--yellow); color:var(--bg); border-color:var(--yellow);}
+
+  .card-head .fav-star{margin-left:auto; color:var(--yellow); font-size:var(--fs-sm); flex-shrink:0;}
+  .ref-note{
+    /* This badge sits inline inside the Open button, so it has to fit the
+       button's line box or the referral card ends up with a button 4px taller
+       than every other one. 11px at line-height 1 plus 2px of padding is 15px
+       against the button's 18px line box, so it fits with room to spare. The 2px
+       is the one spacing value on the page off the 4px grid, for that reason. */
+    margin-left:8px; padding:2px 8px; border-radius:var(--r-xs); line-height:1;
+    background:rgba(255,255,255,0.09); font-size:var(--fs-xxs); font-weight:700;
+    letter-spacing:.03em; text-transform:uppercase; opacity:.9;
+  }
+
+  /* category blocks — cards strictly grouped by color per category */
+  .cat-block{margin-bottom:28px;}
+  .cat-block:last-child{margin-bottom:0;}
+  .cat-label{
+    display:flex; align-items:center; gap:8px;
+    font-size:var(--fs-xs); font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--cat-color); margin-bottom:12px;
+  }
+  .cat-label .sw{width:8px; height:8px; border-radius:var(--r-xs); background:var(--cat-color); flex-shrink:0;}
+
+  /* cards */
+  .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;}
+  .card{
+    border:1px solid var(--border); border-left:3px solid var(--cat-color, var(--border));
+    border-radius:var(--r-lg); background:var(--card);
+    padding:20px; display:flex; flex-direction:column; gap:16px;
+    transition:background-color var(--t), border-color var(--t);
+  }
+  .card:hover{border-color:var(--border-hover); border-left-color:var(--cat-color, var(--border-hover)); background:var(--card-hover);}
+  .card-head{display:flex; align-items:center; gap:12px;}
+  .icon{
+    width:36px; height:36px; border-radius:var(--r-md); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:var(--fs-sm);
+    background:var(--cat-bg); color:var(--cat-color);
+    overflow:hidden;
+  }
+  .icon img{width:24px; height:24px; object-fit:contain; border-radius:var(--r-xs);}
+  /* Nothing uses this today — all 22 tools carry a real logo. It stays as the
+     landing spot for the next tool added before its logo is tracked down, and
+     it is styled to read as a deliberate monogram rather than a failed image,
+     because that is the state it would be seen in. */
+  .icon-fallback{font-weight:800; font-size:var(--fs-xs); letter-spacing:.02em;}
+  .card-title{font-weight:800; font-size:var(--fs-md);}
+  .card-desc{color:var(--muted); font-size:var(--fs-sm); flex:1;}
+  .visit{
+    align-self:flex-start; display:inline-flex; align-items:center; gap:8px;
+    background:var(--blue-soft); color:var(--blue-text); font-weight:800; font-size:var(--fs-xs);
+    padding:8px 16px; border-radius:var(--r-sm);
+    /* Transparent border so Open matches the height of Code and of the filter
+       chips, which all carry a 1px border. Without it Open sits a pixel short,
+       which shows because Open and Code sit side by side. */
+    border:1px solid transparent;
+    transition:background-color var(--t), color var(--t);
+  }
+  .card:hover .visit{background:var(--blue); color:var(--white);}
+
+  footer{border-top:1px solid var(--border); padding:32px 0 48px; margin-top:24px;}
+  footer .wrap{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;}
+  footer p{color:var(--muted2); font-size:var(--fs-xs); max-width:600px;}
+  footer a{color:var(--blue-text); font-size:var(--fs-xs); font-weight:700;}
+  footer a:hover{color:var(--blue-bright);}
+
+  /* my own projects — deliberately warmer than the directory cards below, so
+     it reads as "built here" rather than "another outbound link" */
+  .mine{
+    background:
+      radial-gradient(760px 300px at 8% 0%, rgba(255,207,64,0.06), transparent 60%),
+      radial-gradient(600px 260px at 95% 10%, rgba(59,110,255,0.08), transparent 60%);
+    border:1px solid var(--border); border-radius:var(--r-xl);
+    padding:24px; margin-top:8px;
+  }
+  .proj-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:16px;}
+  .proj-card{
+    border:1px solid var(--border); border-radius:var(--r-lg); background:var(--card);
+    padding:20px; display:flex; flex-direction:column; gap:12px;
+    transition:background-color var(--t), border-color var(--t), transform var(--t);
+    position:relative; overflow:hidden;
+  }
+  .proj-card::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:linear-gradient(180deg, var(--yellow), var(--blue));
+  }
+  .proj-card:hover{border-color:var(--border-hover); background:var(--card-hover); transform:translateY(-2px);}
+  .proj-head{display:flex; align-items:center; gap:12px;}
+  .proj-icon{
+    width:40px; height:40px; border-radius:var(--r-md); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--blue-soft); border:1px solid var(--border);
+    overflow:hidden;
+  }
+  /* Each project shows the same mark it shows when you actually open it - the
+     Aerodrome swoosh, the bot's Telegram avatar, the game's own tab icon -
+     rather than a generic glyph, so the card and the thing it opens match. */
+  .proj-icon img{width:28px; height:28px; object-fit:contain; border-radius:var(--r-sm);}
+  .proj-name{font-weight:800; font-size:var(--fs-md);}
+  .proj-kind{font-size:var(--fs-xxs); color:var(--muted2); font-weight:700; letter-spacing:.03em;}
+  .proj-desc{color:var(--muted); font-size:var(--fs-sm); flex:1;}
+  .proj-tags{display:flex; gap:8px; flex-wrap:wrap;}
+  .tag{
+    font-size:var(--fs-xxs); font-weight:800; letter-spacing:.03em; padding:4px 8px; border-radius:var(--r-pill);
+    background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--muted);
+  }
+  .tag.live{color:var(--green); border-color:rgba(61,220,132,0.35); background:rgba(61,220,132,0.1);}
+  .tag.live::before{
+    content:""; display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:currentColor; margin-right:8px; vertical-align:1px;
+  }
+  /* align-items:center rather than the default stretch: otherwise Open gets
+     pulled to Code's height and ends up a pixel taller than the identical
+     button on a directory card. */
+  .proj-links{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .proj-links .visit{align-self:auto;}
+  .ghost{
+    display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:var(--fs-xs);
+    padding:8px 16px; border-radius:var(--r-sm);
+    transition:border-color var(--t), color var(--t);
+    border:1px solid var(--border); color:var(--muted);
+  }
+  .ghost:hover{border-color:var(--border-hover); color:var(--text);}
+
+  /* X / Twitter card */
+  .x-card{
+    border:1px solid var(--border); border-radius:var(--r-lg);
+    background:linear-gradient(160deg, var(--card-lift), var(--card));
+    padding:24px; display:flex; flex-direction:column; gap:16px; height:100%;
+  }
+  .x-top{display:flex; align-items:center; gap:16px;}
+  .x-avatar{
+    width:60px; height:60px; border-radius:50%; flex-shrink:0;
+    border:2px solid var(--border); object-fit:cover; background:var(--blue-soft);
+  }
+  .x-name{font-weight:800; font-size:var(--fs-md); display:flex; align-items:center; gap:8px;}
+  .x-handle{color:var(--muted2); font-size:var(--fs-sm); font-weight:700;}
+  .x-logo{width:16px; height:16px; flex-shrink:0; fill:var(--text);}
+  .x-bio{color:var(--muted); font-size:var(--fs-sm);}
+  .x-bio span{color:var(--blue-text); font-weight:700;}
+  .x-follow{
+    align-self:flex-start; display:inline-flex; align-items:center; gap:8px;
+    background:var(--text); color:var(--bg); font-weight:800; font-size:var(--fs-sm);
+    padding:8px 20px; border-radius:var(--r-pill); transition:background-color var(--t);
+  }
+  .x-follow:hover{background:var(--white);}
+  .split{display:grid; grid-template-columns:1.55fr 1fr; gap:16px; align-items:stretch;}
+
+  @media(max-width:1180px){
+    .trend-grid{grid-template-columns:repeat(2, 1fr);}
+  }
+  @media(max-width:900px){
+    h1{font-size:var(--fs-display-sm);}
+    .grid{grid-template-columns:1fr;}
+    .trend-grid{grid-template-columns:1fr;}
+    .proj-grid{grid-template-columns:1fr;}
+    .split{grid-template-columns:1fr;}
+    .mine{padding:16px;}
+  }
+  /* The nav gained a fourth item, which pushes the fixed-height header past the
+     viewport on phones. Letting it wrap kept the page free of a horizontal
+     scrollbar, but at the cost of three stacked rows: a sticky 159px header,
+     a fifth of an 844px phone screen, present on every scroll position. The
+     rules below shrink the header's own parts instead -- mark, wordmark, nav
+     type, CTA padding -- and hide the words "Built by " so the four links fit
+     on one row under the logo. */
+  @media(max-width:620px){
+    /* The headline's hard break is placed for a wide screen. On a phone the
+       line wraps on its own, and forcing the break splits a sentence mid-way. */
+    .h1-break{display:none;}
+    /* 31px tall is a miss on a phone; the extra padding takes the tap target
+       to 40 without changing how the button looks. */
+    .buy-btn{padding:11px 14px;}
+    header .wrap{height:auto; flex-wrap:wrap; gap:8px; padding-top:12px; padding-bottom:12px;}
+    nav{gap:12px; font-size:var(--fs-xs); flex-wrap:wrap;}
+    .logo{font-size:var(--fs-md);}
+    .logo-mark{width:28px; height:28px; font-size:var(--fs-sm);}
+    nav a.nav-cta{padding:8px 12px;}
+    .cta-long{display:none;}
+    /* 11px is fine for an address on a desktop monitor and a squint on a
+       phone, and there are 44 of them down the two token boards. One step up
+       the scale is the whole fix. */
+    .trend-addr{font-size:var(--fs-xs);}
+  }
+
+  /* Honour the OS "reduce motion" setting. The project cards lift on hover,
+     which is exactly the kind of movement people turn this on to avoid; the
+     colour changes stay, they just arrive instantly. */
+  @media(prefers-reduced-motion:reduce){
+    *, *::before, *::after{
+      transition-duration:1ms !important;
+      animation-duration:1ms !important;
+      animation-iteration-count:1 !important;
+      scroll-behavior:auto !important;
+    }
+    .proj-card:hover{transform:none;}
+  }
+
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.act{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.act .n{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.act h3{margin:0;font-size:19px}
+.act .ex{font-size:14px;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.act .ex b{color:var(--text)}
+.act .go{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+.flag{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:center}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.path{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+.path .arr{align-self:center;font-size:26px;color:var(--muted)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dirlink{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+@media (max-width:860px){.acts,.mini{grid-template-columns:1fr}.flag{grid-template-columns:1fr}.path{grid-template-columns:1fr}.path .arr{transform:rotate(90deg);justify-self:center}}
+/* Two views of one page (18.10.2026): the tools at /, the directory and all four boards at /?view=directory */
+body:not(.view-dir) .dir-only, body:not(.view-dir) .full-only{display:none}
+body.view-dir .home-only{display:none}
+.trend-grid{grid-template-columns:repeat(3, 1fr)}
+@media (max-width:900px){ .trend-grid{grid-template-columns:1fr} }
+/* 31.10.2026 polish after the Hallmark audit: same colours, type and layout; only the
+   tells it named go (eyebrow pill, caps step labels, the one coloured word, boxes
+   inside cards, the stripe on every card) and the gaps it found get filled (focus
+   ring, overflow, nav labels that wrapped at 768px). */
+html, body{overflow-x:clip;}
+:where(a, button, input, select, summary, [tabindex]):focus-visible{outline:2px solid var(--blue-bright); outline-offset:2px;}
+nav a{white-space:nowrap;}
+h1 .accent{color:inherit;}
+.act .n{font-size:13px; font-weight:600; letter-spacing:0; text-transform:none;}
+.act .ex{background:none; border:0; padding:0;}
+.proj-card::before{display:none;}
+.tag{letter-spacing:0;}
+/* 31.10.2026 Wayfind on this page (colours, font and the Dark button live in
+   /wayfind.css and /theme.js, shared by every page): 2px ink frames on the
+   surfaces, square controls, heavy heads, prices in the board colour. */
+.hero{background:none;}
+/* The directory view kept the eyebrow pill; its counts are still filled by script, only hidden. */
+.pill{display:none;}
+h1, h3, .section-title, .proj-name{font-weight:800;}
+.act, .proj-card, .trend-col, .card, .dirlink, .x-card{border:2px solid var(--frame); border-radius:0;}
+.card:hover, .proj-card:hover{border-color:var(--frame);}
+.visit, .hc-row button{border-radius:0; border:2px solid var(--frame);}
+.hc-row input{border-radius:0;}
+.trend-price{font-weight:800; color:var(--price);}

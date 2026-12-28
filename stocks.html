@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
 <meta charset="UTF-8">
-<script src="/theme.js"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stock Check · every Coinbase stock on Base, checked before you buy</title>
 <meta name="description" content="Coinbase lists over 500 US stocks for Base. The 42 you can buy and sell without losing more than about 1.5% on $1,000, checked live: is it the official token, the price on Base against the real share, what a round trip costs, where you can borrow against it, and what happens when the US market is shut.">
@@ -20,7 +22,7 @@
 <meta name="twitter:creator" content="@Def7771">
 <meta name="twitter:title" content="Stock Check · every Coinbase stock on Base, checked before you buy">
 <meta name="twitter:image" content="https://deftools.xyz/og-stocks-v6.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+
 <meta name="theme-color" content="#0a0e1c">
 <style>
 :root{
@@ -117,10 +119,14 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
   .grid{grid-template-columns:1fr; padding:6px 4px 0}
 }
 </style>
-<link rel="stylesheet" href="/wayfind.css">
+
 <link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="stock">
 <header>
   <div class="wrap head-in">
     <a class="back" href="/">&larr;&nbsp; deftools</a>
@@ -133,25 +139,64 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
 </header>
 
 <div class="wrap">
-  <div class="hero">
-    <div class="kicker">Stock Check</div>
-    <h1>Check a US stock on Base before you buy it.</h1>
-    <p class="sub">Coinbase lists over 500 US stocks for Base. The 42 you can buy and sell without losing more than about 1.5% on $1,000, checked live: is it the official token, how the price on Base
-      compares with the real share, what buying and selling actually costs, and where you can borrow against it.
-      Tap any stock for the full check.</p>
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4m0 8v6m7-19v3m0 7v7m7-15v7m0 7v4M3 7h4v8H3zM10 5h4v7h-4zM17 11h4v7h-4z"/></svg>Base · <span id="dtCount"></span> stock tokens</div>
+    <h1 >Stock <span>Check</span></h1>
+    <div class="dt-description">Compare a token on Base with the US share it tracks. See the price gap and the cost of a round trip.</div>
+    <form id="dtStocks" class="dt-field"><label>Company or ticker<input id="dtTicker" name="ticker" placeholder="Company or ticker" required autocomplete="off"></label>
+<button class="dt-cta" type="submit">Compare →</button></form>
+<div class="dt-options"><button type="button" data-ticker="NVDAc">NVDA</button><button type="button" data-ticker="TSLAc">TSLA</button><button type="button" data-ticker="AAPLc">AAPL</button><button type="button" data-ticker="MSTRc">MSTR</button></div>
+<div role="status" class="dt-error" id="dtError"></div>
   </div>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
 
   <div class="session" id="session"><i class="dot"></i><div><b>Checking the market&hellip;</b><span></span></div></div>
 
   <div class="hint"><span class="live"><i></i>LIVE</span>
     <span><span id="rtAge">Round trips are re-checked every 30 minutes</span>. Estimate from two quotes, no trades. The real share is live. <b>Tap any stock</b> for its full check: fakes, trade cost at your size, borrowing, transfers.</span></div>
 
-  <table class="tbl" id="tbl">
+  <div class="dt-table"><table class="tbl" id="tbl">
     <thead><tr>
       <th>Stock</th><th>On Base</th><th class="hm">Real share</th><th>Gap</th><th>$1,000 round trip</th><th class="hm">Borrow USDC</th><th></th>
     </tr></thead>
     <tbody id="rows"></tbody>
-  </table>
+  </table></div>
 
   <div id="chaincheck" class="cc"></div>
 
@@ -551,7 +596,40 @@ function lenders(st){
 }
 /* the shown price as data-v, so fx.js lights the cell when a refresh moves it */
 function fxv(k, v){ return v == null || !isFinite(v) ? '' : ' data-fx="' + k + '" data-v="' + Number(v).toFixed(2) + '"'; }
+var dtCurrent;
+function stockReceipt(){
+  var t = dtCurrent || TOKENS[0], st = S[t.s], quote = shareOf(t), m = multiplierOf(t.s);
+  if(!st)return;
+  var value = quote && quote.price ? quote.price*m : null;
+  window.dtSlip?.(t.s,'Base',[['On Base',thinOf(t)?'Thin pool':usd(st.dex)], [open?'US value / token':'US close / token', usd(value)]],
+    [['Price gap',gapOf(t)==null?'—':pct(gapOf(t))],['$1,000 round trip',st.rt?st.rt.loss.toFixed(2)+'%':'—'],['Company',t.co]],
+    'Full check ↓','#dtSelected','Quote estimates · see market status below');
+  document.querySelectorAll('[data-ticker]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ticker===t.s)));
+}
+function showTicker(t){
+  dtCurrent=t;
+  $('dtError').textContent='';
+  $('dtTicker').value=t.s;
+  render();
+}
+$('dtCount').textContent=TOKENS.length;
+$('dtStocks').onsubmit=function(e){
+  e.preventDefault();
+  var q=$('dtTicker').value.trim().toLowerCase().replace(/^\$/,'');
+  var t=TOKENS.find(t=>[t.co,t.s,t.s.slice(0,-1)].some(s=>s.toLowerCase()===q));
+  var matches=TOKENS.filter(t=>q&&t.co.toLowerCase().includes(q));
+  if(t||matches.length===1)showTicker(t||matches[0]);
+  else $('dtError').textContent=matches.length?'Use a ticker to choose one company.':'No matching ticker on this board.';
+};
+document.querySelectorAll('[data-ticker]').forEach(b=>b.onclick=()=>showTicker(TOKENS.find(t=>t.s===b.dataset.ticker)));
+$('toolSlip').addEventListener('click',e=>{
+  if(!e.target.closest('a'))return;
+  e.preventDefault();
+  if(!S[dtCurrent.s].open)$('dtSelected').click();
+  $('dtSelected').scrollIntoView({block:'start'});
+});
 function render(){
+  stockReceipt();
   var html = TOKENS.map(function(t){
     var st = S[t.s], s = shareOf(t), g = gapOf(t), rt = st.rt, best = lenders(st)[0];
     var m = multiplierOf(t.s), sharePrice = s && s.price ? s.price * m : null;
@@ -570,6 +648,14 @@ function render(){
       (st.open ? '<tr class="detail"><td colspan="7">' + detail(t) + '</td></tr>' : '');
   }).join("");
   $("rows").innerHTML = html;
+  const selected=document.querySelector('tr.row[data-s="'+dtCurrent.s+'"]');
+  if(selected)selected.id='dtSelected';
+  document.querySelectorAll('#rows tr.row .go').forEach(el=>{
+    el.setAttribute('role','button');el.tabIndex=0;
+    el.setAttribute('aria-label','Full check '+el.closest('tr').dataset.s);
+    el.setAttribute('aria-expanded',String(el.closest('tr').classList.contains('open')));
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const k=el.closest('tr').dataset.s;el.click();document.querySelector('tr[data-s="'+k+'"] .go')?.focus({preventScroll:true});}};
+  });
   if (window.dtFlash) dtFlash($("rows"));
 }
 
@@ -704,7 +790,7 @@ document.addEventListener("click", function(e){
     return;
   }
   if (row && !e.target.closest("input,a,button")) {
-    var k = row.dataset.s; S[k].open = !S[k].open;
+    var k = row.dataset.s; dtCurrent=TOKENS.find(t=>t.s===k); $('dtTicker').value=k; $('dtError').textContent=''; S[k].open = !S[k].open;
     if (S[k].open) ev("stock_open");
     var tk = TOKENS.filter(function(x){ return x.s === k; })[0];
     if (S[k].open && S[k].look === undefined) loadLook(tk).then(render);
@@ -715,7 +801,9 @@ document.addEventListener("click", function(e){
 
 TOKENS.forEach(function(t){ S[t.s] = {}; });
 /* stocks.html#NVDAc (the Full check link in Thesis) opens that stock; #chain goes to the chain check. */
-var wanted = decodeURIComponent(location.hash.slice(1));
+var wanted = location.hash.slice(1);
+dtCurrent=TOKENS.find(t=>t.s===wanted)||TOKENS.find(t=>t.s==='NVDAc')||TOKENS[0];
+$('dtTicker').value=dtCurrent.s;
 if (S[wanted]) { S[wanted].open = true; loadLook(TOKENS.filter(function(x){ return x.s === wanted; })[0]).then(render); setTimeout(function(){ loadVenues(TOKENS.filter(function(x){ return x.s === wanted; })[0], 1000); }, 1500); }
 render();
 renderChain();

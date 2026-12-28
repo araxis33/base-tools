@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
 <meta charset="utf-8">
-<script src="/theme.js"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arc live — pool check, fees in dollars, the balance trap</title>
 <meta name="description" content="Before you swap on Arc: is it Circle's real USDC, EURC or cirBTC or a copy, how much real money its pools hold and what each pool really charges. Plus the current fee priced in dollars instead of gwei, what each kind of transaction actually costs, and a checker for the USDC 18/6 decimal mismatch that makes balanceOf read zero on a non-empty account.">
@@ -16,7 +18,7 @@
 <meta name="twitter:creator" content="@Def7771">
 <link rel="canonical" href="https://deftools.xyz/arc.html">
 <meta name="theme-color" content="#0a0e1c">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+
 <style>
 :root{
   --bg:#0a0e1c; --bg2:#0d1226; --card:#111730; --card-hover:#151c3a;
@@ -146,10 +148,14 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
   .rrow{font-size:14px}
 }
 </style>
-<link rel="stylesheet" href="/wayfind.css">
+
 <link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="arc">
 
 <header>
   <div class="wrap head-in">
@@ -164,19 +170,54 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
 
 <div class="wrap">
 
-  <div class="hero">
-    <h1>Arc, priced in dollars</h1>
-    <p class="sub">Arc pays gas in USDC rather than a separate volatile coin, so a fee can be
-      quoted as a number of cents instead of a number of gwei. This page reads the network
-      directly and does that conversion. It also checks the one thing that quietly breaks
-      contracts ported from other chains: native USDC counts in 18 decimals, the ERC-20 view
-      counts in 6, and they share a balance.</p>
-    <div class="netbar" role="group" aria-label="Network">
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 20 12 3l9 17M7 16h10"></path></svg>Gas · USDC</div>
+    <h1 >Arc <span>fees</span></h1>
+    <div class="dt-description">Estimate transaction costs in USDC. Switch networks or inspect an Arc pool.</div>
+        <div class="netbar" role="group" aria-label="Network">
       <button class="netbtn" id="btn-testnet" aria-pressed="false">Testnet</button>
       <button class="netbtn" id="btn-mainnet" aria-pressed="false">Mainnet</button>
     </div>
     <div class="stamp" id="stamp"><span class="dot stale"></span>Connecting&hellip;</div>
+<div class="dt-options"><a href="#pool-check">Check a pool ↓</a> · <a href="https://check.deftools.xyz/">Arc Contract Check →</a></div>
   </div>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
 
   <section id="pool-check">
     <h2>Before you swap on Arc</h2>
@@ -428,6 +469,11 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
       var used = Number(BigInt(blk.gasUsed));
       var limit = Number(BigInt(blk.gasLimit));
 
+      if (net === NETWORKS[current]) {
+        window.dtSlip?.('Gas estimate',net.label,[['USDC transfer',costUsd(SHAPES[0].gas,fee)],['Pool swap',costUsd(SHAPES[3].gas,fee)]],
+          [['Base fee',fmtUnits(fee,9,2)+' gwei'],['ERC-20 transfer',costUsd(SHAPES[1].gas,fee)],['Approval',costUsd(SHAPES[2].gas,fee)]],
+          'All estimates ↓','#costs','Block '+num.toLocaleString('en-US')+' · base fee only');
+      }
       $('c-fee').textContent = fmtUnits(fee, 9, 2) + ' gwei';
       $('c-fee-sub').textContent = costUsd(1000000, fee) + ' per million gas';
       $('c-fee').setAttribute('data-fx', 'arc-fee-' + current);
@@ -463,6 +509,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
         $('c-time').textContent = dt.toFixed(2) + 's';
       });
     }).catch(function (e) {
+      if(net===NETWORKS[current])window.dtSlip?.('Gas estimate',net.label,[['Base fee','—']],[['Status','Could not reach network']],'Check pools ↓','#pool-check','Waiting for a fresh block');
       setStamp('dead', 'Cannot reach ' + net.label + ' — ' + e.message);
     });
   }
@@ -540,6 +587,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
   function select(name) {
     if (!NETWORKS[name].live) return;
     current = name;
+    window.dtSlip?.('Gas estimate',NETWORKS[name].label,[['Base fee','—']],[['Status','Connecting…']],'Check pools ↓','#pool-check','Waiting for a block');
     $('btn-testnet').setAttribute('aria-pressed', String(name === 'testnet'));
     $('btn-mainnet').setAttribute('aria-pressed', String(name === 'mainnet'));
     var net = NETWORKS[name];

@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Price leaves your range and stays out: the guard closes your Aero position by itself. Live on Base, run by Reactive Network. Your keys stay with you.">
@@ -19,7 +21,7 @@
 <meta name="twitter:creator" content="@Def7771">
 <meta name="twitter:title" content="Pool Guard · your Aero position, guarded every hour">
 <meta name="twitter:image" content="https://deftools.xyz/og-guard-v2.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+
 <meta name="theme-color" content="#0b0d15">
 <style>
 :root {
@@ -189,8 +191,12 @@ legend, .field > span { display: block; margin-bottom: .3rem; font-weight: 700; 
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js" integrity="sha384-NRAZj94DQk3dgtsOZzVYHbYVV1DFkF5QhL5RRxF0ILZLi6OQ7CsMlun748D42JbO" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="guard">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
   <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.5 21 6v5.7c0 4.2-3.6 7.9-9 10-5.4-2.1-9-5.8-9-10V6zM12 7v5l3 2"/></symbol>
   <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -211,22 +217,62 @@ legend, .field > span { display: block; margin-bottom: .3rem; font-weight: 700; 
   </div>
 </header>
 <main class="wrap">
-  <section class="hero panel" aria-labelledby="hero-title">
-    <h1 id="hero-title">Your Aero position, watched every hour.</h1>
-    <p class="hero-copy">A guard checks your liquidity position on Base as often as you choose. If the price leaves your range and stays out, the guard can close the position. You can take your position or parked coins back at any time.</p>
-    <div class="row">
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M4 5l8-3 8 3v6q0 7-8 11-8-4-8-11ZM8.5 11.5l2.4 2.4 4.6-4.6"></path></svg>Aerodrome · Base</div>
+    <h1 id="hero-title">Pool <span>Guard</span></h1>
+    <div class="dt-description">    <p class="hero-copy">A guard checks your liquidity position on Base as often as you choose. If the price leaves your range and stays out, the guard can close the position. You can take your position or parked coins back at any time.</p>
+</div>
+        <div class="row">
       <button class="btn primary" id="hero-connect" type="button" disabled>Connect wallet</button>
       <button class="btn" id="refresh" type="button" disabled>Refresh</button>
       <a class="text-link" href="#mainnet">See it working on mainnet</a>
     </div>
     <p id="wallet" class="small dim"></p>
     <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  </div>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
     <ul class="facts small" role="list">
       <li class="blue"><svg class="icon" aria-hidden="true"><use href="#network"/></svg>No bot or server</li>
       <li class="green"><svg class="icon" aria-hidden="true"><use href="#key"/></svg>Your keys stay with you</li>
       <li class="violet"><svg class="icon" aria-hidden="true"><use href="#clock-icon"/></svg>About 0.000006 ETH per check</li>
     </ul>
-  </section>
   <section aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
     <ol class="steps panel" role="list">
@@ -2003,6 +2049,15 @@ window.addEventListener("DOMContentLoaded", () => {
   segments(el("pay"), "pay", [[USDC, "USDC"], [WETH, "WETH"]], USDC);
   segments(el("width"), "width", [["5", "Narrow ±5"], ["10", "Medium ±10"], ["20", "Wide ±20"]], "10");
   el("pool").value = DEFAULT_POOL;
+  function guardReceipt(){
+    const choice = name=>document.querySelector('input[name="'+name+'"]:checked')?.nextElementSibling?.textContent||'—';
+    window.dtSlip?.('New position','Base',[['Deposit',choice('pay')],['Check every',choice('open-period')]],
+      [['Amount',el('coin-amount').value.trim()||'Not set'],['Range width',choice('width')],['Exit token',choice('exit')],['Stake for AERO',el('open-stake').checked?'Yes':'No']],
+      'Review settings ↓','#doors','Draft settings · no transaction submitted here');
+  }
+  guardReceipt();
+  el('doors').addEventListener('input',guardReceipt);
+  el('doors').addEventListener('change',guardReceipt);
   updateDoorOptions();
   updateButtons();
 
@@ -2045,5 +2100,6 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
+<script>if(!document.getElementById('toolSlip').childElementCount)window.dtSlip?.('Pool Guard','Base',[['Status','Loading controls…']],[['Position','Not selected']],'View settings ↓','#doors','Connect to review your positions');</script>
 </body>
 </html>

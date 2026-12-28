@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
 <meta charset="utf-8">
-<script src="/theme.js"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token & project check — how far can you trust it? · deftools</title>
 <meta name="description" content="Paste a Base or Robinhood Chain token address and get a trust score from 1 to 10 for the token and for the project behind it: can you sell it, who launched it, which holders got coins straight from the deployer, what a $500 exit returns — and audit, team, investors, docs, GitHub activity, socials and a working product, each with its source.">
@@ -15,7 +17,7 @@
 <meta name="twitter:site" content="@Def7771">
 <link rel="canonical" href="https://deftools.xyz/check.html">
 <meta name="theme-color" content="#0a0e1c">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+
 <style>
 :root{
   --bg:#0a0e1c; --bg2:#0d1226; --card:#111730; --border:#232c4d; --border-hover:#33406b;
@@ -104,10 +106,14 @@ section.card p{margin:4px 0; font-size:14.5px}
 footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px; color:var(--muted2); font-size:13.5px}
 @media (max-width:640px){ h1{font-size:24px} .score{font-size:18px} button.go{flex:1 1 100%} }
 </style>
-<link rel="stylesheet" href="/wayfind.css">
+
 <link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="token">
 
 <header>
   <div class="wrap head-in">
@@ -117,20 +123,59 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
 </header>
 
 <div class="wrap">
-  <div class="quota" id="quota"></div>
-  <div class="hero">
-    <h1 id="t-title"></h1>
-    <p class="sub" id="t-sub"></p>
-  </div>
-  <form id="f">
-    <input id="addr" autocomplete="off" spellcheck="false" placeholder="0x…">
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM7 10l2.5 2.5L14 8"/></svg>Base · Robinhood Chain</div>
+    <h1 >Token <span>Check</span></h1>
+    <div class="dt-description"><span id="t-title" hidden></span>Simulate a sale, check holders and see separate trust scores for the token and the project.</div>
+    <label class="dt-label" for="addr">Token address</label>  <form id="f">
+    <input aria-label="Token address" id="addr" autocomplete="off" spellcheck="false" placeholder="0x…">
     <button class="go" id="go" type="submit"></button>
   </form>
   <p class="samples" id="samples"></p>
+  <div class="quota" id="quota"></div>
+
+  </div>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
   <p class="hint" id="t-hint"></p>
   <div class="pay" id="pay" hidden></div>
   <div class="steps" id="steps"></div>
-  <div id="out"></div>
+  <div id="out"></div><details class="dt-more"><summary>What the check covers</summary><p id="t-sub"></p></details>
 </div>
 
 <footer>
@@ -585,10 +630,16 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
   function line(parent, text, cls) { parent.appendChild(el('p', cls, text)); }
   function band(tr) { return tr <= 2 ? 0 : tr <= 4 ? 1 : tr <= 6 ? 2 : tr <= 8 ? 3 : 4; }
 
+  function resetReceipt(status){
+    window.dtSlip?.('Token Check','Before you buy',[['Token trust','—'],['Project trust','—']],
+      [['Sell simulation','—'],['Liquidity','—'],['Holders','—']],status,null,'A report appears after your check.');
+  }
+  resetReceipt('Ready to check');
+  $('addr').addEventListener('input',()=>resetReceipt('Ready to check'));
   function render(d, a, project) {
     var t = T[lang], ru = lang === 'ru', out = $('out');
     out.innerHTML = '';
-    if (d.error) { out.appendChild(el('div', 'err', d.error === 'chain' ? t.chain(d.chain) : d.error === 'dead' ? t.dead(d) : d.error === 'source' ? t.source : d.error === 'stocks' ? t.stocks : t.notfound)); return; }
+    if (d.error) { resetReceipt('Check unavailable'); out.appendChild(el('div', 'err', d.error === 'chain' ? t.chain(d.chain) : d.error === 'dead' ? t.dead(d) : d.error === 'source' ? t.source : d.error === 'stocks' ? t.stocks : t.notfound)); return; }
     var r = el('div', 'report');
     var head = el('div', 'head');
     head.appendChild(el('span', 'sym', d.symbol)); head.appendChild(el('span', 'nm', d.name + ' · ' + (d.chain === 'base' ? 'Base' : 'Robinhood Chain')));
@@ -642,6 +693,11 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
     if (d.buyers !== null) line(m, (ru ? 'За сутки: ' : '24h: ') + d.buyers + (ru ? ' покупателей, ' : ' buyers, ') + d.sellers + (ru ? ' продавцов' : ' sellers'));
     else line(m, (ru ? 'За сутки: ' : '24h: ') + d.dsBuys + (ru ? ' покупок, ' : ' buys, ') + d.dsSells + (ru ? ' продаж' : ' sells'));
     var trapSale = a.hard.some(function (f) { return f[0] === 'honeypot'; });
+    var exitLines=Object.keys(d.exits).map(k=>['Sell $'+Number(k).toLocaleString('en-US'),trapSale?'Simulation failed':usd(d.exits[k][1])]);
+    window.dtSlip?.(d.symbol,d.chain==='base'?'Base':'Robinhood Chain',
+      [['Token trust',a.trust+'/10'],['Project trust',ps&&ps.score!=null?ps.score+'/10':'—']],
+      exitLines.concat([['Warnings',a.up.length],['Stop signs',a.hard.length]]),
+      'Full report ↓','#out','Results for '+d.address.slice(0,8)+'…'+d.address.slice(-6));
     if (Object.keys(d.exits).length) {
       if (trapSale) line(m, ru ? 'Маршрут обмена обещает выкуп, но симуляция продажи падает — этим цифрам не верь' : 'The swap route quotes a price, but the sell simulation fails — do not trust these numbers');
       else line(m, (ru ? 'Продать сейчас: ' : 'Sell now: ') + Object.keys(d.exits).map(function (k) { return '$' + Number(k).toLocaleString('en-US') + ' → $' + Math.round(d.exits[k][1]).toLocaleString('en-US'); }).join(' · '));
@@ -766,6 +822,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
 
   function run() {
     if ($('go').disabled) return; // one check at a time
+    resetReceipt('No result yet');
     var m = CK.ADDR_RE.exec($('addr').value || '');
     $('out').innerHTML = '';
     if (!m) { $('out').appendChild(el('div', 'err', T[lang].badAddr)); return; }

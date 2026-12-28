@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base markets · deftools</title>
+<meta name="description" content="Base gainers, losers and stock tokens. View prices, charts and your wallet.">
+<link rel="canonical" href="https://deftools.xyz/markets.html">
+<!-- Share card. Everything on this page is drawn by JavaScript, and the
+     crawlers behind link previews on X, Telegram and Discord do not run it —
+     without these tags a shared link is a bare blue URL with no title, no
+     description and no image. og:image must be an absolute URL on this
+     domain; a data URI is not fetched. Keep the image at og.png. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="deftools">
+<meta property="og:url" content="https://deftools.xyz/markets.html">
+<meta property="og:title" content="Base markets · deftools">
+<meta property="og:description" content="Base gainers, losers and stock tokens. View prices, charts and your wallet.">
+<meta property="og:image" content="https://deftools.xyz/og-home-v5.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="deftools — tools for Base, live boards, trades you sign yourself. 24 tools, 6 categories, Base and Arc.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@Def7771">
+<meta name="twitter:creator" content="@Def7771">
+<meta name="twitter:title" content="Base markets · deftools">
+<meta name="twitter:description" content="Base gainers, losers and stock tokens. View prices, charts and your wallet.">
+<meta name="twitter:image" content="https://deftools.xyz/og-home-v5.png">
+<!-- Base Dashboard domain verification: proves this domain belongs to the
+     registered Base app. Must stay in <head> on the homepage. -->
+<meta name="base:app_id" content="6a29e0cb65478aa1565a9b33">
+<!-- Talent App project verification: proves this domain belongs to the
+     Base.tools project on talent.app. Must stay in <head> on the homepage. -->
+<meta name="talentapp:project_verification" content="498ab2e50d901844638d2fd695439576fd9c0e835f0789c8538850972f278b725b405f66b9ac96fdb27f0fde67a6f421778c7655eb7ac32c2cd4296aa475f3d1">
+<!-- Tab icon: the same blue "b" mark as the header logo, drawn as SVG so it
+     stays sharp at any size and needs no extra request. The PNG below is for
+     iOS home screens, which ignore SVG icons. -->
+
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACR0lEQVR42u3ZgZGCUBBEQfanZU4GQ07GxWVwdyjC36E7AausV+OCtVzo8dy2hTivteqqzy7xkhR5iZikuEvIJIVdQiYp7BIySWEPMTOLI1oaYiYp6hIySSfIEDNJaz3ETFLUQ8wkRT3ETFLUQ8wkRT18TSQZ1pmklR5iJinqIWaSonZDk31DW2c6r7SFJnehrTPdV9pCk7nQ1pmElbbQ3OefQmgZtHODlLPDQuPkAEGDoGGf8kCIhQZBg6BB0AgaBA2CBkGDoBE0CBoEDYIGQSNoEDQIGgQNgkbQIGgQNAgaBI2gQdAgaBA0CBpBg6BB0CBoEDSCBkGDoEHQCBoEDYIGQYOgETQIGgQNggZBI2gQNAgaBA2CRtAgaBA0CBoEjaBB0CBoEDQIGkGDoEHQIGgQNIIGQYOgQdAgaAQNggZBg6ARNAgaBA2CBkEjaBA0CBoEDYJG0CBoEDQIGgSNoEHQIGgQNAgaQYOgQdAgaBA0ggZBg6BB0CBoBA2CBkGDoBE0CBoEDYIGQSNoSAj6tVb5GkjwWqssNE4OEDQIGt4I2oMhCQ+EFhonB7QI2tlB93PDQpN9clhpOq+zhSb/odBK03WdLTT3eG1npem4zr8utKjpFvOfJ4eo6RSzG5r7/fVtpemyzv9eaFHTIeZdJ4eomT3m3Te0qJk55rceCkXNrDEvy7J8FOfjuW2+dmYI+ZDXdtaamWI+5D20qJkl5o9PDicIs4T8laCFzdW/7l89F4TN2WfqafevuEV8xudc+kAncvEe7QdVN6q09/LMtAAAAABJRU5ErkJggg==">
+<meta name="theme-color" content="#0a0e1c">
+
+<script src="/us-gate.js" defer></script>
+<link rel="stylesheet" href="/boards.css">
+<link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
+</head>
+<body data-page="markets">
+<!-- Icon sprite. Defined once, referenced with <use> wherever an icon is needed,
+     including from the JS templates further down. Every symbol is drawn on the
+     same 24-unit grid so the strokes line up at any size. -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="4" height="8.5" rx="1.2"/><rect x="10" y="6" width="4" height="14.5" rx="1.2"/><rect x="15" y="9" width="4" height="11.5" rx="1.2"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17.5l6-6 4 4 8-8"/><path d="M15.5 7.5H21v5.5"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M3 6.5l6 6 4-4 8 8"/><path d="M15.5 16.5H21V11"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 21L3.5 9.5 7 3.5h10l3.5 6z"/><path d="M3.5 9.5h17"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.62l-5.88 3.09 1.12-6.55L2.48 9.52l6.58-.96z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5L9.5 17 4 11.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h11A2 2 0 0 1 18.5 7.5v1"/><rect x="3.5" y="7.5" width="17" height="11" rx="2.2"/><path d="M16 13h1.5"/></symbol>
+</svg>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="logo-mark" aria-hidden="true"></span> deftools</div>
+    <nav>
+      <a href="https://aero.deftools.xyz" target="_blank" rel="noopener">Aero Radar</a>
+      <a href="/guard.html">Pool Guard</a>
+      <a href="/shield.html">Shield</a>
+      <a href="/stocks.html">Stock Check</a>
+      <a href="/thesis.html">Thesis</a>
+      <a href="/check.html">Token Check</a>
+      <a href="/arc.html">Arc</a>
+      <a href="/directory.html">Directory</a>
+      <a href="https://base.org" target="_blank" rel="noopener">Base.org</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap"><div class="dt-market-title"><div><h1>Base <span>markets</span></h1><p>Compare 24h moves, inspect a chart or open a trade.</p></div><a href="/stocks.html">Stock Check →</a></div></main>
+<div class="wrap wrap-boards">
+  <section id="trending">
+    <div class="section-head">
+      <div>
+        
+        <div class="section-sub">Rebuilt every 15 minutes; the stamp shows when each run last succeeded · Losers &amp; Gainers cover every Base-native token · Stocks are priced from their deepest pool · Prices for the first two by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko</a></div>
+      </div>
+      <div class="head-side">
+        <div class="updated" id="trend-updated">loading…</div>
+        <button class="wal-open" id="wal-open" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg> My wallet
+        </button>
+      </div>
+    </div>
+    <div class="trend-grid" id="trend-grid">
+      <div class="trend-col">
+        <div class="trend-col-head">
+          <div class="trend-col-icon loss"><svg class="ic" aria-hidden="true"><use href="#i-trend-down"/></svg></div>
+          <div><div class="trend-col-title">Top Losers</div><div class="trend-col-desc">Worst 24h price drops</div></div>
+        </div>
+        <div id="col-losers"><div class="trend-empty">Loading…</div></div>
+      </div>
+      <div class="trend-col">
+        <div class="trend-col-head">
+          <div class="trend-col-icon gain"><svg class="ic" aria-hidden="true"><use href="#i-trend"/></svg></div>
+          <div><div class="trend-col-title">Top Gainers</div><div class="trend-col-desc">Best 24h price gains</div></div>
+        </div>
+        <div id="col-gainers"><div class="trend-empty">Loading…</div></div>
+      </div>
+      <div class="trend-col">
+        <div class="trend-col-head">
+          <div class="trend-col-icon stock"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></div>
+          <div><div class="trend-col-title">Stocks on Base</div><div class="trend-col-desc">The 10 most traded of 42, by 24h move · <a href="/stocks.html">all 42</a></div></div>
+        </div>
+        <div id="col-stocks"><div class="trend-empty">Loading…</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+<footer>
+  <div class="wrap">
+    <p>Not financial advice. Always verify the contract address before trading. Tool links are direct, except the cards labelled <b>referral</b>: those links earn me a referral credit, and they are the only ones on the site that do. A <svg class="ic ic-solid" style="color:var(--yellow)" aria-hidden="true"><use href="#i-star"/></svg> marks the handful I use myself.</p>
+    <span style="display:flex; gap:16px; align-items:center">
+      <a href="https://x.com/Def7771" target="_blank" rel="noopener">@Def7771 <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a href="https://github.com/araxis33" target="_blank" rel="noopener">GitHub <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </span>
+  </div>
+</footer>
+
+<div class="modal-back" id="wal-back" hidden>
+  <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="wal-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="wal-title">My wallet</div>
+        <div class="modal-sub" id="wal-sub">on Base</div>
+      </div>
+      <button class="modal-x" id="wal-close" type="button" aria-label="Close">&#215;</button>
+    </div>
+    <div class="wal-chains" id="wal-chains" role="group" aria-label="Chain"></div>
+    <div class="wal-total" id="wal-total" hidden>
+      <div>
+        <div class="wal-total-label">TOTAL ON BASE</div>
+        <div class="wal-total-sum" id="wal-sum">$0.00</div>
+      </div>
+      <div class="wal-total-label" id="wal-count"></div>
+    </div>
+    <div class="wal-status" id="wal-status">Connect a wallet to see what is in it.</div>
+    <div class="wal-list" id="wal-list"></div>
+    <button class="wal-more" id="wal-more" type="button" hidden></button>
+    <button class="buy-cta" id="wal-action" type="button">Connect wallet</button>
+    <p class="wal-note" id="wal-note">Balances come from the chain, prices from the pools that actually trade the token. Base and Ethereum can be traded from here; Robinhood Chain has no aggregator, so it is shown but not traded. Airdropped tokens with no pool behind them are counted, not listed — they cannot be priced and cannot be sold. A row marked <b>no pool</b> is a deposit receipt: real money, withdrawn where you deposited it, not here.</p>
+  </div>
+</div>
+
+<div class="modal-back" id="buy-back" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="buy-title">
+    <div class="modal-head">
+      <img class="trend-logo" id="buy-logo" alt="" width="24" height="24">
+      <div>
+        <div class="modal-title" id="buy-title">Buy</div>
+        <div class="modal-sub" id="buy-sub">on Base, with ETH</div>
+      </div>
+      <button class="modal-x" id="buy-close" type="button" aria-label="Close">&#215;</button>
+    </div>
+    <div class="buy-tabs" id="buy-tabs" role="group" aria-label="Buy or sell">
+      <button class="buy-tab on" type="button" data-mode="buy">Buy</button>
+      <button class="buy-tab" type="button" data-mode="sell">Sell</button>
+    </div>
+    <div class="buy-pay" id="buy-pay" role="group" aria-label="Currency">
+      <span class="buy-pay-label" id="buy-pay-label">Pay with</span>
+      <button class="buy-pay-opt on" type="button" data-pay="ETH">ETH</button>
+      <button class="buy-pay-opt" type="button" data-pay="USDC">USDC</button>
+    </div>
+    <div class="buy-presets" id="buy-presets"></div>
+    <div class="buy-field">
+      <input id="buy-amount" type="text" inputmode="decimal" value="0.01" aria-label="Amount to spend">
+      <span class="buy-unit" id="buy-unit">ETH</span>
+    </div>
+    <div class="buy-bal" id="buy-bal" hidden></div>
+    <div class="trend-addr" id="buy-addr"></div>
+    <div class="buy-quote" id="buy-quote">Enter an amount.</div>
+    <div class="buy-fee" id="buy-fee"></div>
+    <div class="buy-status" id="buy-status"></div>
+    <button class="buy-cta" id="buy-action" type="button">Connect wallet</button>
+    <a class="buy-link" id="buy-tx" target="_blank" rel="noopener" hidden>View the transaction</a>
+    <p class="buy-note" id="buy-note">Quoted across every pool on Base by KyberSwap and signed in your own wallet. This page never holds your funds and never asks for a key.</p>
+  </div>
+</div>
+
+<script>
+// ---------- Live token boards ----------
+// Built by our Worker every 15 minutes (check-worker/boards.js) and served as one
+// ready file. The page used to ask CoinGecko and DexScreener itself, ~80 requests
+// per visit, and a slow or rate-limited answer left a board on "…" or empty.
+const BOARDS_URL = "https://deftools-check.araxis67.workers.dev/boards";
+
+// Symbols, logo URLs and contract addresses come from CoinGecko, not from this
+// file, and they land inside HTML attributes and text. Escaping them keeps a
+// stray quote in an upstream token name from breaking out of the attribute it
+// sits in.
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+    { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]
+  ));
+}
+
+// The stamp said "cached · just now" for anything served from storage, which
+// could be five minutes old on this visit and a day old on the offline path.
+// The boards are the one part of this page that claims to be current, so the
+// age they report has to be the real one.
+function ageLabel(ts){
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 60) return "just now";
+  if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 172800) return Math.round(s / 3600) + " h ago";
+  return Math.round(s / 86400) + " days ago";
+}
+
+function fmtPrice(n){
+  if (!Number.isFinite(n)) return "—";
+  if (n >= 1000) return "$" + n.toLocaleString(undefined,{maximumFractionDigits:0});
+  if (n >= 1) return "$" + n.toFixed(2);
+  if (n >= 0.01) return "$" + n.toFixed(4);
+  return "$" + n.toPrecision(3);
+}
+function shortAddr(a){
+  return a.slice(0,6) + "…" + a.slice(-4);
+}
+function chgHtml(n){
+  // isFinite(null) is true, and CoinGecko sends null for a coin with no 24h change,
+  // so one such coin used to throw here and blank all four boards at once.
+  if (typeof n !== "number" || !isFinite(n)) return `<span class="trend-chg">—</span>`;
+  const cls = n >= 0 ? "pos" : "neg";
+  const sign = n >= 0 ? "+" : "";
+  return `<span class="trend-chg ${cls}">${sign}${n.toFixed(1)}%</span>`;
+}
+const ICON_COPY  = `<svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>`;
+const ICON_CHECK = `<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>`;
+
+function copyBtnHtml(contract){
+  return `<button class="copy-btn" type="button" title="Copy address" aria-label="Copy address" data-addr="${esc(contract)}">${ICON_COPY}</button>`;
+}
+
+// The Clipboard API needs a secure context and a permission some browsers
+// refuse outright; the old button showed a checkmark either way, so a contract
+// address you were about to paste into a wallet could quietly not be there.
+async function copyAddr(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    try { await navigator.clipboard.writeText(text); return true; } catch(e){}
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed; top:-1000px; opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch(e){ return false; }
+}
+
+function bindCopyButtons(container){
+  container.querySelectorAll(".copy-btn").forEach(btn=>{
+    btn.onclick = async ()=>{
+      const ok = await copyAddr(btn.dataset.addr);
+      btn.classList.toggle("copy-fail", !ok);
+      btn.title = ok ? "Copied" : "Couldn't copy — open the address instead";
+      if (ok) btn.innerHTML = ICON_CHECK;
+      setTimeout(()=>{
+        btn.innerHTML = ICON_COPY;
+        btn.classList.remove("copy-fail");
+        btn.title = "Copy address";
+      }, 1200);
+    };
+  });
+}
+
+async function fetchWithTimeout(url, ms){
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(), ms);
+  try {
+    return await fetch(url, { headers: { "Accept": "application/json" }, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// The honest price for a token given every pool DexScreener knows about it.
+// These tokens have live pools quoting forty times the real price, and the
+// reported liquidity of such a pool is inflated by that same wrong price — so
+// "deepest pool wins" hands you the trap. The median price across pools cannot
+// be moved by one outlier: take it as the reference, throw out anything more
+// than 50% away from it, and only then pick the deepest. Returns null when the
+// token has no pool at all, which is also the test for "can this be sold".
+function pickPoolPrice(pairs, contract, chainId){
+  const want = chainId || "base";
+  const addr = String(contract).toLowerCase();
+  const mine = (pairs || []).filter(p => p.chainId === want
+    && p.baseToken && String(p.baseToken.address).toLowerCase() === addr
+    && parseFloat(p.priceUsd) > 0);
+  if (!mine.length) return null;
+  const prices = mine.map(p=>parseFloat(p.priceUsd)).sort((a,b)=>a-b);
+  const median = prices[Math.floor(prices.length/2)];
+  const sane = mine.filter(p=>{
+    const px = parseFloat(p.priceUsd);
+    return px > median*0.5 && px < median*1.5;
+  });
+  if (!sane.length) return null;
+  sane.sort((a,b)=>((b.liquidity&&b.liquidity.usd)||0) - ((a.liquidity&&a.liquidity.usd)||0));
+  const deep = sane[0];
+  return {
+    price: parseFloat(deep.priceUsd),
+    liquidity: (deep.liquidity && deep.liquidity.usd) || 0,
+    logo: (deep.info && deep.info.imageUrl) || "",
+    change24h: (deep.priceChange && deep.priceChange.h24),
+    volume24h: (deep.volume && deep.volume.h24) || 0,
+  };
+}
+
+function renderColumn(elId, items, emptyMsg){
+  const el = document.getElementById(elId);
+  if (!items){
+    el.innerHTML = `
+      <div class="trend-empty">
+        <div>Couldn't load this board.</div>
+        <button class="trend-retry" type="button" data-retry>Try again</button>
+      </div>`;
+    return;
+  }
+  // An empty list is a fact about the market, not a failure: on a green day
+  // nothing qualifies as a loser. Saying so beats offering a retry button.
+  if (!items.length){
+    el.innerHTML = `<div class="trend-empty"><div>${emptyMsg || "Nothing to show right now."}</div></div>`;
+    return;
+  }
+  el.innerHTML = items.map((t,i)=>{
+    // Symbol, logo and contract are upstream strings. They go into hrefs, into
+    // attributes and into the data-* the trade dialog reads back, so each one
+    // is escaped at the point it enters the markup.
+    const sym = esc(t.symbol);
+    const contract = esc(t.contract);
+    const logo = esc(t.logo);
+    const tradeUrl = `https://www.geckoterminal.com/base/tokens/${contract}`;
+    return `
+    <div class="trend-row">
+      <div class="trend-left">
+        <div class="trend-rank">${i+1}</div>
+        <img class="trend-logo" src="${logo}" alt="${sym}" width="24" height="24" loading="lazy">
+        <a class="trend-sym" href="${tradeUrl}" target="_blank" rel="noopener" title="Open where ${sym} trades">${sym}</a>
+      </div>
+      <a class="trend-right" href="${tradeUrl}" target="_blank" rel="noopener" title="Open where ${sym} trades">
+        <div class="trend-price">${fmtPrice(t.price)}</div>
+        ${chgHtml(t.change24h)}
+      </a>
+      <button class="buy-btn" type="button" data-buy="${contract}" data-sym="${sym}" data-logo="${logo}">Buy</button>
+    </div>
+  `;
+  }).join("");
+  for (const image of el.querySelectorAll('.trend-logo')) {
+    image.addEventListener('error', () => {
+      const fallback = document.createElement('span');
+      fallback.className = 'dt-letter';
+      fallback.setAttribute('aria-hidden','true');
+      fallback.textContent = image.alt[0] || '·';
+      image.replaceWith(fallback);
+    }, {once:true});
+  }
+  bindCopyButtons(el);
+  if (window.dtShow) dtShow(el);
+}
+
+// Each board carries the time it was built: a board whose source failed on the
+// last run keeps its previous rows, so the stamp shows the oldest of the four.
+function renderBoards(data){
+  const items = b => b && b.items;
+  renderColumn("col-losers", items(data.losers), "Nothing down over the last 24h.");
+  renderColumn("col-gainers", items(data.gainers));
+  renderColumn("col-stocks", items(data.stocks));
+  const boards = [["Losers", data.losers], ["Gainers", data.gainers], ["Stocks", data.stocks]].filter(b => b[1]);
+  const times = boards.map(b => b[1].ts);
+  // A board whose source refused keeps its last rows; name it when it is over an hour old (18.10.2026: Stocks sat
+  // three hours behind under "updated every 15 minutes").
+  const stale = boards.filter(b => Date.now() - b[1].ts > 3600e3).map(b => b[0] + " " + ageLabel(b[1].ts));
+  const el = document.getElementById("trend-updated");
+  el.textContent = !times.length ? "unavailable" : "updated " + ageLabel(Math.max(...times)) + (stale.length ? " · stale: " + stale.join(", ") : "");
+  el.style.color = stale.length ? "var(--yellow)" : "";
+}
+
+async function loadBoards(){
+  try {
+    const res = await fetchWithTimeout(BOARDS_URL, 9000);
+    if (!res.ok) throw new Error("http " + res.status);
+    renderBoards(await res.json());
+  } catch(e){
+    renderColumn("col-losers", null);
+    renderColumn("col-gainers", null);
+    renderColumn("col-stocks", null);
+    document.getElementById("trend-updated").textContent = "unavailable";
+  }
+}
+
+// One delegated listener rather than rebinding after every failed render: the
+// error markup is replaced wholesale each time a board reloads.
+document.getElementById("trend-grid").addEventListener("click", (e)=>{
+  const btn = e.target.closest("[data-retry]");
+  if (!btn) return;
+  document.querySelectorAll("[data-retry]").forEach(b=>{
+    b.disabled = true;
+    b.textContent = "Retrying…";
+  });
+  document.getElementById("trend-updated").textContent = "retrying…";
+  loadBoards();
+});
+
+loadBoards();
+
+/* ---------------- buying and selling ----------------
+   Both directions run through the same route: KyberSwap (no key, every pool on
+   Base), signed in the user's own wallet, with the ERC-8021 builder suffix on
+   the calldata. Buying with native ETH is one transaction and no approval,
+   which removes the step that usually breaks. Selling a token cannot avoid an
+   allowance, so it grants one for exactly the amount being sold rather than
+   the unlimited approval most interfaces ask for.
+   The side you pay with — or get back — is ETH or USDC. It is one choice that
+   applies to both directions, because "buy with USDC" and "sell for USDC" are
+   the same route read from opposite ends. USDC is an ERC-20, so buying with it
+   costs the same allowance a sale does; the dialog says so before you sign. */
+/* The page is about Base, and everything it sells is on Base — but a wallet is
+   not. The same address holds tokens on other chains, and hiding them does not
+   make them go away: on the wallet this was built against, the largest single
+   holding outside Base was worth more than five of the rows that were shown.
+   So the wallet panel reads three chains, and each one declares how to reach
+   it. Only the chains KyberSwap covers get a Sell button; the rest are read. */
+const CHAINS = {
+  base: {
+    key:"base", name:"Base", hex:"0x2105",
+    rpc:"https://mainnet.base.org",
+    explorer:"https://base.blockscout.com/api/v2",
+    dex:"base",
+    kyber:"https://aggregator-api.kyberswap.com/base/api/v1",
+    usdc:"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    wrapped:"0x4200000000000000000000000000000000000006",
+    native:"ETH", scan:"https://basescan.org",
+  },
+  ethereum: {
+    key:"ethereum", name:"Ethereum", hex:"0x1",
+    rpc:"https://ethereum-rpc.publicnode.com",
+    explorer:"https://eth.blockscout.com/api/v2",
+    dex:"ethereum",
+    kyber:"https://aggregator-api.kyberswap.com/ethereum/api/v1",
+    usdc:"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    wrapped:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    native:"ETH", scan:"https://etherscan.io",
+  },
+  // No public explorer API and no aggregator: this one is read-only, and its
+  // tokens are the handful worth naming rather than a list to discover.
+  robinhood: {
+    key:"robinhood", name:"Robinhood", hex:"0x1237",
+    rpc:"https://rpc.mainnet.chain.robinhood.com",
+    explorer:null,
+    dex:"robinhood",
+    kyber:null,
+    usdc:null,
+    wrapped:null,
+    native:"ETH", scan:null,
+    known:[
+      { contract:"0x39dbed3a2bd333467115de45665cc57f813c4571", symbol:"PONS",  decimals:18 },
+      { contract:"0x5fc5360d0400a0fd4f2af552add042d716f1d168", symbol:"USDG",  decimals:6  },
+      { contract:"0xb9972CA7188e511174947E3936a5315ac7073277", symbol:"PROLOGUE", decimals:18 },
+    ],
+  },
+};
+const CHAIN_HEX = CHAINS.base.hex;           // Base, 8453
+const KYBER = CHAINS.base.kyber;
+const NATIVE_ETH = "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE";
+const BASE_RPC = CHAINS.base.rpc;
+const BUILDER_SUFFIX = "62635f6d726b7775326d300b0080218021802180218021802180218021";
+const SLIPPAGE_BPS = 100;                   // 1%
+// Switched on the day there is volume worth charging for. Until then the site
+// takes nothing and says so, which is the only edge a new page has over Matcha.
+const FEE_WALLET = "0x2ab08a231389fD6c1cb368769aE5Ba3f999209e4";
+const FEE_BPS = 10;                         // 0.1%, his decision 18.10.2026
+// Circle's own USDC on Base, not the bridged USDbC — checked against the
+// contract: "USD Coin", 6 decimals. Six, not eighteen, is the reason every
+// amount here goes through the asset's own decimals rather than a constant.
+const USDC_BASE = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const PAY = {
+  ETH:  { addr: NATIVE_ETH, sym: "ETH",  dec: 18, native: true,
+          presets: ["0.005", "0.01", "0.025", "0.05"], def: "0.01" },
+  USDC: { addr: USDC_BASE,  sym: "USDC", dec: 6,  native: false,
+          presets: ["5", "10", "25", "50"],           def: "10" }
+};
+// Selling is measured against what you hold, not against a round number of
+// ETH, so the presets on that side are shares of the balance.
+const SELL_PRESETS = [["25%", 25], ["50%", 50], ["75%", 75], ["Max", 100]];
+const AMOUNT_RE = new RegExp("^[0-9]*[.]?[0-9]*$");
+const REJECTED_RE = new RegExp("user rejected|denied|User denied", "i");
+const SEL_DECIMALS  = "0x313ce567";
+const SEL_BALANCEOF = "0x70a08231";
+const SEL_ALLOWANCE = "0xdd62ed3e";
+const SEL_APPROVE   = "0x095ea7b3";
+
+const trade = {
+  mode:"buy", pay:"ETH", chainKey:"base", token:null, symbol:"", account:null, summary:null,
+  busy:false, seq:0, decimals:{}, balance:null, done:null
+};
+
+// The asset on the money side of the trade. Everything that used to say "ETH"
+// asks this instead, so adding a third currency later is one entry in PAY.
+function payAsset(){
+  const base = PAY[trade.pay] || PAY.ETH;
+  // USDC lives at a different address on every chain, so the money side is
+  // resolved against the chain the trade is on rather than baked in.
+  if (base.native) return base;
+  return Object.assign({}, base, { addr: tradeChain().usdc || base.addr });
+}
+// ETH is also something you hold, so it can be the subject of the dialog and
+// not only the money side of it. Selling it is the one sale that spends no
+// ERC-20, which every branch below has to know about.
+function isNativeAsset(t){
+  return !!t && t.toLowerCase() === NATIVE_ETH.toLowerCase();
+}
+// Both an ordinary sale and a USDC purchase spend an ERC-20, and an ERC-20
+// cannot be spent without an allowance. This is the one question that decides
+// whether the flow has one signature or two — selling native ETH has one.
+function spendsToken(){
+  return trade.mode === "sell" ? !isNativeAsset(trade.token) : !payAsset().native;
+}
+function spendToken(){ return trade.mode === "sell" ? trade.token : payAsset().addr; }
+function spendSymbol(){ return trade.mode === "sell" ? trade.symbol : payAsset().sym; }
+// A sale always spends something, ERC-20 or not, so the balance line and the
+// share presets follow this rather than the allowance question.
+function spendsBalance(){ return trade.mode === "sell" || spendsToken(); }
+// Selling every last wei leaves nothing to pay for the transaction that sells
+// it. Base gas is cents, so a small reserve costs nothing and saves the trade.
+const NATIVE_GAS_RESERVE = 30000000000000n;   // 0.00003 ETH
+
+function ethProvider(){
+  const p = window.ethereum;
+  if (!p) return null;
+  if (p.providers && p.providers.length){
+    return p.providers.find(x=>x.isCoinbaseWallet) || p.providers[0];
+  }
+  return p;
+}
+
+function toUnits(str, dec){
+  const clean = String(str).trim().replace(",", ".");
+  if (clean === "" || clean === "." || !AMOUNT_RE.test(clean)) return null;
+  const parts = clean.split(".");
+  const whole = parts[0] || "0";
+  const frac = parts[1] || "";
+  const padded = (frac + "0".repeat(dec)).slice(0, dec);
+  const v = BigInt(whole + padded);
+  return v > 0n ? v : null;
+}
+
+function fromUnits(v, dec){
+  if (!dec) return v.toString();
+  const s = v.toString().padStart(dec + 1, "0");
+  const n = Number(s.slice(0, -dec) + "." + s.slice(-dec));
+  if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  if (n >= 1) return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+  return n.toLocaleString("en-US", { maximumFractionDigits: 8 });
+}
+
+// What a share of the balance writes into the amount field. fromUnits is for
+// reading — it groups thousands and rounds — and both of those would be parsed
+// back as a different number, so "Max" needs its own exact spelling.
+function unitsToInput(v, dec){
+  if (!dec) return v.toString();
+  const s = v.toString().padStart(dec + 1, "0");
+  const frac = s.slice(-dec).replace(/0+$/, "");
+  return frac ? s.slice(0, -dec) + "." + frac : s.slice(0, -dec);
+}
+
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+// Everything this page needs to read, it reads from a public Base node rather
+// than from the wallet. A wallet is for signing. Asking one to answer
+// eth_getTransactionReceipt is how this dialog used to hang: smart accounts
+// and in-app browsers frequently never reply to it, and the flow stopped dead
+// between an approval and the swap it was granted for.
+async function chainRpc(cfg, method, params){
+  const res = await fetch(cfg.rpc, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ jsonrpc:"2.0", id:1, method:method, params:params })
+  });
+  // A throttled node answers 429 with a body that is not JSON at all, so this
+  // has to be caught before parsing or it surfaces as a syntax error.
+  if (!res.ok) throw new Error(res.status === 429
+    ? "The public " + cfg.name + " node is busy. Try again in a moment."
+    : "The " + cfg.name + " node answered " + res.status + ".");
+  const j = await res.json();
+  if (j && j.error) throw new Error(j.error.message || "The node refused that read.");
+  return j ? j.result : null;
+}
+
+// The trade dialog reads from whichever chain the trade is on. Everything that
+// was written when this page only knew Base keeps working through here.
+function tradeChain(){ return CHAINS[trade.chainKey] || CHAINS.base; }
+async function baseRpc(method, params){
+  return await chainRpc(tradeChain(), method, params);
+}
+
+// Many reads in few HTTP round trips. JSON-RPC takes an array of requests and
+// answers with an array, in any order — the id carries the position back.
+// Ten is not a guess: mainnet.base.org answers "maximum 10 calls in 1 batch"
+// above it, and does so with a single error object rather than an array, which
+// is why a reply that is not an array is treated as a failure and not as a set
+// of empty answers.
+// Hundreds of balances in one read, through Multicall3 — the contract is at the
+// same address on every chain. JSON-RPC batching was tried first and cannot do
+// this job: mainnet.base.org refuses a batch over ten calls outright, and past
+// roughly five in quick succession it answers the rest with "over rate limit"
+// per call, so the batch still looks successful and quietly returns nothing for
+// the tokens it skipped. One eth_call has neither problem.
+const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
+const MULTICALL_CHUNK = 100;
+const SEL_AGGREGATE3 = "0x82ad56cb";     // aggregate3((address,bool,bytes)[])
+
+function abiWord(n){ return n.toString(16).padStart(64, "0"); }
+
+// Each Call3 is six words: target, allowFailure, the offset of its bytes, their
+// length, and the 36-byte call itself padded out to two words.
+function encodeBalanceCalls(owner, contracts){
+  const inner = SEL_BALANCEOF.slice(2) + addrArg(owner);
+  const padded = inner + "0".repeat(128 - inner.length);
+  let offsets = "", body = "";
+  contracts.forEach(function(c, i){
+    offsets += abiWord(contracts.length * 32 + i * 192);
+    body += addrArg(c) + abiWord(1) + abiWord(0x60) + abiWord(inner.length / 2) + padded;
+  });
+  return SEL_AGGREGATE3 + abiWord(0x20) + abiWord(contracts.length) + offsets + body;
+}
+
+function decodeBalanceCalls(hex){
+  const body = hex.slice(2);
+  const word = function(i){ return body.slice(i * 64, (i + 1) * 64); };
+  const count = parseInt(word(1), 16);
+  const out = [];
+  for (let i = 0; i < count; i++){
+    const at = parseInt(word(2 + i), 16) / 32 + 2;
+    const ok = parseInt(word(at), 16) === 1;
+    const bytesAt = at + parseInt(word(at + 1), 16) / 32;
+    const len = parseInt(word(bytesAt), 16);
+    out.push(ok && len ? BigInt("0x" + word(bytesAt + 1)) : null);
+  }
+  return out;
+}
+
+async function chainBalances(owner, contracts, cfg){
+  cfg = cfg || CHAINS.base;
+  const found = new Map();
+  for (let i = 0; i < contracts.length; i += MULTICALL_CHUNK){
+    const slice = contracts.slice(i, i + MULTICALL_CHUNK);
+    const data = encodeBalanceCalls(owner, slice);
+    // The public node answers 429 often enough to see it on a normal load, and
+    // one refused chunk used to drop the whole wallet back to the explorer's
+    // stale numbers — the very thing this reading exists to avoid. A chunk is
+    // worth three tries before that happens.
+    let hex = null, lastErr = null;
+    for (let attempt = 0; attempt < 3 && hex === null; attempt++){
+      if (attempt) await sleep(500 * attempt);
+      try {
+        const r = await chainRpc(cfg, "eth_call", [{ to: MULTICALL3, data: data }, "latest"]);
+        if (typeof r === "string" && r.length >= 130) hex = r;
+      } catch(e){ lastErr = e; }
+    }
+    if (hex === null) throw lastErr || new Error("the node would not read this wallet");
+    decodeBalanceCalls(hex).forEach(function(v, j){ if (v !== null) found.set(slice[j], v); });
+    if (i + MULTICALL_CHUNK < contracts.length) await sleep(250);
+  }
+  return found;
+}
+
+// Reads off a public node, so the dialog knows decimals, balances and
+// allowances before a wallet is anywhere near the page.
+async function ethCall(to, data){
+  const r = await baseRpc("eth_call", [{ to:to, data:data }, "latest"]);
+  return (r && r !== "0x") ? r : null;
+}
+
+function addrArg(a){ return a.toLowerCase().replace("0x", "").padStart(64, "0"); }
+function uintArg(v){ return v.toString(16).padStart(64, "0"); }
+
+async function decimalsOf(token){
+  if (trade.decimals[token] !== undefined) return trade.decimals[token];
+  try {
+    const r = await ethCall(token, SEL_DECIMALS);
+    const d = r ? parseInt(r, 16) : 18;
+    trade.decimals[token] = d;
+    return d;
+  } catch(e){ return 18; }
+}
+
+async function balanceOf(token, owner){
+  const r = await ethCall(token, SEL_BALANCEOF + addrArg(owner));
+  return r ? BigInt(r) : 0n;
+}
+
+// The native coin has no contract to ask, so "how much do you hold" is a
+// different call for it. Everything that watches a balance goes through here.
+async function assetBalance(token, owner){
+  if (!isNativeAsset(token)) return await balanceOf(token, owner);
+  const r = await baseRpc("eth_getBalance", [owner, "latest"]);
+  return r ? BigInt(r) : 0n;
+}
+
+async function allowanceOf(token, owner, spender){
+  const r = await ethCall(token, SEL_ALLOWANCE + addrArg(owner) + addrArg(spender));
+  return r ? BigInt(r) : 0n;
+}
+
+function buyEl(id){ return document.getElementById(id); }
+
+function openTrade(token, symbol, logo, mode, chainKey){
+  trade.chainKey = CHAINS[chainKey] ? chainKey : "base";
+  trade.token = token; trade.symbol = symbol;
+  // ETH against ETH is not a trade. When the subject is the native coin the
+  // other side can only be USDC, so the choice is made rather than offered.
+  if (isNativeAsset(token)) trade.pay = "USDC";
+  buyEl("buy-logo").src = logo || "";
+  buyEl("buy-logo").style.visibility = logo ? "visible" : "hidden";
+  buyEl("buy-fee").textContent = FEE_BPS > 0
+    ? "Fee " + (FEE_BPS/100).toFixed(2) + "% to this site, already counted in the number above."
+    : "No fee from this site. You get the aggregator's price, minus " + tradeChain().name + " gas.";
+  const scan = tradeChain().scan;
+  buyEl("buy-addr").innerHTML = isNativeAsset(token)
+    ? "The native coin of " + esc(tradeChain().name) + " — no contract, no approval."
+    : (scan ? '<a href="' + scan + '/token/' + esc(token) + '" target="_blank" rel="noopener">' +
+        esc(shortAddr(token)) + '</a>' : esc(shortAddr(token))) + copyBtnHtml(token);
+  bindCopyButtons(buyEl("buy-addr"));
+  buyEl("buy-back").hidden = false;
+  document.body.style.overflow = "hidden";
+  setMode(mode || "buy");
+  adoptExistingAccount();
+}
+
+// A wallet that has been to this site before still holds the permission, and
+// eth_accounts asks for it without opening anything. Without this the sell
+// dialog met people who were already connected with "connect a wallet", and
+// the share buttons refused to do arithmetic on a balance it could have read.
+async function adoptExistingAccount(){
+  const p = ethProvider();
+  if (!p || trade.account) return null;
+  try {
+    const accounts = await p.request({ method:"eth_accounts" });
+    if (!accounts || !accounts.length) return null;
+    trade.account = accounts[0];
+    buyStatus("Connected " + shortAddr(trade.account));
+    renderCta();
+    if (spendsBalance()) refreshBalance();
+    return trade.account;
+  } catch(e){ return null; }
+}
+
+// Everything that differs between the two directions is set in one place, so
+// the switch cannot leave a label from the other side on screen.
+function setMode(mode){
+  const sell = mode === "sell";
+  const pa = payAsset();
+  trade.mode = mode;
+  trade.summary = null; trade.done = null; trade.balance = null;
+  trade.seq++;                               // strand any quote still in flight
+  buyEl("buy-tx").hidden = true;
+  buyStatus(trade.account ? "Connected " + shortAddr(trade.account) : "");
+  document.querySelectorAll(".buy-tab").forEach(function(b){
+    b.classList.toggle("on", b.dataset.mode === mode);
+  });
+  document.querySelectorAll(".buy-pay-opt").forEach(function(b){
+    b.classList.toggle("on", b.dataset.pay === trade.pay);
+    // Nobody buys ETH with ETH: the option is disabled rather than removed, so
+    // the row does not change shape between one token and the next.
+    const impossible = isNativeAsset(trade.token) && PAY[b.dataset.pay] && PAY[b.dataset.pay].native;
+    b.disabled = impossible;
+    b.title = impossible ? "This one is ETH already" : "";
+  });
+  buyEl("buy-pay").classList.toggle("sell", sell);
+  buyEl("buy-pay-label").textContent = sell ? "Get back" : "Pay with";
+  buyEl("buy-title").textContent = (sell ? "Sell " : "Buy ") + trade.symbol;
+  buyEl("buy-sub").textContent = "on " + tradeChain().name + ", " + (sell ? "for " : "with ") + pa.sym;
+  buyEl("buy-unit").textContent = sell ? trade.symbol : pa.sym;
+  buyEl("buy-amount").setAttribute("aria-label",
+    sell ? "Amount of " + trade.symbol + " to sell" : "Amount of " + pa.sym + " to spend");
+  buyEl("buy-amount").value = sell ? "" : pa.def;
+  buyEl("buy-presets").classList.toggle("sell", sell);
+  buyEl("buy-presets").innerHTML = sell
+    ? SELL_PRESETS.map(function(p){
+        return '<button class="buy-preset" type="button" data-pct="' + p[1] + '">' + p[0] + '</button>';
+      }).join("")
+    : pa.presets.map(function(v){
+        return '<button class="buy-preset' + (v === pa.def ? " on" : "") + '" type="button" data-preset="' + v + '">' + v + ' ' + pa.sym + '</button>';
+      }).join("");
+  // A USDC purchase spends a balance too, so the line that used to belong to
+  // the sell side is shown whenever there is a balance the trade can exceed.
+  buyEl("buy-bal").hidden = !spendsBalance();
+  buyEl("buy-bal").textContent = "";
+  buyEl("buy-quote").textContent = sell ? "Enter an amount, or take a share of your balance." : "Enter an amount.";
+  buyEl("buy-note").textContent = (spendsToken()
+      ? "This takes two signatures: an allowance for exactly the amount of " + spendSymbol() +
+        " being spent, then the swap itself. "
+      : "") +
+    "Quoted across every pool on Base by KyberSwap and signed in your own wallet. " +
+    "This page never holds your funds and never asks for a key.";
+  renderCta();
+  // A sale opens with an empty field and nothing to price; a purchase opens
+  // with a preset already in it, whichever currency is paying.
+  if (spendsBalance()) refreshBalance();
+  if (!sell) quoteTrade();
+}
+
+// Flipping the currency reprices the same trade; it does not start a new one,
+// so the amount field keeps its preset and the direction stays where it was.
+function setPay(pay){
+  if (!PAY[pay] || pay === trade.pay) return;
+  trade.pay = pay;
+  setMode(trade.mode);
+}
+
+// The balance is what a sell dialog is really about, so it is read the moment
+// there is an address to read it for.
+async function refreshBalance(){
+  if (!spendsBalance()) return;              // an ETH purchase spends nothing held
+  const el = buyEl("buy-bal");
+  if (!trade.account){ el.textContent = "Connect a wallet to see what you hold."; return; }
+  const token = spendToken();
+  const sym = spendSymbol();
+  el.textContent = "Reading your balance…";
+  try {
+    const pair = await Promise.all([assetBalance(token, trade.account), decimalsOf(token)]);
+    // The dialog may have flipped direction or currency while that was in the
+    // air, in which case this balance belongs to a trade nobody is making.
+    if (spendToken() !== token) return;
+    trade.balance = pair[0];
+    el.innerHTML = pair[0] > 0n
+      ? "You hold <b>" + fromUnits(pair[0], pair[1]) + " " + sym + "</b>"
+      : "You hold no " + sym + ".";
+  } catch(e){
+    el.textContent = "Could not read your balance.";
+  }
+  renderCta();
+}
+
+function closeBuy(){
+  buyEl("buy-back").hidden = true;
+  document.body.style.overflow = "";
+  trade.seq++;                               // strand any quote still in flight
+}
+
+function renderCta(){
+  const cta = buyEl("buy-action");
+  const sell = trade.mode === "sell";
+  cta.classList.toggle("sell", sell);
+  if (trade.busy){ cta.disabled = true; return; }
+  cta.disabled = false;
+  // Once the trade has landed the only thing left to do is leave, so the
+  // button that got you here says so rather than inviting a second one.
+  if (trade.done){ cta.textContent = "Done"; return; }
+  if (!trade.account){ cta.textContent = "Connect wallet"; return; }
+  cta.textContent = trade.summary ? (sell ? "Sell " : "Buy ") + trade.symbol : "Enter an amount";
+  cta.disabled = !trade.summary;
+}
+
+async function quoteTrade(){
+  const seq = ++trade.seq;
+  const sell = trade.mode === "sell";
+  const out = buyEl("buy-quote");
+  trade.summary = null;
+  const pa = payAsset();
+  const tokenDec = await decimalsOf(trade.token);
+  if (seq !== trade.seq) return;
+  const inDec = sell ? tokenDec : pa.dec;
+  const outDec = sell ? pa.dec : tokenDec;
+  const amountIn = toUnits(buyEl("buy-amount").value, inDec);
+  if (!amountIn){
+    out.textContent = sell ? "Enter an amount, or take a share of your balance." : "Enter an amount.";
+    renderCta(); return;
+  }
+  // Catching this here rather than in the wallet: an oversized trade would only
+  // fail after a gas-burning approval. True of a sale and of a USDC purchase,
+  // which spend the same way.
+  if (trade.balance !== null && amountIn > trade.balance){
+    out.textContent = "That is more " + spendSymbol() + " than you hold.";
+    renderCta(); return;
+  }
+  // Spending the last wei of ETH leaves nothing to pay for the transaction
+  // doing the spending, and the wallet would only say so at the signing step.
+  if (isNativeAsset(spendToken()) && trade.balance !== null &&
+      amountIn > trade.balance - NATIVE_GAS_RESERVE){
+    out.textContent = "Leave a little ETH for gas — this would spend all of it.";
+    renderCta(); return;
+  }
+  out.textContent = "Finding the best route…";
+  renderCta();
+  try {
+    const url = tradeChain().kyber + "/routes?tokenIn=" + (sell ? trade.token : pa.addr) +
+      "&tokenOut=" + (sell ? pa.addr : trade.token) +
+      "&amountIn=" + amountIn + "&gasInclude=true" +
+      // The fee rides in the quote so the number shown is what arrives (KyberSwap checked 18.10.2026: $100 of NVDAc
+      // came back 0.1% lighter in both the quote and the built swap).
+      // With an ERC-20 going in (a sale, or a purchase in USDC) it comes out of what comes back, so the approval
+      // never has to cover more than the amount typed; only a native-ETH purchase pays it on the way in.
+      (FEE_BPS > 0 ? "&feeAmount=" + FEE_BPS + "&chargeFeeBy=" + (spendsToken() ? "currency_out" : "currency_in") + "&isInBps=true&feeReceiver=" + FEE_WALLET : "");
+    const res = await fetch(url);
+    const j = await res.json();
+    if (seq !== trade.seq) return;           // a newer keystroke already won
+    if (!j || j.code !== 0 || !j.data) throw new Error("No route for this amount.");
+    const sum = j.data.routeSummary;
+    trade.summary = sum;
+    const got = fromUnits(BigInt(sum.amountOut), outDec) + " " + (sell ? pa.sym : trade.symbol);
+    const inUsd = parseFloat(sum.amountInUsd);
+    const outUsd = parseFloat(sum.amountOutUsd);
+    // What the trade costs in the only terms that matter: dollars in against
+    // dollars out. Pool fees and price impact are already inside that gap.
+    let tail = "";
+    if (inUsd > 0 && outUsd > 0){
+      const cost = (inUsd - outUsd) / inUsd * 100;
+      // A negative gap is not profit, it is two price feeds disagreeing — the
+      // aggregator values the token slightly higher than the pool the board
+      // quoted. Claiming a gain there would be a lie, so only a real cost is
+      // named and the two dollar figures are left to speak for themselves.
+      if (cost > 0) tail = " · " + cost.toFixed(2) + "% to fees and price impact";
+    }
+    out.innerHTML = "≈ " + got +
+      '<span class="dim">' + fmtPrice(inUsd) + " in → " + fmtPrice(outUsd) + " out" + tail + "</span>";
+  } catch(e){
+    if (seq !== trade.seq) return;
+    trade.summary = null;
+    out.textContent = e.message || "Could not price this swap.";
+  }
+  renderCta();
+}
+
+function buyStatus(html, bad, good){
+  const el = buyEl("buy-status");
+  el.className = "buy-status" + (bad ? " bad" : "") + (good ? " good" : "");
+  el.innerHTML = html;
+}
+
+async function connectWallet(){
+  const p = ethProvider();
+  if (!p) throw new Error("No wallet in this browser. Open the page inside Coinbase Wallet, or install one.");
+  const accounts = await p.request({ method:"eth_requestAccounts" });
+  trade.account = accounts[0];
+  await ensureBaseChain(p);
+  buyStatus("Connected " + shortAddr(trade.account));
+}
+
+// Balances and quotes are read straight off a Base node, so they are right no
+// matter what network the wallet is sitting on — which means an adopted
+// account can reach the signing step still pointed somewhere else. Every
+// transaction checks the network for itself rather than trusting the connect
+// button to have done it.
+async function ensureBaseChain(p){
+  const cfg = tradeChain();
+  const chain = await p.request({ method:"eth_chainId" });
+  if (chain === cfg.hex) return;
+  await p.request({ method:"wallet_switchEthereumChain", params:[{ chainId: cfg.hex }] });
+}
+
+async function waitForReceipt(p, hash, what){
+  for (let i = 0; i < 90; i++){
+    let r = null;
+    // The node first, because it always answers. The wallet second, because a
+    // smart account sometimes knows about its own transaction before a public
+    // node has indexed it — and sometimes does not answer at all, which is
+    // exactly why it is no longer asked on its own.
+    try { r = await baseRpc("eth_getTransactionReceipt", [hash]); } catch(e){ r = null; }
+    if (!r && p && p.request){
+      try { r = await p.request({ method:"eth_getTransactionReceipt", params:[hash] }); } catch(e){ r = null; }
+    }
+    if (r && r.blockNumber){
+      if (r.status === "0x0") throw new Error("The " + (what || "swap") + " reverted onchain. Nothing left your wallet but gas.");
+      return r;
+    }
+    await sleep(2000);
+  }
+  throw new Error("Timed out waiting for the confirmation.");
+}
+
+// The wallet's reply to eth_sendTransaction cannot be relied on either: an
+// in-app browser regularly loses it while handing control back to the page,
+// and the promise then never settles. So every signature is confirmed by the
+// chain in parallel: `landed` is asked every few seconds and decides for
+// itself whether the thing this signature was for has actually happened.
+// Whichever answers first wins, and neither can leave the dialog hanging.
+// Returns the hash when the wallet answered, null when only the chain did.
+async function signAndConfirm(p, txParams, what, landed){
+  const abort = { stop:false };
+  const sent = p.request({ method:"eth_sendTransaction", params:[txParams] });
+  sent.catch(function(){});   // settled below; this only silences a stray rejection
+  const watch = async function(seconds){
+    const until = Date.now() + seconds * 1000;
+    while (Date.now() < until){
+      await sleep(3000);
+      if (abort.stop) return false;
+      try { if (await landed()) return true; } catch(e){}
+    }
+    return false;
+  };
+  let answer = null;
+  try {
+    answer = await Promise.race([sent, watch(240)]);
+  } catch(err){
+    // Saying no in the wallet is final. Any other failure may still have put a
+    // transaction on the chain, so the chain gets the last word.
+    if (REJECTED_RE.test((err && err.message) || "")) throw err;
+    answer = await watch(45);
+  }
+  abort.stop = true;
+  if (typeof answer === "string" && answer){
+    await waitForReceipt(p, answer, what);
+    return answer;
+  }
+  if (answer === true) return null;
+  throw new Error("The wallet never came back on the " + what + ". Nothing is stuck on this page — check the wallet, then try again.");
+}
+
+// An approval that confirms is worth a few attempts at a fresh route: losing
+// it to one failed fetch would make the user sign the allowance all over
+// again for nothing.
+async function requoteAfterApproval(){
+  for (let i = 0; i < 3; i++){
+    await quoteTrade();
+    if (trade.summary) return true;
+    await sleep(1500);
+  }
+  return false;
+}
+
+// Exactly the amount being sold, and not a wei more: an unlimited approval to
+// an aggregator router outlives the trade it was granted for.
+async function approveExactly(p, token, spender, amount){
+  const current = await allowanceOf(token, trade.account, spender);
+  if (current >= amount) return;
+  const approval = function(value){
+    return { from: trade.account, to: token, value: "0x0",
+             // The approval is a transaction this page asks for too, so it is
+             // attributed like the swap; ERC-20s ignore the trailing bytes.
+             data: SEL_APPROVE + addrArg(spender) + uintArg(value) + BUILDER_SUFFIX };
+  };
+  // A handful of tokens still refuse to move an allowance from one non-zero
+  // number to another, so an old one is cleared before the new one is set.
+  if (current > 0n){
+    buyStatus("Clearing the old allowance — confirm it in your wallet.");
+    await signAndConfirm(p, approval(0n), "approval", async function(){
+      return await allowanceOf(token, trade.account, spender) === 0n;
+    });
+  }
+  buyStatus("Approve " + esc(spendSymbol()) + " in your wallet. This lets the router take exactly what this trade spends, and nothing more.");
+  await signAndConfirm(p, approval(amount), "approval", async function(){
+    return await allowanceOf(token, trade.account, spender) >= amount;
+  });
+}
+
+async function buildSwap(){
+  const body = {
+    routeSummary: trade.summary,
+    sender: trade.account,
+    recipient: trade.account,
+    slippageTolerance: SLIPPAGE_BPS,
+    source: "deftools.xyz"
+  };
+  // The 0.1% fee is already inside trade.summary: the quote asked for it, and KyberSwap builds from the summary.
+  const res = await fetch(tradeChain().kyber + "/route/build", {
+    method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)
+  });
+  const b = await res.json();
+  if (!b || b.code !== 0 || !b.data) throw new Error("Could not build this swap. Try a different amount.");
+  return b.data;
+}
+
+async function doTrade(){
+  if (trade.busy) return;
+  if (trade.done){ closeBuy(); return; }
+  // Stock tokens go through the US gate (us-gate.js); other tokens do not.
+  if (/^[A-Z]{1,6}c$/.test(trade.symbol || "") && !trade.usOk){
+    if (typeof window.usGate !== "function"){ buyStatus("Trading is unavailable right now. Reload the page and try again.", true); return; }
+    try { await window.usGate(); trade.usOk = true; }
+    catch(e){ buyStatus(esc(e.message || String(e)), true); return; }
+  }
+  if (!trade.account){
+    trade.busy = true; renderCta();
+    try { await connectWallet(); }
+    catch(e){ buyStatus(e.message || "The wallet refused the connection.", true); }
+    trade.busy = false; renderCta();
+    if (trade.account){
+      if (spendsBalance()) await refreshBalance();
+      quoteTrade();
+    }
+    return;
+  }
+  if (!trade.summary) return;
+  const sell = trade.mode === "sell";
+  const pa = payAsset();
+  const spends = spendsToken();
+  trade.busy = true; renderCta();
+  buyStatus("Building the swap…");
+  try {
+    const p = ethProvider();
+    await ensureBaseChain(p);
+    let built = await buildSwap();
+    if (spends){
+      const token = spendToken();
+      const need = BigInt(trade.summary.amountIn);
+      const have = await allowanceOf(token, trade.account, built.routerAddress);
+      if (have < need){
+        await approveExactly(p, token, built.routerAddress, need);
+        // The price moved while that block was mined, so the route is priced
+        // again instead of being sent stale.
+        buyStatus("Approved. Pricing it again…");
+        if (!await requoteAfterApproval()) throw new Error("The allowance is granted, but a fresh price would not load. Press the button again — you will not be asked to approve twice.");
+        built = await buildSwap();
+      }
+    }
+    buyStatus("Confirm it in your wallet.");
+    // Read before asking, so the watcher has something to compare against. The
+    // traded token moves either way: up on a purchase, down on a sale.
+    const before = await assetBalance(trade.token, trade.account);
+    const token = trade.token;
+    const hash = await signAndConfirm(p, {
+      from: trade.account,
+      to: built.routerAddress,
+      // Only a native-ETH purchase carries value; every other direction moves
+      // an ERC-20 the router was just approved to take.
+      value: spends ? "0x0" : "0x" + BigInt(trade.summary.amountIn).toString(16),
+      data: built.data + BUILDER_SUFFIX
+    }, "swap", async function(){
+      // Gas alone moves a native balance, so "it changed" is not evidence for
+      // ETH: a sale has to show most of the amount gone, and a purchase has to
+      // show the balance up despite the gas the purchase itself burned.
+      const now = await assetBalance(token, trade.account);
+      if (!isNativeAsset(token)) return now !== before;
+      if (sell) return before - now > BigInt(trade.summary.amountIn) / 2n;
+      return now > before;
+    });
+    const tx = buyEl("buy-tx");
+    if (hash){
+      tx.href = (tradeChain().scan || "") + "/tx/" + hash;
+      tx.textContent = "View the transaction";
+    } else {
+      // The wallet never answered, but the balance moved: the swap is done and
+      // only its hash is missing. The address page shows it at the top.
+      tx.href = (tradeChain().scan || "") + "/address/" + trade.account;
+      tx.textContent = "See it on the explorer";
+    }
+    tx.hidden = false;
+    trade.done = hash || "onchain";
+    buyStatus(sell ? "Sold. The " + pa.sym + " is in your wallet." : esc(trade.symbol) + " is in your wallet.", false, true);
+    if (spendsBalance()) refreshBalance();
+  } catch(e){
+    const m = (e && (e.message || String(e))) || "";
+    buyStatus(REJECTED_RE.test(m) ? "Cancelled in the wallet." : (m || "The swap failed."), true);
+  }
+  trade.busy = false; renderCta();
+}
+
+document.getElementById("trend-grid").addEventListener("click", function(e){
+  const b = e.target.closest("[data-buy]");
+  if (!b) return;
+  openTrade(b.dataset.buy, b.dataset.sym, b.dataset.logo, "buy");
+});
+buyEl("buy-close").addEventListener("click", closeBuy);
+buyEl("buy-back").addEventListener("click", function(e){ if (e.target.id === "buy-back") closeBuy(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !buyEl("buy-back").hidden) closeBuy(); });
+buyEl("buy-action").addEventListener("click", doTrade);
+buyEl("buy-tabs").addEventListener("click", function(e){
+  const b = e.target.closest("[data-mode]");
+  if (!b || trade.busy || b.dataset.mode === trade.mode) return;
+  setMode(b.dataset.mode);
+});
+buyEl("buy-pay").addEventListener("click", function(e){
+  const b = e.target.closest("[data-pay]");
+  if (!b || trade.busy || b.dataset.pay === trade.pay) return;
+  setPay(b.dataset.pay);
+});
+buyEl("buy-presets").addEventListener("click", async function(e){
+  const b = e.target.closest("[data-preset],[data-pct]");
+  if (!b) return;
+  document.querySelectorAll(".buy-preset").forEach(function(x){ x.classList.toggle("on", x === b); });
+  if (b.dataset.preset !== undefined){
+    buyEl("buy-amount").value = b.dataset.preset;
+    quoteTrade();
+    return;
+  }
+  // A share is a share of your own balance, so the button quietly does the
+  // connecting the number needs rather than telling you to go and do it.
+  if (!trade.account) await adoptExistingAccount();
+  if (!trade.account){
+    try { await connectWallet(); }
+    catch(e){ buyStatus(e.message || "The wallet refused the connection.", true); }
+  }
+  if (!trade.account){ b.classList.remove("on"); return; }
+  if (trade.balance === null) await refreshBalance();
+  if (!trade.balance){ b.classList.remove("on"); return; }
+  const dec = await decimalsOf(trade.token);
+  // Selling ETH is the one case where the whole balance is the wrong number:
+  // the transaction that sells it has to be paid for out of the same balance.
+  const spendable = isNativeAsset(spendToken())
+    ? (trade.balance > NATIVE_GAS_RESERVE ? trade.balance - NATIVE_GAS_RESERVE : 0n)
+    : trade.balance;
+  if (!spendable){
+    buyStatus("That is all the ETH there is, and some of it has to pay for the transaction.", true);
+    b.classList.remove("on");
+    return;
+  }
+  buyEl("buy-amount").value = unitsToInput(spendable * BigInt(b.dataset.pct) / 100n, dec);
+  quoteTrade();
+});
+// Switching accounts in the wallet used to leave someone else's balance on
+// screen, with a sell button willing to act on it.
+(function watchWallet(){
+  const p = ethProvider();
+  if (!p || !p.on) return;
+  p.on("accountsChanged", function(accounts){
+    trade.account = (accounts && accounts[0]) || null;
+    trade.balance = null;
+    // The wallet panel is a picture of one address. Switching accounts has to
+    // repaint it or put it away, never leave someone else's holdings on screen
+    // with a Sell button under them.
+    wallet.account = trade.account;
+    if (!walEl("wal-back").hidden){
+      if (trade.account){
+        walEl("wal-sub").textContent = "on Base · " + shortAddr(trade.account);
+        loadWallet();
+      } else {
+        closeWallet();
+      }
+    }
+    buyStatus(trade.account ? "Connected " + shortAddr(trade.account) : "Wallet disconnected.");
+    if (!buyEl("buy-back").hidden){
+      if (spendsBalance()) refreshBalance();
+      quoteTrade();
+    }
+    renderCta();
+  });
+})();
+
+/* ---------------- my wallet ----------------
+   The boards show you somebody else's tokens; this shows yours, with the same
+   Sell button pointed at them. Nothing is signed here and no key is asked for:
+   balances come from a public explorer, prices from the pools themselves.
+
+   The filtering is the feature, not decoration. A real Base wallet carries
+   hundreds of ERC-20s it never asked for — airdropped spam, most of it named
+   after a website you are meant to visit. Measured on one live wallet: 445
+   ERC-20 balances, of which 6 are worth anything. So a token is shown only if
+   a pool actually trades it, which is the same test as "could I sell this".
+   Everything else is counted, not listed.
+
+   Prices are not taken from the explorer: it carries a rate for only 18 of
+   those 445, and it is wrong on thin tokens. They come from the pools through
+   the same median-of-pools rule the stock board uses, in small batches because
+   the batched endpoint truncates its reply at 30 pairs. */
+const WALLET_BATCH = 8;          // addresses per DexScreener call
+const WALLET_LANES = 5;          // batches in flight at once
+const WALLET_DUST_USD = 1;       // below this a row hides behind "show all"
+
+const wallet = { account:null, chainKey:"base", rows:[], hidden:0, showAll:false, busy:false };
+function walletChain(){ return CHAINS[wallet.chainKey] || CHAINS.base; }
+
+function walEl(id){ return document.getElementById(id); }
+
+function walStatus(text, bad){
+  const el = walEl("wal-status");
+  el.className = "wal-status" + (bad ? " bad" : "");
+  el.textContent = text || "";
+  el.hidden = !text;
+}
+
+async function fetchWalletTokens(addr, cfg){
+  // A chain without a public explorer API cannot be asked "what does this
+  // address hold" at all, so it declares the tokens worth checking instead and
+  // their balances are read straight from the node.
+  if (!cfg.explorer){
+    const known = cfg.known || [];
+    if (!known.length) return [];
+    const units = await chainBalances(addr, known.map(t=>t.contract), cfg);
+    return known.map(function(t){
+      const v = units.get(t.contract);
+      if (v === undefined || v === 0n) return null;
+      return { contract:t.contract, symbol:t.symbol, decimals:t.decimals,
+               raw:v.toString(), logo:"", rate:0 };
+    }).filter(Boolean);
+  }
+  const res = await fetchWithTimeout(
+    cfg.explorer + "/addresses/" + encodeURIComponent(addr) + "/token-balances", 15000);
+  if (!res.ok) throw new Error("http " + res.status);
+  const list = await res.json();
+  if (!Array.isArray(list)) return [];
+  // The address field in this reply is `address_hash`, not `address`, and a few
+  // entries come back with no token object at all.
+  return list.map(function(x){
+    const t = x && x.token;
+    if (!t || t.type !== "ERC-20" || !t.address_hash) return null;
+    const dec = parseInt(t.decimals, 10);
+    const raw = String(x.value || "0");
+    if (!/^[0-9]+$/.test(raw) || raw === "0") return null;
+    const rate = parseFloat(t.exchange_rate);
+    return {
+      contract: t.address_hash,
+      symbol: t.symbol || "?",
+      decimals: isFinite(dec) ? dec : 18,
+      raw: raw,
+      logo: t.icon_url || "",
+      // Only used for the receipt-token case below. It is not a price we would
+      // quote: the explorer carries a rate for 18 of 445 tokens here and is
+      // wrong on thin ones, which is why the pools are asked first.
+      rate: isFinite(rate) && rate > 0 ? rate : 0,
+    };
+  }).filter(Boolean);
+}
+
+// The explorer's balances are an indexer snapshot and it runs behind: on
+// 13 Sept it still listed NVDAc and SNDKc that had been sold the evening
+// before, and put USDC three dollars above the real figure. So the explorer
+// answers only "which tokens has this address ever held"; every number next to
+// a Sell button is then read from the chain, and a token that comes back empty
+// was spent and is dropped before anything is priced.
+async function verifyTokens(addr, tokens, cfg){
+  let balances;
+  try { balances = await chainBalances(addr, tokens.map(t=>t.contract), cfg); }
+  catch(e){ return { tokens: tokens, checked: false }; }
+  const live = [];
+  tokens.forEach(function(t){
+    const units = balances.get(t.contract);
+    // A token Multicall could not read keeps the explorer's figure rather than
+    // vanishing from a wallet that may well hold it.
+    if (units === undefined){ live.push(t); return; }
+    if (units > 0n) live.push(Object.assign({}, t, { raw: units.toString() }));
+  });
+  return { tokens: live, checked: true };
+}
+
+// One map of contract -> pool price, built from many small batched calls so a
+// token with a lot of pools cannot push another token out of the reply.
+//
+// A batch that fails is not the same as a token with no pool, and conflating
+// the two hid a real holding: the price service rate-limits a run of calls,
+// and one refused batch quietly moved every token in it into the "no pool,
+// not shown" pile — including IPOD, worth $19 on the test wallet. Failed
+// batches are retried, and whatever still will not answer is reported as
+// unpriced rather than silently dropped.
+async function fetchPoolPrices(contracts, cfg){
+  cfg = cfg || CHAINS.base;
+  const groups = [];
+  for (let i = 0; i < contracts.length; i += WALLET_BATCH){
+    groups.push(contracts.slice(i, i + WALLET_BATCH));
+  }
+  const found = {};
+  const unpriced = new Set();
+  let pending = groups;
+  for (let attempt = 0; attempt < 3 && pending.length; attempt++){
+    if (attempt) await sleep(700 * attempt);
+    const todo = pending;
+    const failed = [];
+    let next = 0;
+    async function lane(){
+      while (next < todo.length){
+        const group = todo[next++];
+        try {
+          const res = await fetchWithTimeout(
+            "https://deftools-check.araxis67.workers.dev/dex/tokens/v1/" + cfg.dex + "/" + group.join(","), 9000);
+          if (!res.ok){ failed.push(group); continue; }
+          const pairs = await res.json();
+          if (!Array.isArray(pairs)){ failed.push(group); continue; }
+          group.forEach(function(addr){
+            const pool = pickPoolPrice(pairs, addr, cfg.dex);
+            if (pool) found[addr.toLowerCase()] = pool;
+          });
+        } catch(e){ failed.push(group); }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(WALLET_LANES, todo.length) }, lane));
+    pending = failed;
+  }
+  pending.forEach(function(group){
+    group.forEach(function(addr){ unpriced.add(addr.toLowerCase()); });
+  });
+  return { prices: found, unpriced: unpriced };
+}
+
+function fmtQty(n){
+  if (!isFinite(n)) return "—";
+  if (n >= 1000) return n.toLocaleString(undefined, { maximumFractionDigits:0 });
+  if (n >= 1) return n.toLocaleString(undefined, { maximumFractionDigits:4 });
+  return n.toPrecision(3);
+}
+
+function fmtUsd(n){
+  return "$" + (n || 0).toLocaleString(undefined, { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+
+async function loadWallet(){
+  if (wallet.busy) return;
+  wallet.busy = true;
+  wallet.rows = []; wallet.hidden = 0; wallet.showAll = false;
+  walEl("wal-list").innerHTML = "";
+  walEl("wal-total").hidden = true;
+  walEl("wal-more").hidden = true;
+  const cfg = walletChain();
+  walStatus("Reading " + cfg.name + "…");
+  try {
+    const addr = wallet.account;
+    const [listed, ethRaw] = await Promise.all([
+      fetchWalletTokens(addr, cfg),
+      chainRpc(cfg, "eth_getBalance", [addr, "latest"]).catch(function(){ return "0x0"; }),
+    ]);
+    let tokens = listed, checked = { checked:true };
+    // A chain without an explorer was read from the node in the first place,
+    // so there is nothing to check it against.
+    if (cfg.explorer){
+      walStatus("Checking " + listed.length + " balances against the chain…");
+      checked = await verifyTokens(addr, listed, cfg);
+      tokens = checked.tokens;
+    }
+    walStatus("Pricing " + tokens.length + " tokens against their pools…");
+
+    // The wrapped native token is asked for alongside them: it is the price of
+    // the native row. A chain with no wrapped token of its own borrows the
+    // price of the same asset on Ethereum — bridged ETH is ETH.
+    const priceList = tokens.map(t=>t.contract);
+    const nativeRef = cfg.wrapped || CHAINS.ethereum.wrapped;
+    const nativeCfg = cfg.wrapped ? cfg : CHAINS.ethereum;
+    const priced = await fetchPoolPrices(
+      cfg.wrapped ? priceList.concat([cfg.wrapped]) : priceList, cfg);
+    const prices = priced.prices;
+    if (!cfg.wrapped){
+      const ref = await fetchPoolPrices([nativeRef], nativeCfg);
+      Object.assign(prices, ref.prices);
+    }
+
+    const rows = [];
+    let hidden = 0, unpriced = 0;
+    tokens.forEach(function(t){
+      const pool = prices[t.contract.toLowerCase()];
+      const amount = Number(t.raw) / Math.pow(10, t.decimals);
+      // The price service never answered for this one, so nothing is known
+      // about it either way. Counting it as "no pool" is what hid a real
+      // holding, so it is counted apart and said out loud.
+      if (!pool && priced.unpriced.has(t.contract.toLowerCase())){ unpriced++; return; }
+      if (!pool){
+        // No pool means nothing can be sold here, and for spam it also means
+        // nothing is there. But a lending receipt — Moonwell's mwUSDC, say — is
+        // real money with no pool behind it, and dropping it understates the
+        // total. The explorer carries a rate for exactly those: real tokens
+        // with a market somewhere. Spam has none, so this lets the deposit
+        // through without letting the airdrops back in.
+        if (t.rate && amount * t.rate >= WALLET_DUST_USD){
+          rows.push({
+            contract: t.contract, symbol: t.symbol, logo: t.logo,
+            decimals: t.decimals, amount: amount, usd: amount * t.rate,
+            native: false, noPool: true, tradeable: false,
+          });
+        } else {
+          hidden++;
+        }
+        return;
+      }
+      rows.push({
+        contract: t.contract,
+        symbol: t.symbol,
+        logo: t.logo || pool.logo || "",
+        decimals: t.decimals,
+        amount: amount,
+        usd: amount * pool.price,
+        native: false,
+        // A chain nobody aggregates can be read but not traded, so its rows
+        // carry no Sell button rather than a button that cannot work.
+        tradeable: !!cfg.kyber,
+      });
+    });
+
+    const live = rows;
+    live.sort((a,b)=>b.usd - a.usd);
+
+    const ethPool = prices[nativeRef.toLowerCase()];
+    const ethAmount = Number(BigInt(ethRaw)) / 1e18;
+    if (ethAmount > 0){
+      live.unshift({
+        contract: NATIVE_ETH,
+        symbol: cfg.native,
+        logo: "",
+        decimals: 18,
+        amount: ethAmount,
+        usd: ethPool ? ethAmount * ethPool.price : 0,
+        native: true,
+        tradeable: !!cfg.kyber,
+      });
+    }
+
+    wallet.rows = live;
+    wallet.hidden = hidden;
+    const notes = [];
+    if (!checked.checked){
+      notes.push("These balances come from the explorer — the node did not answer, so a very recent trade may still be missing.");
+    }
+    if (unpriced){
+      notes.push(unpriced + (unpriced === 1 ? " token could" : " tokens could") +
+        " not be priced just now — the price service was busy. Refresh to try them again.");
+    }
+    walStatus(notes.join(" "), true);
+    renderWallet();
+  } catch(e){
+    walStatus(e.message || "Could not read this wallet.", true);
+  }
+  wallet.busy = false;
+}
+
+function walletRowHtml(r){
+  const sym = esc(r.symbol);
+  const addr = esc(r.contract);
+  const logo = esc(r.logo);
+  // The ticker is written by whoever deployed the token, and this wallet holds
+  // several pairs that share one — so the address travels with the name, and
+  // every sale is addressed by contract, never by symbol.
+  return '<div class="wal-row">' +
+    (r.logo
+      ? '<img class="wal-logo" src="' + logo + '" alt="" width="26" height="26" loading="lazy">'
+      : '<div class="wal-logo"></div>') +
+    '<div class="wal-id">' +
+      '<span class="wal-sym">' + sym + '</span>' +
+      '<span class="wal-addr">' + (r.native ? "native" : esc(shortAddr(r.contract))) + '</span>' +
+    '</div>' +
+    '<div class="wal-amt">' +
+      '<div class="wal-usd">' + fmtUsd(r.usd) + '</div>' +
+      '<div class="wal-qty">' + esc(fmtQty(r.amount)) + " " + sym + '</div>' +
+    '</div>' +
+    (r.noPool
+      ? '<div class="wal-gas" title="No pool trades this token, so it cannot be sold from here. Withdraw it where you deposited it.">no pool</div>'
+      : !r.tradeable
+        ? '<div class="wal-gas" title="No aggregator covers this chain, so this page can show the balance but not trade it.">view only</div>'
+        : '<button class="wal-sell" type="button" data-sell="' + addr + '" data-sym="' + sym +
+          '" data-logo="' + logo + '">Sell</button>') +
+    '</div>';
+}
+
+function renderChainTabs(){
+  const box = walEl("wal-chains");
+  box.innerHTML = Object.keys(CHAINS).map(function(k){
+    const on = k === wallet.chainKey;
+    return '<button class="wal-chain' + (on ? " on" : "") + '" type="button" data-chain="' + k +
+      '" aria-pressed="' + on + '">' + esc(CHAINS[k].name) + '</button>';
+  }).join("");
+}
+
+function renderWallet(){
+  const rows = wallet.rows;
+  const shown = wallet.showAll ? rows : rows.filter(r=>r.usd >= WALLET_DUST_USD || r.native);
+  const dust = rows.length - rows.filter(r=>r.usd >= WALLET_DUST_USD || r.native).length;
+  const total = rows.reduce((sum,r)=>sum + (r.usd || 0), 0);
+
+  walEl("wal-total").hidden = false;
+  walEl("wal-sum").textContent = fmtUsd(total);
+  walEl("wal-count").textContent = rows.length + (rows.length === 1 ? " token" : " tokens") +
+    (wallet.hidden ? " · " + wallet.hidden + " empty hidden" : "");
+
+  walEl("wal-list").innerHTML = shown.length
+    ? shown.map(walletRowHtml).join("")
+    : '<div class="trend-empty"><div>Nothing here with a pool behind it.</div></div>';
+
+  const more = walEl("wal-more");
+  more.hidden = dust === 0;
+  more.textContent = wallet.showAll
+    ? "Hide " + dust + " under $1"
+    : "Show " + dust + " smaller than $1";
+}
+
+function openWallet(){
+  renderChainTabs();
+  walEl("wal-back").hidden = false;
+  document.body.style.overflow = "hidden";
+  walEl("wal-sub").textContent = wallet.account ? "on Base · " + shortAddr(wallet.account) : "on Base";
+  if (wallet.account) loadWallet();
+}
+
+function closeWallet(){
+  walEl("wal-back").hidden = true;
+  document.body.style.overflow = "";
+}
+
+async function walletConnect(){
+  try {
+    if (!trade.account) await adoptExistingAccount();
+    if (!trade.account) await connectWallet();
+    wallet.account = trade.account;
+    walEl("wal-sub").textContent = "on Base · " + shortAddr(wallet.account);
+    walEl("wal-action").textContent = "Refresh";
+    loadWallet();
+  } catch(e){
+    walStatus(e.message || "The wallet refused the connection.", true);
+  }
+}
+
+walEl("wal-open").addEventListener("click", async function(){
+  if (!wallet.account && trade.account) wallet.account = trade.account;
+  if (!wallet.account){
+    // A wallet that has been here before answers this without opening anything,
+    // so the common case skips the connect step entirely.
+    await adoptExistingAccount();
+    if (trade.account) wallet.account = trade.account;
+  }
+  walEl("wal-action").textContent = wallet.account ? "Refresh" : "Connect wallet";
+  if (!wallet.account) walStatus("Connect a wallet to see what is in it.");
+  openWallet();
+});
+walEl("wal-close").addEventListener("click", closeWallet);
+walEl("wal-back").addEventListener("click", function(e){ if (e.target.id === "wal-back") closeWallet(); });
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !walEl("wal-back").hidden) closeWallet();
+});
+walEl("wal-action").addEventListener("click", function(){
+  if (wallet.account) loadWallet(); else walletConnect();
+});
+walEl("wal-more").addEventListener("click", function(){
+  wallet.showAll = !wallet.showAll;
+  renderWallet();
+});
+// Selling from here is the trade dialog that already exists, opened on the sell
+// side. The wallet panel steps out of the way rather than stacking on top of it.
+walEl("wal-list").addEventListener("click", function(e){
+  const b = e.target.closest("[data-sell]");
+  if (!b) return;
+  closeWallet();
+  openTrade(b.dataset.sell, b.dataset.sym, b.dataset.logo, "sell", wallet.chainKey);
+});
+walEl("wal-chains").addEventListener("click", function(e){
+  const b = e.target.closest("[data-chain]");
+  if (!b || wallet.busy || b.dataset.chain === wallet.chainKey) return;
+  wallet.chainKey = b.dataset.chain;
+  renderChainTabs();
+  if (wallet.account) loadWallet();
+});
+
+let quoteTimer = null;
+buyEl("buy-amount").addEventListener("input", function(){
+  document.querySelectorAll(".buy-preset").forEach(function(x){ x.classList.remove("on"); });
+  if (trade.done){ trade.done = null; buyEl("buy-tx").hidden = true; buyStatus(""); }
+  clearTimeout(quoteTimer);
+  quoteTimer = setTimeout(quoteTrade, 400);
+});
+</script>
+
+<!-- Cloudflare Web Analytics: page views only, no cookies --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d66a3ce27f4e4b47bb1eb31a0e5fa912"}'></script>
+<script src="fx.js"></script>
+<script src="support.js"></script>
+</body>
+</html>

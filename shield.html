@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Shield watches your Aave stock loan on Base and repays part of the debt from your own USDC reserve when prices fall. Run by a timer on Reactive Network. Your keys and your money stay yours.">
@@ -19,7 +21,7 @@
 <meta name="twitter:creator" content="@Def7771">
 <meta name="twitter:title" content="Shield · your Aave stock loan, protected while the market sleeps">
 <meta name="twitter:image" content="https://deftools.xyz/og-shield-v1.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+
 <meta name="theme-color" content="#0b0d15">
 <style>
 :root {
@@ -132,8 +134,12 @@ details > :not(summary) { margin: .75rem .85rem; }
 }
 </style>
 <link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="shield">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
   <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2.5 21 6v5.7c0 4.2-3.6 7.9-9 10-5.4-2.1-9-5.8-9-10V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
   <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -153,29 +159,56 @@ details > :not(summary) { margin: .75rem .85rem; }
   </div>
 </header>
 <main class="wrap">
-  <section class="hero panel" aria-labelledby="hero-title">
-    <div class="hero-grid"><div>
-    <h1 id="hero-title">Your Aave stock loan, protected while the market sleeps.</h1>
-    <p class="hero-copy">Shield watches your loan's health factor and repays part of the debt from your own USDC reserve when prices fall. A timer on Reactive Network runs the checks, so there is no bot, no server and no page to keep open. Your keys and your money stay yours.</p>
-    <button id="heroGo" class="go" type="button">Protect my loan</button>
-    </div>
-    <svg class="hero-art" viewBox="0 0 300 260" aria-hidden="true">
-      <defs><radialGradient id="glow"><stop offset="0" stop-color="#709dff" stop-opacity=".45"/><stop offset="1" stop-color="#709dff" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="150" cy="150" r="130" fill="url(#glow)"/>
-      <path d="M30 170 A120 120 0 0 1 66 85" fill="none" stroke="#ff6b6b" stroke-width="18" stroke-linecap="round"/>
-      <path d="M78 74 A120 120 0 0 1 170 51" fill="none" stroke="#f0b03a" stroke-width="18" stroke-linecap="round"/>
-      <path d="M186 54 A120 120 0 0 1 270 170" fill="none" stroke="#2fbf71" stroke-width="18" stroke-linecap="round"/>
-      <line x1="150" y1="170" x2="214" y2="88" stroke="currentColor" stroke-width="6" stroke-linecap="round" style="color:var(--text)"/>
-      <circle cx="150" cy="170" r="9" fill="currentColor" style="color:var(--text)"/>
-      <g transform="translate(108 150)"><path d="M42 4 78 18v24c0 18-15 33-36 42C21 75 6 60 6 42V18z" fill="#3b6eff" stroke="#a9c5ff" stroke-width="4" stroke-linejoin="round"/><path d="m27 44 11 11 20-23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
-    </svg>
-    </div>
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 12H7l3-7 4 14 3-7h4M5 5l7-3 7 3M5 18l7 4 7-4"></path></svg>Aave · Base</div>
+    <h1 id="hero-title"><span>Shield</span></h1>
+    <div class="dt-description">    <p class="hero-copy">Shield watches your loan's health factor and repays part of the debt from your own USDC reserve when prices fall. A timer on Reactive Network runs the checks, so there is no bot, no server and no page to keep open. Your keys and your money stay yours.</p>
+</div>
+        <button id="heroGo" class="go" type="button">Protect my loan</button>
+<div class="dt-options"><a href="#check-title">Check any loan ↓</a></div>
+  </div>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
     <ul class="facts small" role="list">
       <li class="blue"><svg class="icon" aria-hidden="true"><use href="#network"/></svg>No bot or server</li>
       <li class="green"><svg class="icon" aria-hidden="true"><use href="#key"/></svg>Your keys stay with you</li>
       <li class="violet"><svg class="icon" aria-hidden="true"><use href="#back"/></svg>Stop any time and withdraw your remaining USDC</li>
     </ul>
-  </section>
 
   <section aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
@@ -1214,5 +1247,24 @@ details > :not(summary) { margin: .75rem .85rem; }
 })();
 </script>
 <!-- Cloudflare Web Analytics: page views and performance metrics, no cookies --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d66a3ce27f4e4b47bb1eb31a0e5fa912"}'></script>
+<script>
+(function(){
+ const byId=id=>document.getElementById(id);
+ function refreshSlip(){
+   if(!byId('view').hidden) {
+     window.dtSlip?.('Loan check','Aave',[['Health factor',byId('hf').textContent],['Under stress',byId('hfBase').textContent]],
+      [['USDC debt',byId('debt').textContent],['Collateral assets',byId('rows').children.length]],'View loan ↓','#view','Last completed loan check');
+   }else{
+     const value=id=>byId(id).value.trim()||'—';
+     window.dtSlip?.('New protection','Aave',[['Trigger',value('ntrig')],['Target',value('ntarget')]],
+       [['Reserve (USDC)',value('namt')],['Network','Base'],['Status','Draft']],
+       'Review protection ↓','#protect','New vault settings · not an active rule');
+   }
+ }
+ refreshSlip();
+ new MutationObserver(refreshSlip).observe(byId('view'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+ byId('protect').addEventListener('input',refreshSlip);
+})();
+</script>
 </body>
 </html>

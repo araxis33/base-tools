@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<script src="/theme.js?v=7"></script>
 <meta charset="UTF-8">
-<script src="/theme.js"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Base Niche Navigator · what to build on Base that people will use · deftools</title>
 <meta name="description" content="14 niches to build on Base, ranked by demand signal, monetization, entry difficulty, competition and visibility. Who might pay, what to build first, how to validate demand, with primary sources. English and Russian.">
@@ -18,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@Def7771">
 <meta name="twitter:image" content="https://deftools.xyz/og-navigator-v5.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b6eff'/%3E%3C/svg%3E">
+
 <meta name="theme-color" content="#0a0e1c">
 <style>
 :root{
@@ -206,10 +208,14 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
   .d-in{padding:18px 16px}
 }
 </style>
-<link rel="stylesheet" href="/wayfind.css">
+
 <link rel="stylesheet" href="/press.css">
+<link rel="stylesheet" href="/wayfind.css?v=7">
+<link rel="stylesheet" href="/receipt.css?v=7">
+<script src="/receipt.js?v=7"></script>
+<script>if (!window.dtSlip) document.documentElement.classList.add("no-slip");</script>
 </head>
-<body>
+<body data-page="navigator">
 <header>
   <div class="wrap head-in">
     <a class="back" href="/">&larr;&nbsp; deftools</a>
@@ -225,13 +231,51 @@ footer{margin:40px 0 30px; color:var(--muted2); font-size:13px}
 </header>
 
 <div class="wrap">
-  <div class="hero">
-    <div class="kicker" id="t-kicker"></div>
-    <h1 id="t-title"></h1>
-    <p class="sub" id="t-sub"></p>
-    <div class="asof" id="t-asof"></div>
+<div class="worktop">
+  <div class="drawing" aria-hidden="true"><svg class="dial" viewBox="-300 -300 600 600" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="draftGrid" patternUnits="userSpaceOnUse" width="24" height="24"><path d="M24 0H0v24" stroke="white" opacity=".19"/></pattern>
+  <pattern id="draftTone" patternUnits="userSpaceOnUse" width="4" height="4"><circle cx="1" cy="1" r=".78" fill="white"/></pattern>
+  <linearGradient id="blueprint" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#246dff"/><stop offset=".54" stop-color="#134cf9"/><stop offset="1" stop-color="#062cb4"/></linearGradient>
+  <linearGradient id="radialArm" x1=".12" y1="0" x2=".5" y2="1"><stop stop-color="#a6ffff" stop-opacity=".9"/><stop offset=".57" stop-color="#8ee9ff" stop-opacity=".14"/><stop offset="1" stop-color="#7eccff" stop-opacity="0"/></linearGradient>
+  <g id="ping"><circle r="4" fill="currentColor"/><circle r="8" stroke="currentColor" stroke-width="1.4" opacity=".55"/><circle r="12" stroke="currentColor" stroke-width=".8" opacity=".4"/></g>
+  <path id="cal" d="M-5 0H5M0-5V5" stroke="currentColor" stroke-width="1.4"/>
+ </defs>
+ <g stroke="currentColor">
+  <circle r="281.5" stroke-width=".85" opacity=".26"/>
+  <circle r="273.5" stroke-width="3" stroke-dasharray="1 6" opacity=".35"/>
+  <circle r="249" stroke-width="1" opacity=".5"/>
+  <circle r="242" stroke-width="7.5" pathLength="360" stroke-dasharray=".18 1.82" opacity=".6"/>
+  <circle r="242" stroke-width="13" pathLength="360" stroke-dasharray=".46 14.54"/>
+ </g>
+ <circle r="228" fill="url(#blueprint)"/>
+ <circle r="228" fill="url(#draftGrid)"/>
+ <g stroke="white" stroke-width=".95" opacity=".47">
+  <circle r="218" stroke-width="1"/>
+  <circle r="205" stroke-width="6" pathLength="360" stroke-dasharray=".23 1.77"/>
+  <circle r="185"/><circle r="151"/><circle r="118"/><circle r="76"/>
+  <path d="M-218 0H218 M0 -218V218M-154 -154 154 154M-154 154 154 -154M-201 84 201 -84M-201 -84 201 84" stroke-dasharray="4 5"/>
+ </g>
+ <g transform="rotate(-10)">
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#radialArm)"/>
+  <path d="M0 0 -166 -156a228 228 0 0 0 -56 208Z" fill="url(#draftTone)" opacity=".21"/>
+  <path d="M0 0 -167 -157" stroke="#c4ffff" stroke-width="2"/>
+ </g>
+ <g color="#b2fffe"><use href="#ping" x="-174" y="-81"/><use href="#ping" x="127" y="140"/><use href="#ping" x="115" y="-149"/></g>
+ <g color="#fff"><use href="#cal" x="-194" y="44"/><use href="#cal" x="-112" y="159"/><use href="#cal" x="146" y="52"/><use href="#cal" x="73" y="-179"/></g>
+ <use href="#cal" x="-254" y="104"/><use href="#cal" x="-245" y="-118"/>
+ <g fill="currentColor"><circle cx="-186" cy="166" r="3.7"/><circle cx="-241" cy="-60" r="3"/><circle cx="138" cy="-208" r="4"/></g>
+</svg></div>
+  <div class="working">
+    <div class="worktag"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm4 6-2.5 5.5L8 16l2.5-5.5Z"></path></svg>Base · Builder tools</div>
+    <h1 >Niche <span>Navigator</span></h1>
+    <div class="dt-description"><span id="t-kicker" hidden></span><span id="t-title" hidden></span><span id="t-sub"></span></div>
+    <a class="dt-cta" href="#goal">Set filters ↓</a>    <div class="asof" id="t-asof"></div>
     <div class="asof" id="t-changed" hidden></div>
+
   </div>
+  <aside class="workpaper" aria-label="Summary"><div class="ticket" id="toolSlip" role="status" aria-atomic="true"></div></aside>
+</div>
 
   <section class="pulse" id="pulse" hidden>
     <h2 id="t-pulse"></h2>
@@ -523,6 +567,9 @@ function srcLinks(ids){
 
 function paintGrid(){
   var T = t(), list = filtered(), tops = topIds(), r = ranked(list);
+  window.dtSlip?.('Niche ranking','Base',[['Matches',list.length],['Total niches',DATA.niches.length]],
+    r.length?r.slice(0,3).map(x=>[L(x.n).name,Math.round(x.p)+' pts']):[['Filters','No matches']],
+    'Ranked ideas ↓','#niches','Based on your filters and weights');
   $('count').textContent = list.length + ' ' + T.of + ' ' + DATA.niches.length;
   $('b-top').disabled = !tops.length;
   if (!r.length) { $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">' + esc(T.none) + ' <button class="btn" type="button" data-reset>' + esc(T.reset) + '</button></div>'; return; }
