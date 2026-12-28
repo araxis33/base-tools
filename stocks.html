@@ -54,6 +54,7 @@ h1{margin:0 0 10px; font-size:33px; line-height:1.18; letter-spacing:-.025em; ma
 .session.off .dot{background:var(--blue)}
 .session b{display:block; font-size:15.5px}
 .session span{color:var(--muted); font-size:14px}
+.session.off a{font-weight:700;white-space:nowrap}
 
 .tbl{width:100%; border-collapse:collapse; font-size:14.5px}
 .tbl th{text-align:right; font-weight:600; color:var(--muted2); font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; border-bottom:1px solid var(--border)}
@@ -519,7 +520,7 @@ function session(){
   var any = shares && Object.keys(shares).map(function(k){ return shares[k]; }).filter(Boolean)[0];
   var now = Date.now() / 1000;
   open = !!(any && now >= any.open && now < any.close);
-  var el = $("session"), title, line;
+  var el = $("session"), title, line, night = "";
   if (open) {
     var left = Math.round((any.close - now) / 60);
     title = "US market open · the price on Base is checked against the real share";
@@ -535,10 +536,11 @@ function session(){
     var offset = ((nyHour - at.getUTCHours()) + 36) % 24 - 12;
     var bell = (9 - offset) + ":30 UTC";
     title = weekend ? "Trading 24/7 on Base · the US market opens Monday " + bell : "Trading 24/7 on Base · the US market opens at " + bell;
-    line = "Wall Street is closed, Base keeps trading. Prices come from live trades in the pools on Base; the table shows how close each stock sits to its last close.";
+    night = 'Wall Street is closed, Base keeps trading. <a href="https://night.deftools.xyz">Night Shift ↗</a><br>';
+    line = "Prices come from live trades in the pools on Base; the table shows how close each stock sits to its last close.";
   }
   el.className = "session" + (open ? "" : " off");
-  el.innerHTML = '<i class="dot"></i><div><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div>';
+  el.innerHTML = '<i class="dot"></i><div><b>' + esc(title) + '</b><span>' + night + esc(line) + '</span></div>';
 }
 
 /* ---------- table ---------- */

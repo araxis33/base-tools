@@ -113,6 +113,7 @@ body>header.dt-head{font-family:var(--font-board);max-width:none;box-shadow:none
 .dt-head .dt-account{display:flex;align-items:center;flex-wrap:nowrap;gap:10px}
 .dt-bar:has(.dt-account),.dt-bar:has(.dt-account) .dt-nav{gap:15px}
 .dt-head .dt-account .pill,.working>.pill{display:inline-flex;gap:5px;align-items:center;font:700 12px/1.4 var(--font-board);padding:5px 8px;border-radius:10px;margin:0;white-space:nowrap}
+:root[data-theme="dark"] :is(.dt-account,.working)>.pill.green{--tint:#152b23}
 .dt-head .dt-account button{max-width:155px;overflow-wrap:anywhere;line-height:1.2}
 .dt-head .dt-account #connect{white-space:normal}
 .dt-head #theme-btn,.dt-head .dt-menu{margin:0}
