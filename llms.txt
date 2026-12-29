@@ -1,25 +1,41 @@
 # deftools.xyz
 
-> Free tools for trading on Base, built by @Def7771: live token boards with a Buy/Sell signed in your own wallet, six tools of its own (Aero Vote Radar, Thesis, Stock Check, Token Check, Arc Contract Check, Base Niche Navigator) and a short hand-picked list of Base apps. Everything reads public onchain and market data in the browser; nothing is custodied, no key leaves the visitor's wallet, and every trade is something the visitor signs.
+> Tools by @Def7771 for comparing Aero rewards, checking tokens and tokenized US stocks, managing positions on Base, and inspecting Arc fees and contracts.
 
-## Tools
+The [homepage](https://deftools.xyz/) shows a 47-hour sAERO estimate, a history of estimates and payouts for a sample stake, and three Base market lists. Symbols in the gainers and losers lists open Token Check. Stock symbols open Stock Check. Use Markets for charts and trading.
 
-- [Aero Vote Radar](https://aero.deftools.xyz): where to vote veAERO on Aerodrome this week to earn the most. Ranks every pool by dollars paid per vote and splits the voting power across several pools, because piling everything into one dilutes your own share. Read-only, open source. It has its own file with this week's numbers: https://aero.deftools.xyz/llms.txt
-- [Thesis](https://deftools.xyz/thesis.html): write one line about what you believe ("ai chips and cloud, no tesla") and get a basket of Coinbase Tokenized Stocks on Base, priced across every pool and bought in one transaction through the KyberSwap aggregator. Paste any Base address to see which of the stocks it holds, what was paid for them (from the USDC that left in the same transaction) and the gain or loss, and sell a basket in one transaction. A stock is left out of a basket, with the reason shown, when its price on Base strays from the real share or its pools are too thin for the amount.
-- [Stock Check](https://deftools.xyz/stocks.html): the 42 Coinbase Tokenized Stocks with a real market on Base (a $1,000 buy and sell-back lost at most 1.5% when the list was made on 22.12.2026), checked live. For each one: is it the official token (address from base.org/stocks), its price on Base against the real share, what a $1,000 buy-and-sell round trip costs, where it trades cheapest, Morpho markets that lend USDC against it, and how Base traded over the last weekend while Wall Street was shut. Stocks whose market on Base is broken are marked "do not buy". The current answer as plain text, refreshed about every 15 minutes (which stock tokens have no real market, the cheapest $1,000 round trips, the gap to the real share): https://raw.githubusercontent.com/araxis33/base-tools/boards-data/stocks-for-ai.txt
-- [Token Check](https://deftools.xyz/check.html): paste a Base or Robinhood Chain token address and get a trust score from 1 to 10 with what it is made of: can you actually sell it, who launched it and what became of their earlier coins, which big holders got coins straight from the deployer, what a $500 exit really returns, and a project read built only from sources it can cite. 3 free checks a day, then 0.1 USDC each.
-- [Base Niche Navigator](https://deftools.xyz/navigator.html): 14 niches to build on Base, ranked by demand signal, monetization, entry difficulty, competition and visibility with adjustable weights. Each niche shows who might pay, a revenue model, what to build first, how to stand out, how to validate demand and its primary sources. Scores are editorial ratings for choosing a project, not revenue forecasts. English and Russian.
-- [Arc Contract Check](https://check.deftools.xyz/): paste a contract address on Arc (Circle's chain) and see who can change it: a single key, a Safe multisig or a timelock. [Arc fees](https://deftools.xyz/arc.html) shows live Arc costs in dollars and catches the 18 vs 6 decimals USDC mix-up.
+## Main tools
 
-## Homepage
+- [Aero Radar](https://aero.deftools.xyz/) compares pools across Aero networks. Enter an sAERO stake to see how your allocation changes your share of fees and incentives. Compare daily estimates, the 47-hour return after estimated move-in costs, and historical payouts.
+- [Markets](https://deftools.xyz/markets.html) shows 24-hour gainers and losers among Base-native tokens and the most traded stock tokens on Base. Open charts, inspect wallet holdings or request a buy or sell quote.
+- [Stock Check](https://deftools.xyz/stocks.html) compares a Coinbase stock token on Base with its US share. Check the official address, the price gap, pool depth, estimated cost of a $1,000 round trip and borrowing options. Round trips use quotes without placing trades.
+- [Thesis](https://deftools.xyz/thesis.html) builds a basket of stock tokens from a sentence. Adjust weights, inspect liquidity and price impact, look up holdings by address or review a rebalance. The Stock memes tab covers tokens paired with stock tokens.
+- [Token Check](https://deftools.xyz/check.html) checks a token address on Base or Robinhood Chain. Review liquidity, holders, deployer history, sale simulations where available and separate 1–10 scores for the token and project. The AI project report lists its sources. Three checks per day are free. Each additional check costs 0.1 USDC.
 
-- [deftools.xyz](https://deftools.xyz): four live boards (biggest 24h losers with a volume floor, best gainers, Base blue-chips, the ten most traded tokenized stocks), each row with a Buy/Sell that trades through KyberSwap and is signed in the visitor's wallet, with an allowance for exactly the amount sold. A "My wallet" window lists a wallet's tokens on Base, Ethereum and Robinhood Chain with their value and a Sell button.
-- The app list: wallets (Coinbase Wallet, Rabby, Rainbow, Fomo), stocks and launchpads, trading bots, terminals, tracking and alerts, DeFi (Aerodrome, Uniswap, Matcha, Relay, Morpho). Links are direct, no affiliate programs.
+## More tools
 
-## Source
+- [Night Shift](https://night.deftools.xyz/) compares Base stock prices with the latest US trades, including after-hours trades. In the weekly Beat the night game, pick higher or lower for five stocks at Monday's open. Play free without a wallet. Joining the leaderboard requires a signed message.
+- [Pool Guard](https://deftools.xyz/guard.html) monitors an Aero liquidity position on Base. Set a check interval and an optional exit rule for a price that stays outside the chosen range.
+- [Shield](https://deftools.xyz/shield.html) checks the health factor of an Aave V4 loan backed by stock tokens on Base. A funded vault can repay debt from a USDC reserve when the health factor falls below a chosen threshold.
+- [Arc fees & pools](https://deftools.xyz/arc.html) estimates gas in USDC for Arc mainnet and testnet. The mainnet pool check compares token addresses, liquidity and swap fees.
+- [Arc Contract Check](https://check.deftools.xyz/) reads an Arc mainnet contract's proxy, owner and upgrade permissions. Recording a snapshot onchain is optional and requires a wallet transaction.
+- [Niche Navigator](https://deftools.xyz/navigator.html) ranks ideas for Base apps by demand, monetization, entry difficulty, competition and visibility. Adjust the weights, review sources and explore ways to test demand. Scores reflect editorial judgments.
+- [App directory](https://deftools.xyz/directory.html) groups wallets, launchpads, trading bots, terminals, trackers and DeFi apps. My stack shows the author's picks. Links marked referral earn the author a referral credit.
+- [Free kit](https://deftools.xyz/kit/) provides a pool risk checklist, an Aero Radar guide and prompts for checking stock tokens. No sign-up required.
 
-- [base-tools](https://github.com/araxis33/base-tools): this site
-- [aero-vote-radar](https://github.com/araxis33/aero-vote-radar): the radar, also as a CLI (`npx aero-vote-radar recommend`) and an MCP server for AI agents (`npx -y -p aero-vote-radar aero-vote-radar-mcp`)
-- [arc-contract-check](https://github.com/araxis33/arc-contract-check)
+## Data and source code
 
-Not financial advice. The tools print numbers and hand the visitor's wallet a transaction to confirm; they never hold funds.
+- [Aero Radar snapshot](https://aero.deftools.xyz/llms.txt) includes the scan time, pool comparisons and estimated rewards.
+- [Stock market snapshot](https://raw.githubusercontent.com/araxis33/base-tools/boards-data/stocks-for-ai.txt) lists the run time, round-trip costs and price gaps. Check the timestamp before using either snapshot.
+- [base-tools](https://github.com/araxis33/base-tools) contains the main site and the Cloudflare Worker.
+- [aero-vote-radar](https://github.com/araxis33/aero-vote-radar) includes the full radar, CLI and MCP server.
+- [night-shift](https://github.com/araxis33/night-shift) contains the stock comparison and game.
+- [lp-guard](https://github.com/araxis33/lp-guard) contains the Pool Guard contracts.
+- [shield](https://github.com/araxis33/shield) contains the loan protection contracts.
+- [arc-contract-check](https://github.com/araxis33/arc-contract-check) contains the Arc contract reader and snapshot code.
+
+## Trading and automation
+
+Markets and Thesis use KyberSwap. Swap quotes include a 0.1% site fee. Users sign trades in their wallets. Stock token trading is unavailable to US persons and anyone in the United States. Once configured and funded, Pool Guard and Shield can execute their rules without a new signature for each action.
+
+Estimates can change. Verify addresses and transaction details before signing. Not financial advice.
