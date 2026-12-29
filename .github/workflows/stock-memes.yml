@@ -1,11 +1,15 @@
 name: stock memes
 
-# Every 30 minutes: every token launched in a pool against one of Coinbase's tokenized stocks on Base, found through
-# GeckoTerminal (all pages) and split by side through DexScreener. The file goes to the memes-data branch; the
-# Stock memes section of thesis.html reads it from there.
+# Use the Worker's half-hourly stock quotes request as a clock, independent of quote success.
+# A full scan takes ~39 min. Recheck freshness after waiting for any previous scan.
+# Only use main's code, never the triggering workflow's artifacts or checkout.
 on:
+  workflow_run:
+    workflows: ["stock quotes"]
+    branches: [main]
+    types: [requested]
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "17 * * * *" # backup if the Worker stops
   workflow_dispatch:
 
 permissions:
@@ -15,26 +19,44 @@ concurrency: stock-memes
 
 jobs:
   scan:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/stock-memes.js > stock-memes.json
-      - name: Replace the file on the memes-data branch
+      - name: Check the last published list
+        id: freshness
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git fetch origin memes-data; then
-            git worktree add data origin/memes-data
-            git -C data checkout -B memes-data
+          branch=$(git ls-remote --heads origin refs/heads/memes-data)
+          if [ -n "$branch" ]; then
+            git fetch --depth=1 origin refs/heads/memes-data
+            git worktree add --detach data FETCH_HEAD
           else
             git worktree add --detach data
             git -C data checkout --orphan memes-data
             git -C data rm -rfq .
           fi
+          node >> "$GITHUB_OUTPUT" <<'NODE'
+          const { scanDue } = require('./scripts/stock-memes.js');
+          let at;
+          try { at = JSON.parse(require('node:fs').readFileSync('data/stock-memes.json', 'utf8')).at; }
+          catch { console.warn('Missing or invalid list, rebuilding'); }
+          console.log('due=' + scanDue(process.env.GITHUB_EVENT_NAME, at));
+          NODE
+      - name: Scan pools
+        if: steps.freshness.outputs.due == 'true'
+        run: node scripts/stock-memes.js > stock-memes.json
+      - name: Replace the file on the memes-data branch
+        if: steps.freshness.outputs.due == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp stock-memes.json data/stock-memes.json
           git -C data add stock-memes.json
-          git -C data commit -qm "Stock memes $(date -u +%Y-%m-%dT%H:%M)" || exit 0
-          git -C data push origin memes-data
+          git -C data commit -qm "Stock memes $(date -u +%Y-%m-%dT%H:%M)"
+          git -C data push origin HEAD:refs/heads/memes-data

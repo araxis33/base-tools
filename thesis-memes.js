@@ -1,7 +1,7 @@
 /* Stock memes on Base: tokens launched in a pool against one of Coinbase's tokenized stocks (BLUECHIP against
    NVDAc, DGUY against AMZNc, IPOD against AAPLc…). On 07.10.2026 there were 1,534 such pools; 60 of the tokens traded
-   in the last 24 hours and 32 had at least $500 of real money and five trades. The full list is built every 30
-   minutes by scripts/stock-memes.js (GeckoTerminal finds every pool, DexScreener splits each pool by side) and
+   in the last 24 hours and 32 had at least $500 of real money and five trades. The full list is built by
+   scripts/stock-memes.js (GeckoTerminal finds every pool, DexScreener splits each pool by side) and
    read here from the memes-data branch. Three views:
 
    - Proven (the default): a week old or more, $2K+ of real money, $500+ traded in 24 hours, 10+ trades from 5+
@@ -43,6 +43,8 @@
       if (!r.ok) throw new Error("the list is not built yet");
       return r.json();
     }).then(function (d) {
+      // A cached response must not roll an open tab back to an older list.
+      if (m.at && Date.parse(d.at) < Date.parse(m.at)) return;
       m.at = d.at; m.pools = d.pools; m.traded = d.memes;
       m.list = d.list.map(function (x) {
         x.best = { pairAddress: x.pool, url: x.url };
@@ -60,19 +62,27 @@
   /* 14 daily candles from GeckoTerminal: the Proven and New candidates first, then the rest. It answers about
      30 calls a minute, so they are read one by one and the table redraws as they arrive. */
   function charts() {
+    var version = m.at;
     var first = m.list.filter(function (r) { return provenBase(r) || isNew(r); });
     var want = first.concat(m.list.filter(function (r) { return first.indexOf(r) < 0; }))
-      .filter(function (r) { return !m.charts[r.addr]; });
+      .filter(function (r) {
+        var cached = m.charts[r.addr];
+        return !cached || cached.at !== version || cached.pool !== r.pool;
+      });
     var i = 0;
     function next() {
-      if (i >= want.length) return Promise.resolve();
+      if (version !== m.at || i >= want.length) return Promise.resolve();
       var r = want[i++];
       var url = "https://api.geckoterminal.com/api/v2/networks/base/pools/" + r.best.pairAddress +
                 "/ohlcv/day?limit=14&currency=usd&token=" + r.addr;
       return fetch(url).then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
         .then(function (j) {
+          if (version !== m.at) return;
           var list = j && j.data && j.data.attributes && j.data.attributes.ohlcv_list;
-          if (list && list.length) { m.charts[r.addr] = list.slice().reverse(); if (!m.open) render(); }   // oldest first; never under an open form
+          if (list && list.length) {
+            m.charts[r.addr] = { at: version, pool: r.pool, candles: list.slice().reverse() };
+            if (!m.open) render();
+          }
           /* a refused call (429 when the limit is hit) goes once more to the end of the queue, after a longer pause */
           else if (!j && !r._retried) { r._retried = true; want.push(r); return sleep(8000); }
           return sleep(2100);
@@ -82,9 +92,15 @@
     return Promise.resolve();
   }
 
+  // Keep the previous chart while reloading the same pool, never across pools.
+  function candles(r) {
+    var cached = m.charts[r.addr];
+    return cached && cached.pool === r.pool ? cached.candles : null;
+  }
+
   /* Proven also needs a chart that has not collapsed: last close against the highest high of the last 7 days. */
   function chartOk(r) {
-    var c = m.charts[r.addr];
+    var c = candles(r);
     if (!c || !c.length) return null;
     var last = c[c.length - 1][4], hi = 0;
     c.slice(-7).forEach(function (k) { if (k[2] > hi) hi = k[2]; });
@@ -92,7 +108,7 @@
   }
 
   function spark(r) {
-    var c = m.charts[r.addr];
+    var c = candles(r);
     if (!c || c.length < 2) return '<span class="co">no chart</span>';
     var v = c.map(function (k) { return k[4]; });
     var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), w = 84, h = 26;
@@ -424,7 +440,7 @@
     if ($("mm-amt") && m.open && m.open.state === "idle" && !m.open.amount) $("mm-amt").focus();
   }
 
-  /* Start once the stock prices are in (they price the real money), then refresh every three minutes,
+  /* Start once the stock prices are in (they price the real money), then refresh every ten minutes,
      never underneath an open trade. */
   var started = false;
   var wait = setInterval(function () {

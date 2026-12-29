@@ -9,7 +9,7 @@
 
      node scripts/stock-memes.js > stock-memes.json
 
-   Run every 30 minutes (.github/workflows/stock-memes.yml); thesis-memes.js reads the file and applies the filters. */
+   See .github/workflows/stock-memes.yml for the clock. thesis-memes.js reads the file and applies the filters. */
 // Memes stay paired with a stock whether or not Thesis still offers it.
 const { TOKENS: OFFERED, RETIRED } = require('../thesis-core.js');
 const TOKENS = [...OFFERED, ...RETIRED];
@@ -25,32 +25,66 @@ const CARRY_MS = 48 * 3600e3;       // how long a pool's last known real money m
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function get(url, tries = 6) {
-  for (let i = 0; i < tries; i++) {
-    try {
-      const r = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (r.status === 429) { await sleep(15000 + 5000 * i); continue; }
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return await r.json();
-    } catch (e) { await sleep(3000 * (i + 1)); }
-  }
-  throw new Error(`gave up on ${url}`);
+// A half-hourly tick may have waited behind the previous scan. Skip it if that
+// scan just published. The backup cron should only act on a stale list.
+function scanDue(event, at, now = Date.now()) {
+  const age = now - Date.parse(at);
+  return event === 'workflow_dispatch' || !Number.isFinite(age) || age < 0 ||
+    age >= (event === 'schedule' ? 90 : 15) * 60000;
 }
 
-async function main() {
+async function get(url, tries = 6, poolStats = null) {
+  let reason;
+  for (let i = 0; i < tries; i++) {
+    try {
+      if (poolStats) poolStats.requests++;
+      const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const json = await r.json();
+      if (poolStats && !Array.isArray(json?.data)) throw new Error('missing pool data');
+      return json;
+    } catch (e) {
+      reason = e.message;
+      if (poolStats) poolStats.errors[reason] = (poolStats.errors[reason] || 0) + 1;
+      if (i + 1 < tries) await sleep(reason === 'HTTP 429' ? 15000 + 5000 * i : 3000 * (i + 1));
+    }
+  }
+  throw new Error(`gave up on ${url}: ${reason}`);
+}
+
+async function scan() {
+  const started = Date.now();
+  const stats = { requests: 0, errors: Object.create(null) };
   const stocks = new Map(TOKENS.map((t) => [t.a.toLowerCase(), t]));
   const pools = [];      // { id, stock, other, created, vol, tx, buyers, sellers, chg, gtPrice }
   const stockPx = {};    // symbol -> USD price, from its deepest USDC pool on GeckoTerminal
 
-  for (const t of TOKENS) {
-    let deepest = 0;
-    for (let page = 1; page <= 10; page++) {
-      const j = await get(`${GT}/tokens/${t.a}/pools?page=${page}&include=base_token,quote_token`);
+  // Defer a failed page once. Keep its earlier pages and deepest USDC pool,
+  // then resume at exactly that page. A second failure blocks publication.
+  const queue = TOKENS.map(t => ({ t, start: 1, deepest: 0, retry: false, seen: new Set() }));
+  for (const task of queue) {
+    const { t, start, retry, seen } = task;
+    let deepest = task.deepest;
+    for (let page = start; page <= 10; page++) {
+      let j;
+      try {
+        j = await get(`${GT}/tokens/${t.a}/pools?page=${page}&include=base_token,quote_token`, retry ? 6 : 3, stats);
+      } catch (e) {
+        if (retry) throw e;
+        console.error(`Deferring ${t.s} page ${page}: ${e.message}`);
+        queue.push({ t, start: page, deepest, retry: true, seen });
+        await sleep(25000);
+        break;
+      }
       const data = (j && j.data) || [];
       const inc = new Map(((j && j.included) || []).map((x) => [x.id, x.attributes]));
       for (const p of data) {
         const a = p.attributes;
+        // A pool can move between pages while a delayed request waits.
+        const id = a.address.toLowerCase();
+        if (seen.has(id)) continue;
+        seen.add(id);
         const b = inc.get(p.relationships.base_token.data.id) || {};
         const q = inc.get(p.relationships.quote_token.data.id) || {};
         const stockIsBase = (b.address || '').toLowerCase() === t.a.toLowerCase();
@@ -72,6 +106,9 @@ async function main() {
     }
     await sleep(2200);
   }
+
+  console.error('GeckoTerminal', JSON.stringify({ ...stats, seconds: Math.round((Date.now() - started) / 1000) }));
+  if (!pools.length || !Object.keys(stockPx).length) throw new Error('No pools or prices from GeckoTerminal; keeping the previous list');
 
   // the two sides of every candidate pool, from DexScreener
   const live = pools.filter((p) => p.tx >= JUNK.tx || p.vol >= 100);
@@ -122,8 +159,10 @@ async function main() {
     .map((m) => { const x = { ...m, real: Math.round(m.real), vol: Math.round(m.vol) }; if (!x.realAt) delete x.realAt; return x; })
     .sort((a, b) => b.vol - a.vol);
 
-  process.stdout.write(JSON.stringify({ at: new Date().toISOString(), pools: pools.length,
-    memes: memes.size, listed: list.length, stockPx, list }, null, 1) + '\n');
+  return { at: new Date().toISOString(), pools: pools.length, memes: memes.size, listed: list.length, stockPx, list };
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+module.exports = { scanDue, scan };
+if (require.main === module) scan()
+  .then(data => process.stdout.write(JSON.stringify(data, null, 1) + '\n'))
+  .catch(e => { console.error(e); process.exit(1); });
