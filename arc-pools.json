@@ -1,14 +1,39 @@
 {
- "at": "2026-12-28T14:32:46.089Z",
- "fromBlock": 38577545,
- "toBlock": 38750345,
+ "at": "2026-12-29T13:42:17.516Z",
+ "fromBlock": 38744288,
+ "toBlock": 38917088,
  "v4": {
-  "pools": 231,
-  "swaps": 6633,
-  "trapPools": 0,
-  "trapSwaps": 0
+  "pools": 204,
+  "swaps": 5400,
+  "trapPools": 3,
+  "trapSwaps": 3
  },
- "traps": [],
+ "traps": [
+  {
+   "pool": "0x9af5ec71f96136b864fd095508985fcb5714cfbf72c86866a1f25001cd2975fc",
+   "swaps": 1,
+   "feePct": 55.045,
+   "pair": "ABROKERS/USDC",
+   "token": "0x596260D84e955b736ad754A0c56a8510B0D5676C",
+   "url": "https://dexscreener.com/arc/0x9af5ec71f96136b864fd095508985fcb5714cfbf72c86866a1f25001cd2975fc"
+  },
+  {
+   "pool": "0x3f6f36adf034f9f8125710701f1d0001bd68557ac28ba2c53cafe799bd6ca38b",
+   "swaps": 1,
+   "feePct": 89.011,
+   "pair": "ABROKERS/USDC",
+   "token": "0x596260D84e955b736ad754A0c56a8510B0D5676C",
+   "url": "https://dexscreener.com/arc/0x3f6f36adf034f9f8125710701f1d0001bd68557ac28ba2c53cafe799bd6ca38b"
+  },
+  {
+   "pool": "0x4e46e573950e3128a7f46b4cd2cdd54d7adc06a1b8ed6b86a3061b33942dfc42",
+   "swaps": 1,
+   "feePct": 88.012,
+   "pair": "ARCT/USDC",
+   "token": "0x1EA1e4f9A9975F1f6e9c0a9f6e8Ada7a66E6de52",
+   "url": "https://dexscreener.com/arc/0x4e46e573950e3128a7f46b4cd2cdd54d7adc06a1b8ed6b86a3061b33942dfc42"
+  }
+ ],
  "copies": [
   {
    "address": "0x8E98A62a995A50eca9979bfa016f91bf36A8F9D9",
@@ -16,9 +41,9 @@
    "name": "UpSideDownCat",
    "copyOf": "USDC",
    "real": "0x3600000000000000000000000000000000000000",
-   "shownUsd": 51375,
-   "realUsd": 24390,
-   "trades24h": 106
+   "shownUsd": 55360,
+   "realUsd": 26377,
+   "trades24h": 129
   },
   {
    "address": "0xb67f50fdE86e09B5da963c4251CBd4788b151eD5",
@@ -26,9 +51,9 @@
    "name": "FatCatBatRatWifHat",
    "copyOf": "USDC",
    "real": "0x3600000000000000000000000000000000000000",
-   "shownUsd": 14310,
-   "realUsd": 5914,
-   "trades24h": 18
+   "shownUsd": 13742,
+   "realUsd": 5630,
+   "trades24h": 29
   }
  ]
 }
