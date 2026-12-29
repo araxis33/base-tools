@@ -412,7 +412,14 @@ async function search(env, q) {
 function aboutThis(m, f, host, altName) {
   const blob = `${m.title} ${m.url} ${m.text}`.toLowerCase();
   if (blob.includes((f.address || '').toLowerCase()) || (host && blob.includes(host))) return true;
-  return [f.name, altName].some((n) => n && n.length >= 4 && n.toLowerCase() !== (f.symbol || '').toLowerCase() && blob.includes(n.toLowerCase()));
+  const names = [f.name, altName].filter((n) => n && n.length >= 4).map((n) => n.toLowerCase()), sym = (f.symbol || '').toLowerCase();
+  if (names.some((n) => n !== sym && blob.includes(n))) return true;
+  // A name equal to the ticker is often a common word: all 29 pages found for Aero were dropped and the project got
+  // 4/10 (29.12.2026). Such a name counts as a whole word on a page about crypto, unless its title is about another address.
+  if (!names.includes(sym)) return false;
+  const other = (`${m.title} ${m.url}`.toLowerCase().match(/0x[0-9a-f]{4,}/g) || []).some((a) => !(f.address || '').toLowerCase().startsWith(a));
+  return !other && new RegExp(`(^|[^a-z0-9])${sym.replace(/[^a-z0-9]/g, '\\$&')}($|[^a-z0-9])`).test(blob)
+    && /\b(crypto|cryptocurrency|token|defi|dex|onchain|blockchain|staking|smart contracts?|web3)\b/.test(blob);
 }
 
 async function gather(env, f) {
@@ -420,9 +427,11 @@ async function gather(env, f) {
   const siteUrl = (f.websites || [])[0] || (cg.homepage || [])[0];
   const host = siteUrl ? new URL(siteUrl).host.replace(/^www\./, '') : null;
   const name = f.name, alt = cg.name;
-  const queries = [`"${alt || name}" ${f.symbol} crypto`, `"${alt || name}" founders team co-founder`,
-    `"${alt || name}" raised funding round investors`, `"${alt || name}" partnership integration`,
-    `"${alt || name}" smart contract audit`];
+  // "Aero" alone finds an airline: a name equal to the ticker is searched together with the word crypto.
+  const nm = `"${alt || name}"` + (String(alt || name).toLowerCase() === String(f.symbol || '').toLowerCase() ? ' crypto' : '');
+  const queries = [`"${alt || name}" ${f.symbol} crypto`, `${nm} founders team co-founder`,
+    `${nm} raised funding round investors`, `${nm} partnership integration`,
+    `${nm} smart contract audit`];
   const [[site, siteRepos, siteDocs], since, ...found] = await Promise.all([siteUrl ? website(siteUrl) : Promise.resolve([null, [], []]),
     host ? domainSince(host) : Promise.resolve(null), ...queries.map((q) => search(env, q))]);
   const repos = (cg.repos || []).concat(siteRepos, (f.socials || []).filter((s) => /github/.test(s[0] || '')).map((s) => s[1]));
