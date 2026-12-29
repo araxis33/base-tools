@@ -25,6 +25,11 @@ export function stockProblems({ count, description, stocks }) {
   const limit = description.match(/([\d.]+)% on \$1,000/)?.[1];
   const quoted = stocks.filter(s => Number.isFinite(s.cost));
   if (stocks.length && !quoted.length) issues.push('no round-trip quotes loaded');
+  else if (quoted.length < stocks.length) {
+    // Both a pending cell (…) and an unavailable route (—) lack a usable quote.
+    const missing = stocks.filter(s => !Number.isFinite(s.cost)).map(s => s.symbol);
+    issues.push(`no round-trip quotes for ${missing.length} of ${stocks.length} stocks: ${missing.join(', ')}`);
+  }
   if (limit) {
     const over = quoted.filter(s => s.cost > Number(limit));
     if (over.length) issues.push(`a $1,000 round trip now costs more than the promised ${limit}%: ${over.map(s => s.symbol).join(', ')}`);
@@ -91,9 +96,13 @@ async function pages() {
   let b; try { b = await chromium.launch({ channel: 'chrome' }); } catch { b = await chromium.launch(); }
   const jobs = PAGES.flatMap(([n, u]) => [[n, u, false], [n, u, true]]);
   const worker = async () => { for (let j; (j = jobs.shift());) {
-    let r = await look(b, j[1], j[2]);
-    if (r.length) { await sleep(8000); const again = await look(b, j[1], j[2]); r = r.filter((x) => again.some((y) => y.slice(0, 12) === x.slice(0, 12))); } // seen twice = real
-    r.forEach((x) => bad.push(`${j[0]}${j[2] ? ' (phone)' : ''}: ${x}\n${j[1]}`));
+    const first = await look(b, j[1], j[2]);
+    if (!first.length) continue;
+    await sleep(8000);
+    const again = await look(b, j[1], j[2]);
+    // Confirm the same problem twice, but report the latest list of missing symbols.
+    const confirmed = again.filter((x) => first.some((y) => y.slice(0, 12) === x.slice(0, 12)));
+    confirmed.forEach((x) => bad.push(`${j[0]}${j[2] ? ' (phone)' : ''}: ${x}\n${j[1]}`));
   } };
   await Promise.all([worker(), worker(), worker()]);
   await b.close();

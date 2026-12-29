@@ -49,3 +49,25 @@ test('Stock Check flags missing quotes and costs above the published round-trip 
   assert.match(check(1.51)[0], /1\.5%: NVDAc/);
   assert.deepEqual(check(NaN), ['no round-trip quotes loaded']);
 });
+
+test('Stock Check detects partial quotes even when the row count is correct', () => {
+  const stocks = Array.from({ length: 42 }, (_, i) => ({ symbol: 'T' + i, cost: NaN }));
+  const table = { count: stocks.length, description: '', stocks };
+  stocks[0].cost = 0;
+  const missing = stocks.slice(1).map(s => s.symbol).join(', ');
+  assert.deepEqual(stockProblems(table), ['no round-trip quotes for 41 of 42 stocks: ' + missing]);
+
+  for (const stock of stocks) stock.cost = 0.15;
+  stocks[7].cost = NaN;
+  assert.deepEqual(stockProblems(table), ['no round-trip quotes for 1 of 42 stocks: T7']);
+  stocks[7].cost = 0;
+  assert.deepEqual(stockProblems(table), []);
+});
+
+test('unavailable quotes do not hide a costly round trip on another stock', () => {
+  const stocks = [{ symbol: 'NVDAc', cost: 1.51 }, { symbol: 'METAc', cost: NaN }];
+  const issues = stockProblems({ count: 2, description: '1.5% on $1,000', stocks });
+  assert.equal(issues.length, 2);
+  assert.match(issues[0], /1 of 2 stocks: METAc/);
+  assert.match(issues[1], /1\.5%: NVDAc/);
+});
