@@ -53,6 +53,28 @@ async function look(b, url, phone) {
     const m = i.text.match(ERR); if (m) out.push('on screen: "' + m[0].trim().slice(0, 140) + '"');
     if (i.over > 2) out.push('wider than the screen by ' + i.over + ' px');
     if (js.length) out.push('script error: ' + js[0]);
+    // Measure the open menu, where local page styles can change the layout.
+    const menu = await p.evaluate(async () => {
+      const details = document.querySelector('.dt-menu');
+      if (!details) return null;
+      details.open = true;
+      await new Promise(requestAnimationFrame);
+      const panel = details.querySelector('.dt-pop');
+      const links = [...panel.querySelectorAll(':scope > a, .dt-small a')].filter(a => a.offsetWidth);
+      const result = {
+        width: panel.offsetWidth, height: panel.offsetHeight,
+        urls: links.map(a => a.href),
+        uneven: links.some(a => a.offsetHeight !== 44 || getComputedStyle(a).fontSize !== '15px')
+      };
+      details.open = false;
+      return result;
+    });
+    const expected = [...PAGES.slice(phone ? 0 : 6).map(([, href]) => href), 'https://base.org/'];
+    if (!menu || menu.urls.length !== expected.length || expected.some((href, i) => href !== menu.urls[i])) {
+      out.push('All tools links differ from the shared menu');
+    } else if (menu.uneven || menu.width !== (phone ? 290 : 260) || menu.height !== expected.length * 44 + 18) {
+      out.push('All tools sizing differs from the shared menu');
+    }
     if (i.old) out.push('links to the old AERO token');
     if (url.includes('aero.')) {
       const names = i.pick.split(/\s+on\s+\w+/)[0].split(/\d+% in /).slice(1).map((s) => s.replace(/(,| and)\s*$/, '').trim());
