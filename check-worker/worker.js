@@ -322,7 +322,7 @@ const clean = (t, n) => t.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, n);
 
 async function get(url, opts = {}) {
-  try { const r = await fetch(url, { headers: BROWSER, ...opts }); return r.ok ? r : null; } catch (e) { return null; }
+  try { const r = await fetch(url, { headers: BROWSER, signal: AbortSignal.timeout(10000), ...opts }); return r.ok ? r : null; } catch (e) { return null; }
 }
 
 async function website(url) {
@@ -497,6 +497,18 @@ CHECKS {"team":"public|anon|unknown","team_src":0,"investors":"yes|unknown","inv
 - each *_src is the number of the material that proves it, 0 when unknown.`;
 }
 
+// A model that accepts the request and then stays silent hung the whole read (gemini-3.8-flash, AERO, 29.12.2026):
+// Gemini as a whole gets GEMINI_MS (the best free model needs about 25 s) and each Groq model GROQ_MS, so the
+// spare still gets its turn before the page gives up at 90 s.
+const GEMINI_MS = 40000, GROQ_MS = 18000;
+async function askModel(url, headers, body, ms) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
+    return r.ok ? { json: await r.json() } : { status: r.status };
+  } catch (e) { return { status: e && e.name === 'TimeoutError' ? 'timeout' : 'network' }; }
+}
+
 async function askGemini(env, p) {
   if (!env.GEMINI_API_KEY) return [null, 'no key'];
   if (!geminiModels) {
@@ -508,12 +520,14 @@ async function askGemini(env, p) {
     if (!geminiModels.length) geminiModels = ['gemini-flash-latest'];
   }
   let last = '';
+  const start = Date.now();
   for (const model of geminiModels) {
-    const r = await fetch(`${GEMINI}/models/${model}:generateContent`, { method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({ contents: [{ parts: [{ text: p }] }], generationConfig: { temperature: 0.1 } }) }).catch(() => null);
-    if (!r || !r.ok) { last = `${model}: ${r ? r.status : 'network'}`; continue; }
-    const c = ((await r.json()).candidates || [{}])[0];
+    const left = GEMINI_MS - (Date.now() - start);
+    if (left < 3000) break;
+    const r = await askModel(`${GEMINI}/models/${model}:generateContent`, { 'x-goog-api-key': env.GEMINI_API_KEY },
+      { contents: [{ parts: [{ text: p }] }], generationConfig: { temperature: 0.1 } }, left);
+    if (!r.json) { last = `${model}: ${r.status}`; continue; }
+    const c = (r.json.candidates || [{}])[0];
     const text = ((c.content || {}).parts || []).map((x) => x.text || '').join('').trim();
     if (text) return [text, model];
   }
@@ -526,10 +540,9 @@ async function askGroq(env, p) {
   for (const model of GROQ_MODELS) {
     const body = { model, max_tokens: 2000, temperature: 0.1, messages: [{ role: 'user', content: p }] };
     if (model.includes('gpt-oss')) body.reasoning_effort = 'medium';
-    const r = await fetch(`${GROQ}/chat/completions`, { method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${env.GROQ_API_KEY}` }, body: JSON.stringify(body) }).catch(() => null);
-    if (!r || !r.ok) { last = `${model}: ${r ? r.status : 'network'}`; if (r && (r.status === 401 || r.status === 429)) break; continue; }
-    const text = (((await r.json()).choices || [{}])[0].message || {}).content || '';
+    const r = await askModel(`${GROQ}/chat/completions`, { authorization: `Bearer ${env.GROQ_API_KEY}` }, body, GROQ_MS);
+    if (!r.json) { last = `${model}: ${r.status}`; if (r.status === 401 || r.status === 429) break; continue; }
+    const text = ((r.json.choices || [{}])[0].message || {}).content || '';
     if (text.trim()) return [text.trim(), model];
   }
   return [null, last];

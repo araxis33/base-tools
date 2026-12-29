@@ -852,7 +852,7 @@ footer{border-top:1px solid var(--border); margin-top:34px; padding:22px 0 40px;
         last = { d: d, a: a, project: undefined };
         showStep('project'); render(d, a, undefined);
         var proj = ticket === 'local' ? Promise.resolve(null) :
-          fetch(WORKER + '/read', { method: 'POST', headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify({ ticket: ticket, lang: lang, facts: f }) })
+          fetch(WORKER + '/read', { method: 'POST', signal: AbortSignal.timeout ? AbortSignal.timeout(90000) : undefined, headers: hdr({ 'content-type': 'application/json' }), body: JSON.stringify({ ticket: ticket, lang: lang, facts: f }) })
             .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
         return proj.then(function (pr) {
           last.project = pr && (pr.text || pr.checks) ? pr : null;
