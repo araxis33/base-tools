@@ -34,3 +34,36 @@ test('keep the system default unsaved and ignore unrelated or malformed cookies'
   assert.deepEqual(load('deftools.xyz', cookie), { theme: 'dark', cookie });
   assert.equal(load('aero.deftools.xyz', '', 'light').theme, 'dark');
 });
+
+test('carry scale across desktop tool hosts only when the physical window matches', () => {
+  function visit(hostname, innerWidth, dpr, referrer = '', cookie = '', fine = true) {
+    let factor = 1, navigate;
+    const window = { devicePixelRatio: dpr, navigation: {
+      addEventListener(name, cb) { if (name === 'navigate') navigate = cb; }
+    }};
+    window.top = window;
+    const style = { setProperty(key, value) { if (key === '--dt-desktop-scale') factor = Number(value); } };
+    const document = { referrer, cookie, documentElement: { dataset: {}, style },
+      currentScript: { dataset: {} }, addEventListener() {} };
+    runInNewContext(source, {
+      URL, window, innerWidth, document, location: { hostname, protocol: 'https:' },
+      CSS: { supports: () => true }, matchMedia: () => ({ matches: fine }),
+      performance: { getEntriesByType: () => [] },
+      sessionStorage: { setItem() {}, removeItem() {} }
+    });
+    return { factor, click(url) {
+      navigate({ destination: { url }, userInitiated: true, navigationType: 'push' });
+      return document.cookie.split(';')[0];
+    }};
+  }
+  const main = 'deftools.xyz', aero = 'aero.deftools.xyz';
+  const home = 'https://' + main + '/', radar = 'https://' + aero + '/';
+  const cookie = visit(main, 1440, 1.125).click(radar);
+  const next = visit(aero, 1200, 1.35, home, cookie);
+  assert.equal(next.factor * 1.35, 1.125);
+  assert.equal(visit(main, 1440, 1.125, radar, next.click(home)).factor, 1);
+  assert.equal(visit(aero, 1300, 1.35, home, cookie).factor, 1);
+  assert.equal(visit(aero, 1200, 1.35, '', cookie).factor, 1);
+  assert.equal(visit(aero, 1200, 1.35, home, cookie, false).factor, 1);
+  assert.equal(visit(aero, 1200, 1.35, home, 'dt-view-1=0:1620:0.01').factor, 1);
+});
