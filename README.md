@@ -1,41 +1,49 @@
 # deftools
 
-Tools for **Base**: check a token before you buy it, check a tokenized US stock, build a basket of stocks from one sentence, and trade from your own wallet. Plus a directory of Base apps and four live token boards.
+[deftools.xyz](https://deftools.xyz/) lets you compare Aero pool rewards, check tokens and tokenized US stocks, and manage positions on Base. It also includes tools for inspecting fees, pools and contracts on Arc.
 
-Live site: **https://deftools.xyz/**
+Enter your sAERO balance on the homepage to estimate rewards over 47 hours. Radar history compares past estimates with payouts for a sample stake. Select a symbol in **Top gainers**, **Top losers** or **Stocks on Base** to check it. Open **Markets** for charts and trading.
 
-## Tools on the site
+## Main tools
 
-| Tool | Page | What it does | Code |
-|---|---|---|---|
-| **Token Check** | [deftools.xyz/check](https://deftools.xyz/check.html) | Paste a Base or Robinhood Chain token address and get a trust score from 1 to 10 for the token and for the project behind it. The token: a sell simulation, who launched it and what became of their earlier coins, holders who got coins straight from the deployer, what a $500 exit really returns. The project: audit, team, investors, docs, GitHub, socials, a working product, each with its source. 3 free checks a day, then 0.1 USDC each. | [`check.html`](check.html), [`check.js`](check.js), server: [`check-worker/`](check-worker) |
-| **Stock Check** | [deftools.xyz/stocks](https://deftools.xyz/stocks.html) | Any of the 42 Coinbase tokenized US stocks with a real market on Base: is it the official token, its price against the real share, pool depth, what a round trip costs, where you can borrow against it. | [`stocks.html`](stocks.html) |
-| **Thesis** | [deftools.xyz/thesis](https://deftools.xyz/thesis.html) | Write one sentence about what you believe and get a basket of tokenized stocks, priced across every pool and routed through the deepest. Stock memes filtered by real money, what you hold, and selling it. | [`thesis.html`](thesis.html), [`thesis-core.js`](thesis-core.js), [`thesis-memes.js`](thesis-memes.js) |
-| **Arc fees** | [deftools.xyz/arc](https://deftools.xyz/arc.html) | Arc prices gas in USDC, so fees are shown in dollars and cents. Live numbers, a pool check, and the 18-vs-6 decimals trap that breaks ported balance checks. | [`arc.html`](arc.html), [`arc-pool.js`](arc-pool.js) |
-| **Live token boards** | [deftools.xyz](https://deftools.xyz/#trending) | Biggest 24h losers and gainers among Base-native tokens, hand-picked blue chips, and the ten most traded stocks. Every row has a Buy button. | [`index.html`](index.html), server: [`check-worker/boards.js`](check-worker/boards.js) |
+| Tool | What you can do | Source |
+| --- | --- | --- |
+| [Aero Radar](https://aero.deftools.xyz/) | Compare pools across networks and see how splitting your sAERO changes your estimated rewards after move-in fees. | [Full radar](https://github.com/araxis33/aero-vote-radar) · [Homepage calculator](radar-summary.js) |
+| [Markets](https://deftools.xyz/markets.html) | See the top 24-hour gainers and losers on Base alongside the most traded stock tokens. View charts and wallet holdings, or buy and sell. | [Page](markets.html) · [Market data](check-worker/boards.js) |
+| [Stock Check](https://deftools.xyz/stocks.html) | Verify a Coinbase stock token, compare its price with the US share and estimate the cost of buying and selling it back. Check pool depth and borrowing options. | [Page](stocks.html) · [Stock data](check-worker/stockdata.js) |
+| [Thesis](https://deftools.xyz/thesis.html) | Turn one sentence into a stock basket. Adjust weights, review liquidity and price impact, or rebalance existing holdings. | [Page](thesis.html) · [Basket logic](thesis-core.js) · [Stock memes](thesis-memes.js) |
+| [Token Check](https://deftools.xyz/check.html) | Check a Base or Robinhood Chain token. Review holders, deployer history, sale simulations where available and separate 1–10 scores for the token and project. | [Page](check.html) · [Checks](check.js) · [Worker](check-worker/worker.js) |
 
-Separate repositories, linked from the site:
+## More tools
 
-- [aero-vote-radar](https://github.com/araxis33/aero-vote-radar) — which Aerodrome pools to vote for with veAERO ([aero.deftools.xyz](https://aero.deftools.xyz))
-- [arc-contract-check](https://github.com/araxis33/arc-contract-check) — who can change a contract on Arc
+| Tool | What you can do | Source |
+| --- | --- | --- |
+| [Night Shift](https://night.deftools.xyz/) | Compare Base prices with the latest US trades, including after-hours trades. In **Beat the night**, predict whether five stocks will open higher or lower on Monday. Play for free without a wallet. | [Site](https://github.com/araxis33/night-shift) · [Leaderboard](check-worker/game.js) |
+| [Pool Guard](https://deftools.xyz/guard.html) | Choose how often to check an Aero liquidity position on Base. Set an exit rule if the price stays outside your range. | [Page](guard.html) · [Contracts](https://github.com/araxis33/lp-guard) |
+| [Shield](https://deftools.xyz/shield.html) | Monitor an Aave V4 loan backed by stock tokens on Base. Set a health factor threshold and fund a USDC reserve for automatic debt repayments. | [Page](shield.html) · [Contracts](https://github.com/araxis33/shield) |
+| [Arc fees & pools](https://deftools.xyz/arc.html) | Estimate gas in USDC on Arc mainnet or testnet. On mainnet, check token identities, pool liquidity and swap fees. | [Page](arc.html) · [Pool checks](arc-pool.js) |
+| [Arc Contract Check](https://check.deftools.xyz/) | Inspect an Arc contract's proxy, owner and upgrade permissions. Optionally record a snapshot onchain. | [Repository](https://github.com/araxis33/arc-contract-check) |
+| [Niche Navigator](https://deftools.xyz/navigator.html) | Rank ideas for Base apps by demand, competition and other factors. Adjust the weights and explore who might pay and how to test demand. | [Page](navigator.html) · [Data](navigator-data.json) |
+| [App directory](https://deftools.xyz/directory.html) | Browse wallets, launchpads, bots, terminals, trackers and DeFi apps. **My stack** shows the apps I use. Links marked **referral** earn me a referral credit. | [Listings](directory.html) |
+| [Free kit](https://deftools.xyz/kit/) | Get the pool risk checklist, Aero Radar guide and Stock Check prompts without signing up. | [Guides and files](kit/) |
 
-## Trading
+## Costs and wallet access
 
-Buy and sell run through the KyberSwap aggregator and are signed in your own wallet. Buying with native ETH is one transaction with no approval; selling approves exactly the amount being sold, not an unlimited allowance. Nothing is custodied and no key leaves the browser.
+- Token Check includes three free checks per day. Additional checks cost 0.1 USDC each.
+- Markets and Thesis route swaps through KyberSwap. Quotes include a 0.1% site fee. You sign swaps in your wallet. Native ETH needs no approval. For ERC-20 tokens, the tools request approval only for the amount you spend.
+- The site [restricts stock token trading](us-gate.js) for US persons and anyone in the United States.
+- Pool Guard and Shield use smart contracts. Once you fund and enable a rule, the contracts can act without a new signature for each exit or repayment.
 
-## Directory
+## Development
 
-24 apps across 6 categories: wallets and apps, stocks and launchpads, trading bots, terminals, tracking and alerts, DeFi (swap, bridge, lend). A star marks what I use myself.
+GitHub Pages serves the static site without a build step. The [homepage](index.html) uses [home.js](home.js) for lookups and market lists. The [shared navigation](theme.js) defines the main links and the **All tools** menu. Keep both tables in sync with that file.
 
-## How it is built
+The [Cloudflare Worker](check-worker/) manages Token Check quotas, generates project reports with AI and refreshes market lists on a 15-minute schedule. [GitHub Actions](.github/workflows/) update stock data, Arc pool data and Niche Navigator, run site checks and test the code.
 
-- Static pages on GitHub Pages, no build step.
-- A Cloudflare Worker ([`check-worker/`](check-worker)) keeps the AI keys for the project read, counts free checks, and rebuilds the homepage boards every 15 minutes, so a visit makes one request instead of asking CoinGecko and DexScreener itself.
-- GitHub Actions ([`.github/workflows/`](.github/workflows)) run the slower jobs on a schedule: the list of Base-native coins, stock memes, Arc pools, and a daily check of the stock list against base.org.
-- Tests: `node --test "test/*.test.js"`.
+Run the [tests](test/) from the repository root with Node.js 22, the version used in CI.
 
-## Notes
+```sh
+node --test "test/*.test.js"
+```
 
-Links are direct, no affiliate or cashback programs. Not financial advice; always verify contract addresses before trading.
-
-Built by [@Def7771](https://x.com/Def7771).
+Built by [@Def7771](https://x.com/Def7771). Not financial advice. Verify contract addresses before trading.
