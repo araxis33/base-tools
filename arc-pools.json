@@ -1,37 +1,77 @@
 {
- "at": "2026-12-29T13:42:17.516Z",
- "fromBlock": 38744288,
- "toBlock": 38917088,
+ "at": "2026-12-30T12:57:03.897Z",
+ "fromBlock": 38911661,
+ "toBlock": 39084461,
  "v4": {
-  "pools": 204,
-  "swaps": 5400,
-  "trapPools": 3,
-  "trapSwaps": 3
+  "pools": 250,
+  "swaps": 6256,
+  "trapPools": 8,
+  "trapSwaps": 9
  },
  "traps": [
   {
-   "pool": "0x9af5ec71f96136b864fd095508985fcb5714cfbf72c86866a1f25001cd2975fc",
-   "swaps": 1,
-   "feePct": 55.045,
-   "pair": "ABROKERS/USDC",
-   "token": "0x596260D84e955b736ad754A0c56a8510B0D5676C",
-   "url": "https://dexscreener.com/arc/0x9af5ec71f96136b864fd095508985fcb5714cfbf72c86866a1f25001cd2975fc"
+   "pool": "0x7f7669d1b9b95599db524d903710d1430808142b8817189d3e2ec383f0b84449",
+   "swaps": 2,
+   "feePct": 60.04,
+   "pair": "AI/USDC",
+   "token": "0x816de78fabDD52922964647529e304a0c86489Cd",
+   "url": "https://dexscreener.com/arc/0x7f7669d1b9b95599db524d903710d1430808142b8817189d3e2ec383f0b84449"
   },
   {
-   "pool": "0x3f6f36adf034f9f8125710701f1d0001bd68557ac28ba2c53cafe799bd6ca38b",
+   "pool": "0xb5e17000dee017101bc310a5e70becb2fb10d6f23e5449bc56b2bcd5ceeaedbd",
    "swaps": 1,
-   "feePct": 89.011,
-   "pair": "ABROKERS/USDC",
-   "token": "0x596260D84e955b736ad754A0c56a8510B0D5676C",
-   "url": "https://dexscreener.com/arc/0x3f6f36adf034f9f8125710701f1d0001bd68557ac28ba2c53cafe799bd6ca38b"
+   "feePct": 70.03,
+   "pair": "GOLDINU/USDC",
+   "token": "0xf9023333f3C1AB26F30842e923B2Cfa8E528bCeB",
+   "url": "https://dexscreener.com/arc/0xb5e17000dee017101bc310a5e70becb2fb10d6f23e5449bc56b2bcd5ceeaedbd"
   },
   {
-   "pool": "0x4e46e573950e3128a7f46b4cd2cdd54d7adc06a1b8ed6b86a3061b33942dfc42",
+   "pool": "0x5f824e581590de7f7d69e7cc221b2e307b2d0172ff0a838e189610ab33d48b4f",
+   "swaps": 1,
+   "feePct": 53.047,
+   "pair": "ARCLIGHT/USDC",
+   "token": "0xa3de1DDA14E4B3ce2Eee2F8c1e49315EFFc15be2",
+   "url": "https://dexscreener.com/arc/0x5f824e581590de7f7d69e7cc221b2e307b2d0172ff0a838e189610ab33d48b4f"
+  },
+  {
+   "pool": "0xd9c4fc3a38f2ebff16734712146ea0f07ae568177e48b55822c906e9dfedbb70",
+   "swaps": 1,
+   "feePct": 99.006,
+   "pair": "DEPEG/USDC",
+   "token": "0xB43b5f6F47DaE0AAcaF04BE21dc2F7C5fcB60087",
+   "url": "https://dexscreener.com/arc/0xd9c4fc3a38f2ebff16734712146ea0f07ae568177e48b55822c906e9dfedbb70"
+  },
+  {
+   "pool": "0xad6e301e975251f8885f678816d59ad43bffdcab2864bc0ae83045b93e16ec6c",
+   "swaps": 1,
+   "feePct": 99.01,
+   "pair": "ABROKERS/USDC",
+   "token": "0x596260D84e955b736ad754A0c56a8510B0D5676C",
+   "url": "https://dexscreener.com/arc/0xad6e301e975251f8885f678816d59ad43bffdcab2864bc0ae83045b93e16ec6c"
+  },
+  {
+   "pool": "0x9da3257f3e08d9d451e809a7506ab725faf85d51af2ffc4fd7290f0bbb364444",
+   "swaps": 1,
+   "feePct": 95.005,
+   "pair": "MXNB/USDC",
+   "token": "0xF197FFC28c23E0309B5559e7a166f2c6164C80aA",
+   "url": "https://dexscreener.com/arc/0x9da3257f3e08d9d451e809a7506ab725faf85d51af2ffc4fd7290f0bbb364444"
+  },
+  {
+   "pool": "0x2837c68597b11747a3ce8655c2f0f70891c1f823f212f077f8b21dd1ab9b0c1e",
+   "swaps": 1,
+   "feePct": 79.666,
+   "pair": "NIGHT/USDC",
+   "token": "0xf20defe3629c5C58D4CFdF94d63a4f1d03B2c29D",
+   "url": "https://dexscreener.com/arc/0x2837c68597b11747a3ce8655c2f0f70891c1f823f212f077f8b21dd1ab9b0c1e"
+  },
+  {
+   "pool": "0x7a665651cb66814e63e6a78ae0aa2526eff347668004aeb896938b383f7b9e66",
    "swaps": 1,
    "feePct": 88.012,
-   "pair": "ARCT/USDC",
-   "token": "0x1EA1e4f9A9975F1f6e9c0a9f6e8Ada7a66E6de52",
-   "url": "https://dexscreener.com/arc/0x4e46e573950e3128a7f46b4cd2cdd54d7adc06a1b8ed6b86a3061b33942dfc42"
+   "pair": "ARSHIELD/USDC",
+   "token": "0xD4BF098BD463D868E86ef7ea068EBF9dF03cE639",
+   "url": "https://dexscreener.com/arc/0x7a665651cb66814e63e6a78ae0aa2526eff347668004aeb896938b383f7b9e66"
   }
  ],
  "copies": [
@@ -41,9 +81,9 @@
    "name": "UpSideDownCat",
    "copyOf": "USDC",
    "real": "0x3600000000000000000000000000000000000000",
-   "shownUsd": 55360,
-   "realUsd": 26377,
-   "trades24h": 129
+   "shownUsd": 58689,
+   "realUsd": 28038,
+   "trades24h": 179
   },
   {
    "address": "0xb67f50fdE86e09B5da963c4251CBd4788b151eD5",
@@ -51,9 +91,9 @@
    "name": "FatCatBatRatWifHat",
    "copyOf": "USDC",
    "real": "0x3600000000000000000000000000000000000000",
-   "shownUsd": 13742,
-   "realUsd": 5630,
-   "trades24h": 29
+   "shownUsd": 16199,
+   "realUsd": 6858,
+   "trades24h": 37
   }
  ]
 }
